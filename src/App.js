@@ -17,6 +17,8 @@ import RecipeTemplates from "./scenes/RecipeTemplate";
 import TagSelection from "./scenes/TagSelection";
 import GroupSection from "./scenes/RecipeManager";
 import RecipeManager from "./scenes/RecipeManager";
+import RecipeLoad from "./scenes/RecipeLoad";
+import RecipeTest from "./scenes/RecipeTest";
 
 
 function App() {
@@ -37,6 +39,9 @@ function App() {
               <Route path="/TagSelection" element={<TagSelection />} />
               <Route path="/RecipeManagement" element={<RecipeManager />} />
               <Route path="/RecipeTemplates" element={<RecipeTemplates />} />
+              <Route path="/LoadRecipe" element={<RecipeLoad />} />
+              <Route path="/TestRecipe" element={<RecipeTest />} />
+         
               <Route path="/form" element={<Form />} />
               <Route path="/bar" element={<Bar />} />
               <Route path="/pie" element={<Pie />} />

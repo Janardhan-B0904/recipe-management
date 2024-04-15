@@ -162,13 +162,14 @@ const TagSelection = () => {
           aria-labelledby="contained-modal-title-vcenter"
           centered
           show={tagSelection}
+          style={{color:"black"}}
         >
           <Modal.Header closeButton>
             <Modal.Title id="contained-modal-title-vcenter">
               Tag Selection
             </Modal.Title>
           </Modal.Header>
-          <Modal.Body>
+          <Modal.Body  style={{color:"black"}}>
             <Box margin="10px" width="15%">
               <Form.Control
                 type="text"

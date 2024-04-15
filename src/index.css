@@ -37,7 +37,12 @@ body,
   color: #28a745;
 }
 .ScrollContainer{
-  height: 63vh;
+  height: 80vh;
+  overflow-x: hidden;
+  overflow-y: scroll;
+} 
+.ScrollContainer1{
+  height: 48vh;
   overflow-x: hidden;
   overflow-y: scroll;
 } 
