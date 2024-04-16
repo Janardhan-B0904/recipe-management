@@ -78,8 +78,8 @@ const RecipeTemplates = () => {
               justifyContent="space-between"
             >
               <Header
-                title="RECIPE MANAGEMENT"
-                subtitle="List of Recipe Managements"
+                title="RECIPE TEMPLATES"
+                subtitle="List of Recipe Templates"
               />
               <Box display="flex" gap="10px" marginRight="20px">
                 <Button color="secondary" variant="contained">

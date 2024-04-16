@@ -65,7 +65,7 @@ function DeatilView({BgColor}) {
                 placeholder="Input Type"
                 styles={colourStyles}
                 // defaultValue={this.state.SamMethodOptions[0]}
-                isDisabled
+                //isDisabled
               />
             </Form.Group>
           <Form.Group as={Row} controlId="SamplingMethod">

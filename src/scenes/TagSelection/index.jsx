@@ -9,7 +9,7 @@ import Header from "../../components/Header";
 import Stepper from "@mui/material/Stepper";
 import Step from "@mui/material/Step";
 import StepLabel from "@mui/material/StepLabel";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Form, Row, Col, Button, ButtonToolbar } from "react-bootstrap";
 import Select from "react-select";
 import DeatilView from "./DeatilView";
@@ -43,6 +43,8 @@ const TagSelection = () => {
   const classes = useStyles();
   const [selectedSource, setSelectedSource] = useState([]);
   const [selectedEquipment, setSelectedEquipment] = useState([]);
+  const [sources, setSources] = useState([]);
+  const [equipments, setEquipments] = useState([]);
   const columns = [
     { field: "TemplateId", headerName: "Tag Section", flex: 1 },
     {
@@ -152,6 +154,9 @@ const TagSelection = () => {
     },
   ];
 
+  
+
+
   const handleSourceChange = (selectedOption) => {
     setSelectedSource(selectedOption);
     SettagSelction(true);
@@ -169,8 +174,14 @@ const TagSelection = () => {
     setActiveStep(stepIndex);
   };
 
+  useEffect(() => {
+  }, []);
+  const SourceOptions = [{ value: "Source1", label: "Source1" }, { value: "Source2", label: "Source2" }];
+
+
   const SourceOptions = [
     { value: "Source1", label: "Source1" }];
+
   const EquipmentOptions = [{ value: "Equipment1", label: "Equipment1" }];
   console.log(tagSelection, "tagSelection");
   return (
@@ -197,14 +208,14 @@ const TagSelection = () => {
           aria-labelledby="contained-modal-title-vcenter"
           centered
           show={tagSelection}
-          style={{color:"black"}}
+          style={{ color: "black" }}
         >
           <Modal.Header closeButton>
             <Modal.Title id="contained-modal-title-vcenter">
               Tag Selection
             </Modal.Title>
           </Modal.Header>
-          <Modal.Body  style={{color:"black"}}>
+          <Modal.Body style={{ color: "black" }}>
             <Box margin="10px" width="15%">
               <Form.Control
                 type="text"
@@ -214,9 +225,9 @@ const TagSelection = () => {
                 placeholder="Search"
                 width="15%"
                 margin="20px"
-                // value={this.state.MaterialName}
-                // onChange={this.handleChange}
-                // onKeyUp={this.handleValidate}
+              // value={this.state.MaterialName}
+              // onChange={this.handleChange}
+              // onKeyUp={this.handleValidate}
               ></Form.Control>
             </Box>
 
@@ -272,7 +283,7 @@ const TagSelection = () => {
                   </Form.Label>
 
                   <Select
-                    options={SourceOptions}
+                    options={sources}
                     onChange={handleSourceChange}
                     placeholder="Select Source"
                     styles={colourStyles}
@@ -284,7 +295,7 @@ const TagSelection = () => {
                   </Form.Label>
 
                   <Select
-                    options={EquipmentOptions}
+                    options={equipments}
                     onChange={handleEquipmentChange}
                     placeholder="Select Equipment"
                     styles={colourStyles}
@@ -295,12 +306,20 @@ const TagSelection = () => {
                     Change Control No
                   </Form.Label>
 
-                  <Select
+                  {/* <Select
                     // options={this.state.SamMethodOptions}
                     // onChange={this.SamplingMethodhandleChange}
                     placeholder="CC NO"
                     styles={colourStyles}
                     // defaultValue={this.state.SamMethodOptions[0]}
+                    isDisabled
+                  /> */}
+                  <Form.Control
+                    style={{ marginLeft: '10px', width: "97%" }}
+                    type="RecipeName"
+                    name="CC No"
+                    placeholder="CC No"
+                    styles={colourStyles}
                     isDisabled
                   />
                 </Form.Group>
@@ -473,16 +492,16 @@ const TagSelection = () => {
                             </Form.Group>
                             <Form.Group as={Row} controlId="SamplingMethod">
                               <Form.Label className="lblHdrclass required">
-                                Source Type
+                                Input Type
                               </Form.Label>
 
                               <Select
                                 // options={this.state.SamMethodOptions}
                                 // onChange={this.SamplingMethodhandleChange}
-                                placeholder="Source Type"
+                                placeholder="Input Type"
                                 styles={colourStyles}
                                 // defaultValue={this.state.SamMethodOptions[0]}
-                                isDisabled
+                                //isDisabled
                               />
                             </Form.Group>
                           </Form>
