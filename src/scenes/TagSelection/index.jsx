@@ -15,6 +15,7 @@ import Select from "react-select";
 import DeatilView from "./DeatilView";
 import { makeStyles } from "@mui/styles";
 import Modal from "react-bootstrap/Modal";
+import swal from 'sweetalert';
 
 const useStyles = makeStyles({
   completedIcon: {
@@ -56,7 +57,7 @@ const TagSelection = () => {
     { field: "SourceName", headerName: "Tag Address", flex: 1 },
     { field: "Base", headerName: "Data Type", flex: 1 },
   ];
- 
+
   const TagSlectionrows = [
     {
       id: 1,
@@ -154,9 +155,6 @@ const TagSelection = () => {
     },
   ];
 
-  
-
-
   const handleSourceChange = (selectedOption) => {
     setSelectedSource(selectedOption);
     SettagSelction(true);
@@ -174,13 +172,11 @@ const TagSelection = () => {
     setActiveStep(stepIndex);
   };
 
-  useEffect(() => {
-  }, []);
-  const SourceOptions = [{ value: "Source1", label: "Source1" }, { value: "Source2", label: "Source2" }];
-
-
+  useEffect(() => {}, []);
   const SourceOptions = [
-    { value: "Source1", label: "Source1" }];
+    { value: "Source1", label: "Source1" },
+    { value: "Source2", label: "Source2" },
+  ];
 
   const EquipmentOptions = [{ value: "Equipment1", label: "Equipment1" }];
   console.log(tagSelection, "tagSelection");
@@ -225,9 +221,9 @@ const TagSelection = () => {
                 placeholder="Search"
                 width="15%"
                 margin="20px"
-              // value={this.state.MaterialName}
-              // onChange={this.handleChange}
-              // onKeyUp={this.handleValidate}
+                // value={this.state.MaterialName}
+                // onChange={this.handleChange}
+                // onKeyUp={this.handleValidate}
               ></Form.Control>
             </Box>
 
@@ -283,7 +279,7 @@ const TagSelection = () => {
                   </Form.Label>
 
                   <Select
-                    options={sources}
+                    options={SourceOptions}
                     onChange={handleSourceChange}
                     placeholder="Select Source"
                     styles={colourStyles}
@@ -295,7 +291,7 @@ const TagSelection = () => {
                   </Form.Label>
 
                   <Select
-                    options={equipments}
+                    options={EquipmentOptions}
                     onChange={handleEquipmentChange}
                     placeholder="Select Equipment"
                     styles={colourStyles}
@@ -315,7 +311,7 @@ const TagSelection = () => {
                     isDisabled
                   /> */}
                   <Form.Control
-                    style={{ marginLeft: '10px', width: "97%" }}
+                    style={{ marginLeft: "10px", width: "97%" }}
                     type="RecipeName"
                     name="CC No"
                     placeholder="CC No"
@@ -324,9 +320,9 @@ const TagSelection = () => {
                   />
                 </Form.Group>
               </Box>
-              <Box height="63vh">
+              <Box height="57vh">
                 <h5 style={{ color: "#70d8bd" }}>Selected Tags</h5>
-                <div style={{ height: 400, width: "100%" }}>
+                <div style={{ height: 350, width: "100%" }}>
                   <DataGrid
                     rows={TagSlectionrows}
                     columns={columns}
@@ -383,13 +379,13 @@ const TagSelection = () => {
                       // onChange={this.SamplingMethodhandleChange}
                       placeholder="Select Equipment"
                       styles={colourStyles}
-                       defaultValue={selectedEquipment}
+                      defaultValue={selectedEquipment}
                       isDisabled
                     />
                   </Form.Group>
                 </Box>
 
-                <Box height="63vh">
+                <Box>
                   <h5 style={{ color: "#70d8bd" }}>Selected Tags</h5>
                   <Box
                     display="flex"
@@ -419,7 +415,7 @@ const TagSelection = () => {
                   </Box>
                   {isChecked ? (
                     <>
-                      <Box height="63vh" overflow="auto">
+                      <Box height="50vh" overflow="auto">
                         <DeatilView BgColor="#70d8bd" />
                         <DeatilView BgColor="orange" />
                         <DeatilView BgColor="Red" />
@@ -457,8 +453,8 @@ const TagSelection = () => {
                     </>
                   ) : (
                     <Box>
-                      <Box display="flex" gap="10px" height="69Vh" width="100%">
-                        <div style={{ height: 400, width: "70%" }}>
+                      <Box display="flex" gap="10px" height="50Vh" width="100%">
+                        <div style={{ height: 300, width: "70%" }}>
                           <DataGrid
                             rows={TagSlectionrows}
                             columns={Controlcolumns}
@@ -505,31 +501,30 @@ const TagSelection = () => {
                               />
                             </Form.Group>
                           </Form>
-
-                          <Box>
-                            <ButtonToolbar style={{ marginLeft: "-8px" }}>
-                              <Button
-                                style={{ margin: "10px" }}
-                                onClick={() => {
-                                  setActiveStep(2);
-                                }}
-                              >
-                                Validate
-                              </Button>
-                              <Button style={{ margin: "10px" }}>
-                                Skip Review{" "}
-                              </Button>
-                              <Button
-                                style={{ margin: "10px" }}
-                                onClick={() => {
-                                  setActiveStep(3);
-                                }}
-                              >
-                                Next
-                              </Button>
-                            </ButtonToolbar>
-                          </Box>
                         </Box>
+                      </Box>
+                      <Box>
+                        <ButtonToolbar style={{ float: "right" }}>
+                          <Button
+                            style={{ margin: "10px" }}
+                            onClick={() => {
+                              setActiveStep(2);
+                            }}
+                          >
+                            Validate
+                          </Button>
+                          <Button style={{ margin: "10px" }}>
+                            Skip Review{" "}
+                          </Button>
+                          <Button
+                            style={{ margin: "10px" }}
+                            onClick={() => {
+                              setActiveStep(3);
+                            }}
+                          >
+                            Next
+                          </Button>
+                        </ButtonToolbar>
                       </Box>
                     </Box>
                   )}
@@ -568,13 +563,13 @@ const TagSelection = () => {
                       // onChange={this.SamplingMethodhandleChange}
                       placeholder="Select Equipment"
                       styles={colourStyles}
-                       defaultValue={selectedEquipment}
+                      defaultValue={selectedEquipment}
                       isDisabled
                     />
                   </Form.Group>
                 </Box>
 
-                <Box height="63vh">
+                <Box height="57vh">
                   <h5 style={{ color: "#70d8bd" }}>Selected Tags</h5>
                   <Box
                     display="flex"
@@ -618,7 +613,7 @@ const TagSelection = () => {
                   </Box>
                   {isChecked ? (
                     <>
-                      <Box height="57vh" overflow="auto" border="1px doted">
+                      <Box height="50vh" overflow="auto" border="1px doted">
                         <Header subtitle="Group 1" />
 
                         <DataGrid rows={TagSlectionrows} columns={columns} />
@@ -648,8 +643,11 @@ const TagSelection = () => {
                     </>
                   ) : (
                     <Box>
-                      <Box display="flex" gap="10px" height="69Vh" width="100%">
-                        <DataGrid rows={TagSlectionrows} columns={Controlcolumns} />
+                      <Box display="flex" gap="10px" height="50Vh" width="100%">
+                        <DataGrid
+                          rows={TagSlectionrows}
+                          columns={Controlcolumns}
+                        />
                         <Box
                           display="block"
                           alignItems="baseline"
@@ -703,20 +701,19 @@ const TagSelection = () => {
                               />
                             </Form.Group>
                           </Form>
-
-                          <Box>
-                            <ButtonToolbar style={{ marginLeft: "-8px" }}>
-                              <Button
-                                style={{ margin: "10px" }}
-                                onClick={() => {
-                                  setActiveStep(5);
-                                }}
-                              >
-                                Next
-                              </Button>
-                            </ButtonToolbar>
-                          </Box>
                         </Box>
+                      </Box>
+                      <Box>
+                        <ButtonToolbar style={{ float:"right"}}>
+                          <Button
+                            style={{ margin: "10px" }}
+                            onClick={() => {
+                              setActiveStep(5);
+                            }}
+                          >
+                            Next
+                          </Button>
+                        </ButtonToolbar>
                       </Box>
                     </Box>
                   )}
@@ -725,101 +722,6 @@ const TagSelection = () => {
             </Box>
           )}
           {/* Review */}
-          {ActiveStep === 4 && (
-            <Box marginTop="20px">
-              <Box
-                display="flex"
-                alignItems="baseline"
-                gap={10}
-                marginBottom="20px"
-              >
-                <Form.Group as={Row} controlId="SamplingMethod">
-                  <Form.Label className="lblHdrclass required">
-                    Source
-                  </Form.Label>
-
-                  <Select
-                    // options={this.state.SamMethodOptions}
-                    // onChange={this.SamplingMethodhandleChange}
-                    placeholder="Select Source"
-                    styles={colourStyles}
-                    defaultValue={selectedSource}
-                    isDisabled
-                  />
-                </Form.Group>
-                <Form.Group as={Row} controlId="SamplingMethod">
-                  <Form.Label className="lblHdrclass required">
-                    Equipment
-                  </Form.Label>
-
-                  <Select
-                    // options={this.state.SamMethodOptions}
-                    // onChange={this.SamplingMethodhandleChange}
-                    placeholder="Select Equipment"
-                    styles={colourStyles}
-                     defaultValue={selectedEquipment}
-                    isDisabled
-                  />
-                </Form.Group>
-                <Box
-                  display="flex"
-                  justifyContent="end"
-                  marginRight="32%"
-                  width="1000px"
-                  position="absolute"
-                  marginTop="35px"
-                >
-                  <Header
-                    subtitle="List View"
-                    style={{ margin: "0 10px 0 10px" }}
-                  />
-                  <Form.Check
-                    type="switch"
-                    style={{ margin: "7px" }}
-                    id="custom-switch"
-                    checked={isChecked}
-                    onChange={handleChange}
-                  />
-
-                  <Header
-                    subtitle="Detail View"
-                    style={{ margin: "0 10px 0 10px" }}
-                  />
-                </Box>
-              </Box>
-              <Box height="60vh" overflow="scroll">
-                <DeatilView BgColor="#70d8bd" />
-                <DeatilView BgColor="#70d8bd" />
-                <DeatilView BgColor="#70d8bd" />
-                <DeatilView BgColor="#70d8bd" />
-              </Box>
-              <Box>
-                <ButtonToolbar
-                  style={{ marginLeft: "-8px", justifyContent: "flex-end" }}
-                >
-                  <Button
-                    style={{ margin: "10px" }}
-                    variant="danger"
-                    onClick={() => {
-                      setActiveStep(3);
-                    }}
-                  >
-                    Back
-                  </Button>
-                  <Button
-                    style={{ margin: "10px" }}
-                    variant="success"
-                    onClick={() => {
-                      setActiveStep(5);
-                    }}
-                  >
-                    Save
-                  </Button>
-                </ButtonToolbar>
-              </Box>
-            </Box>
-          )}
-
           {ActiveStep === 5 && (
             <Box marginTop="20px">
               <Box
@@ -852,7 +754,7 @@ const TagSelection = () => {
                     // onChange={this.SamplingMethodhandleChange}
                     placeholder="Select Equipment"
                     styles={colourStyles}
-                     defaultValue={selectedEquipment}
+                    defaultValue={selectedEquipment}
                     isDisabled
                   />
                 </Form.Group>
@@ -882,14 +784,49 @@ const TagSelection = () => {
                   />
                 </Box>
               </Box>
-              <Box height="68vh" overflow="scroll">
+              <Box  className="ScrollContainer1" >
                 <DeatilView BgColor="#70d8bd" />
                 <DeatilView BgColor="#70d8bd" />
                 <DeatilView BgColor="#70d8bd" />
                 <DeatilView BgColor="#70d8bd" />
+                
+              </Box>
+              <Box>
+              <ButtonToolbar
+                  style={{ marginLeft: "-8px", justifyContent: "flex-end" }}
+                >
+                  <Button
+                    style={{ margin: "10px" }}
+                    variant="danger"
+                    onClick={() => {
+                      setActiveStep(3);
+                    }}
+                  >
+                    Back
+                  </Button>
+                  <Button
+                    style={{ margin: "10px" }}
+                    variant="success"
+                    onClick={() => {
+                      setActiveStep(5);
+                      swal({
+                        title: "Complete !",
+                        text: "Template Created Sucessfully!",
+                        icon: "success",
+                        timer: 5000, 
+                        buttons: false, 
+                      });
+                    }}
+                  >
+                    Save
+                  </Button>
+                </ButtonToolbar>
+               
               </Box>
             </Box>
           )}
+
+         
         </>
       </Box>
     </Box>

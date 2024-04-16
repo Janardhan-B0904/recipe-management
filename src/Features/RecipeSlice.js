@@ -2,7 +2,7 @@ import { createSlice } from '@reduxjs/toolkit';
 
 const initialState = {
   Templates:[],
-  Submenu: "",
+  MainMenu: "",
   TableName:"",
   ActionName:"",
 };
@@ -14,8 +14,8 @@ const RecipeSlice = createSlice({
     AddTemplates: (state, action) => {
       state.Templates = action.payload;
     },
-    AddSubmenu: (state, action) => {
-      state.Submenu = action.payload;
+    AddMainMenu: (state, action) => {
+      state.MainMenu = action.payload;
     },
     AddTableName: (state, action) => {
       state.TableName = action.payload;
@@ -27,6 +27,6 @@ const RecipeSlice = createSlice({
   },
 });
 
-export const { AddTemplates, AddSubmenu,AddTableName,AddActionName } = RecipeSlice.actions;
+export const { AddTemplates, AddSubmenu,AddTableName,AddActionName,AddMainMenu } = RecipeSlice.actions;
 
 export default RecipeSlice.reducer;

@@ -13,17 +13,25 @@ import CloudCircleIcon from '@mui/icons-material/CloudCircle';
 import MenuOutlinedIcon from "@mui/icons-material/MenuOutlined";
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
 import Logo from "../../assets/Radiant.png"
+import { useDispatch } from "react-redux";
+import { AddMainMenu } from "../../Features/RecipeSlice";
 
 const Item = ({ title, to, icon, selected, setSelected }) => {
   const theme = useTheme();
   const colors = tokens(theme.palette.mode);
+  const dispatch = useDispatch();
+
+  const handleStepClick =()=>{
+    setSelected(title);
+    dispatch(AddMainMenu(title))
+  }
   return (
     <MenuItem
       active={selected === title}
       style={{
         color: colors.grey[100],
       }}
-      onClick={() => setSelected(title)}
+      onClick={handleStepClick}
       icon={icon}
     >
       <Typography>{title}</Typography>
@@ -37,7 +45,7 @@ const Sidebar = () => {
   const colors = tokens(theme.palette.mode);
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [selected, setSelected] = useState("Dashboard");
-
+ 
   return (
     <Box
       sx={{
@@ -135,6 +143,7 @@ const Sidebar = () => {
               icon={<ReceiptOutlinedIcon />}
               selected={selected}
               setSelected={setSelected}
+              
             />
             <Item
               title="Recipe Management"
