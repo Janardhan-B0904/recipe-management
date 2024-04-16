@@ -126,27 +126,27 @@ const RecipeManager = ({ handleStepClickone }) => {
     {
       id: 1,
       Status: "Draft",
-      RecipeName: "ibuprofen",
+      RecipeName: "Ibuprofen",
       Description: "Tablet",
       ProductName: "PC001",
       EquipmentName: "RMG",
     },
     {
-      id: 1,
-      Status: "Draft",
-      RecipeName: "ibuprofen",
+      id: 2,
+      Status: "In-Approval",
+      RecipeName: "Iphenac-P",
       Description: "Tablet",
-      ProductName: "PC001",
-      EquipmentName: "RMG",
+      ProductName: "PC002",
+      EquipmentName: "BLENDER",
     },
     {
-      id: 1,
-      Status: "Draft",
-      RecipeName: "ibuprofen",
+      id: 3,
+      Status: "Approved",
+      RecipeName: "Paracetamol",
       Description: "Tablet",
-      ProductName: "PC001",
-      EquipmentName: "RMG",
-    },
+      ProductName: "PC003",
+      EquipmentName: "FBD",
+    }
   ];
   const Reviewcolumns = [
     { field: "DateTime", headerName: "Date and Time", flex: 1 },
@@ -176,7 +176,7 @@ const RecipeManager = ({ handleStepClickone }) => {
                       style={{ marginLeft: "10px", width: "97%" }}
                       type="RecipeName"
                       name="ProductManufactured"
-                      placeholder="RecipeName"
+                      placeholder="Azithromycin"
                     />
                   </Form.Group>
                   <Form.Group as={Row} controlId="SamplingMethod">
@@ -189,7 +189,7 @@ const RecipeManager = ({ handleStepClickone }) => {
                       width="90%"
                       type="Description"
                       name="Description"
-                      placeholder="Description"
+                      placeholder="Treat bacterial infections"
                     />
                   </Form.Group>
                   <Form.Group as={Row} controlId="SamplingMethod">
@@ -200,8 +200,9 @@ const RecipeManager = ({ handleStepClickone }) => {
                     <Select
                       // options={EquipmentOptions}
                       // onChange={handleEquipmentChange}
-                      placeholder="Select Equipment Name"
+                      placeholder="RMG001"
                       styles={colourStyles}
+                      isDisabled
                     />
                   </Form.Group>
                   <Form.Group as={Row} controlId="SamplingMethod">
@@ -212,7 +213,7 @@ const RecipeManager = ({ handleStepClickone }) => {
                     <Select
                       // options={this.state.SamMethodOptions}
                       // onChange={this.SamplingMethodhandleChange}
-                      placeholder="Product Name"
+                      placeholder="AZMYN"
                       styles={colourStyles}
                       // defaultValue={this.state.SamMethodOptions[0]}
                       isDisabled
@@ -413,7 +414,7 @@ const RecipeManager = ({ handleStepClickone }) => {
                     style={{ marginLeft: "10px", width: "97%" }}
                     type="RecipeName"
                     name="ProductManufactured"
-                    placeholder="RecipeName"
+                    placeholder="Azithromycin"
                   />
                 </Form.Group>
                 <Form.Group as={Row} controlId="SamplingMethod">
@@ -426,7 +427,7 @@ const RecipeManager = ({ handleStepClickone }) => {
                     width="90%"
                     type="Description"
                     name="Description"
-                    placeholder="Description"
+                    placeholder="Treat bacterial infections"
                   />
                 </Form.Group>
                 <Form.Group as={Row} controlId="SamplingMethod">
@@ -437,7 +438,7 @@ const RecipeManager = ({ handleStepClickone }) => {
                   <Select
                     // options={EquipmentOptions}
                     // onChange={handleEquipmentChange}
-                    placeholder="Select Equipment Name"
+                    placeholder="RMG001"
                     styles={colourStyles}
                   />
                 </Form.Group>
@@ -449,10 +450,10 @@ const RecipeManager = ({ handleStepClickone }) => {
                   <Select
                     // options={this.state.SamMethodOptions}
                     // onChange={this.SamplingMethodhandleChange}
-                    placeholder="Product Name"
+                    placeholder="AZMYN"
                     styles={colourStyles}
                     // defaultValue={this.state.SamMethodOptions[0]}
-                    isDisabled
+                    //isDisabled
                   />
                 </Form.Group>
                 <Form.Group as={Row} controlId="SamplingMethod">
@@ -463,7 +464,7 @@ const RecipeManager = ({ handleStepClickone }) => {
                   <Select
                     // options={SourceOptions}
                     // onChange={handleSourceChange}
-                    placeholder="Select record or Upload New"
+                    placeholder="ABRM001"
                     styles={colourStyles}
                   />
                 </Form.Group>
@@ -476,10 +477,10 @@ const RecipeManager = ({ handleStepClickone }) => {
                   <Select
                     // options={this.state.SamMethodOptions}
                     // onChange={this.SamplingMethodhandleChange}
-                    placeholder="CC NO"
+                    placeholder="CC-001"
                     styles={colourStyles}
                     // defaultValue={this.state.SamMethodOptions[0]}
-                    isDisabled
+                    //isDisabled
                   />
                 </Form.Group>
               </Box>

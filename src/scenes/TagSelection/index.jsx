@@ -176,7 +176,7 @@ const TagSelection = () => {
 
   useEffect(() => {
   }, []);
-  const SourceOptions = [{ value: "Source1", label: "Source1" }, { value: "Source2", label: "Source2" }];
+  //const SourceOptions = [{ value: "Source1", label: "Source1" }, { value: "Source2", label: "Source2" }];
 
 
   const SourceOptions = [
