@@ -54,7 +54,41 @@ const TagSelection = () => {
     { field: "SourceName", headerName: "Tag Address", flex: 1 },
     { field: "Base", headerName: "Data Type", flex: 1 },
   ];
-
+ 
+  const TagSlectionrows = [
+    {
+      id: 1,
+      TemplateId: 1,
+      TemplateName: "Blender Speed",
+      SourceName: "T001",
+      Base: "int",
+      Version: "1",
+    },
+    {
+      id: 2,
+      TemplateId: 2,
+      TemplateName: "RMG Speed",
+      SourceName: "T002",
+      Base: "int",
+      Version: "1",
+    },
+    {
+      id: 3,
+      TemplateId: 3,
+      TemplateName: "Blender Current",
+      SourceName: "T003",
+      Base: "int",
+      Version: "3",
+    },
+    {
+      id: 3,
+      TemplateId: 3,
+      TemplateName: "RMG Current",
+      SourceName: "T004",
+      Base: "int",
+      Version: "3",
+    },
+  ];
   const rows = [
     {
       id: 1,
@@ -135,7 +169,8 @@ const TagSelection = () => {
     setActiveStep(stepIndex);
   };
 
-  const SourceOptions = [{ value: "Source1", label: "Source1" }];
+  const SourceOptions = [
+    { value: "Source1", label: "Source1" }];
   const EquipmentOptions = [{ value: "Equipment1", label: "Equipment1" }];
   console.log(tagSelection, "tagSelection");
   return (
@@ -187,7 +222,7 @@ const TagSelection = () => {
 
             <div style={{ height: 400, width: "100%" }}>
               <DataGrid
-                rows={rows}
+                rows={TagSlectionrows}
                 columns={columns}
                 pageSize={5}
                 checkboxSelection
@@ -274,7 +309,7 @@ const TagSelection = () => {
                 <h5 style={{ color: "#70d8bd" }}>Selected Tags</h5>
                 <div style={{ height: 400, width: "100%" }}>
                   <DataGrid
-                    rows={rows}
+                    rows={TagSlectionrows}
                     columns={columns}
                     pageSize={5}
                     checkboxSelection
@@ -315,7 +350,7 @@ const TagSelection = () => {
                       // onChange={this.SamplingMethodhandleChange}
                       placeholder="Select Source"
                       styles={colourStyles}
-                      // defaultValue={this.state.SamMethodOptions[0]}
+                      defaultValue={selectedSource}
                       isDisabled
                     />
                   </Form.Group>
@@ -329,7 +364,7 @@ const TagSelection = () => {
                       // onChange={this.SamplingMethodhandleChange}
                       placeholder="Select Equipment"
                       styles={colourStyles}
-                      // defaultValue={this.state.SamMethodOptions[0]}
+                       defaultValue={selectedEquipment}
                       isDisabled
                     />
                   </Form.Group>
@@ -406,7 +441,7 @@ const TagSelection = () => {
                       <Box display="flex" gap="10px" height="69Vh" width="100%">
                         <div style={{ height: 400, width: "70%" }}>
                           <DataGrid
-                            rows={rows}
+                            rows={TagSlectionrows}
                             columns={Controlcolumns}
                             pageSize={5}
                             checkboxSelection
@@ -431,6 +466,7 @@ const TagSelection = () => {
                                 type="text"
                                 name="Description"
                                 placeholder="Description"
+                                value="Blender Speed"
                                 autoComplete="off"
                                 maxLength={30}
                               />
@@ -499,7 +535,7 @@ const TagSelection = () => {
                       // onChange={this.SamplingMethodhandleChange}
                       placeholder="Select Source"
                       styles={colourStyles}
-                      // defaultValue={this.state.SamMethodOptions[0]}
+                      defaultValue={selectedSource}
                       isDisabled
                     />
                   </Form.Group>
@@ -513,7 +549,7 @@ const TagSelection = () => {
                       // onChange={this.SamplingMethodhandleChange}
                       placeholder="Select Equipment"
                       styles={colourStyles}
-                      // defaultValue={this.state.SamMethodOptions[0]}
+                       defaultValue={selectedEquipment}
                       isDisabled
                     />
                   </Form.Group>
@@ -563,14 +599,14 @@ const TagSelection = () => {
                   </Box>
                   {isChecked ? (
                     <>
-                      <Box height="63vh" overflow="auto" border="1px doted">
+                      <Box height="57vh" overflow="auto" border="1px doted">
                         <Header subtitle="Group 1" />
 
-                        <DataGrid rows={mockDataTeam} columns={columns} />
+                        <DataGrid rows={TagSlectionrows} columns={columns} />
                         <Header subtitle="Group 2" />
-                        <DataGrid rows={mockDataTeam} columns={columns} />
+                        <DataGrid rows={TagSlectionrows} columns={columns} />
                         <Header subtitle="UnGrouped" />
-                        <DataGrid rows={mockDataTeam} columns={columns} />
+                        <DataGrid rows={TagSlectionrows} columns={columns} />
                       </Box>
 
                       <Box>
@@ -594,7 +630,7 @@ const TagSelection = () => {
                   ) : (
                     <Box>
                       <Box display="flex" gap="10px" height="69Vh" width="100%">
-                        <DataGrid rows={rows} columns={Controlcolumns} />
+                        <DataGrid rows={TagSlectionrows} columns={Controlcolumns} />
                         <Box
                           display="block"
                           alignItems="baseline"
@@ -614,6 +650,7 @@ const TagSelection = () => {
                                 type="text"
                                 name="Description"
                                 placeholder="Description"
+                                value="Blender Speed"
                                 autoComplete="off"
                                 maxLength={30}
                               />
@@ -687,7 +724,7 @@ const TagSelection = () => {
                     // onChange={this.SamplingMethodhandleChange}
                     placeholder="Select Source"
                     styles={colourStyles}
-                    // defaultValue={this.state.SamMethodOptions[0]}
+                    defaultValue={selectedSource}
                     isDisabled
                   />
                 </Form.Group>
@@ -701,7 +738,7 @@ const TagSelection = () => {
                     // onChange={this.SamplingMethodhandleChange}
                     placeholder="Select Equipment"
                     styles={colourStyles}
-                    // defaultValue={this.state.SamMethodOptions[0]}
+                     defaultValue={selectedEquipment}
                     isDisabled
                   />
                 </Form.Group>
@@ -782,7 +819,7 @@ const TagSelection = () => {
                     // onChange={this.SamplingMethodhandleChange}
                     placeholder="Select Source"
                     styles={colourStyles}
-                    // defaultValue={this.state.SamMethodOptions[0]}
+                    defaultValue={selectedSource}
                     isDisabled
                   />
                 </Form.Group>
@@ -796,7 +833,7 @@ const TagSelection = () => {
                     // onChange={this.SamplingMethodhandleChange}
                     placeholder="Select Equipment"
                     styles={colourStyles}
-                    // defaultValue={this.state.SamMethodOptions[0]}
+                     defaultValue={selectedEquipment}
                     isDisabled
                   />
                 </Form.Group>
