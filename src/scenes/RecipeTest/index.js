@@ -95,7 +95,7 @@ const RecipeTest = ({ handleStepClickone }) => {
               placeholder="Product Name"
               styles={colourStyles}
               // defaultValue={this.state.SamMethodOptions[0]}
-              isDisabled
+              //isDisabled
             />
           </Form.Group>
           <Form.Group as={Row} controlId="SamplingMethod">
