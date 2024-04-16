@@ -46,3 +46,8 @@ body,
   overflow-x: hidden;
   overflow-y: scroll;
 } 
+.ScrollContainer2{
+  height: 40vh;
+  overflow-x: hidden;
+  overflow-y: scroll;
+} 

@@ -147,9 +147,9 @@ const RecipeTest = ({ handleStepClickone }) => {
             float:"right",
             marginTop:'-53px'
         }}>Test</Button>
-        <Box  className="ScrollContainer1">
+        <Box  className="ScrollContainer2">
           <h5 style={{ color: "#70d8bd" }}>Group 1</h5>
-          <div style={{ height: 350, width: "100%" }}>
+          <div style={{ height: 300, width: "100%" }}>
             <DataGrid
               rows={rows}
               columns={columns}
