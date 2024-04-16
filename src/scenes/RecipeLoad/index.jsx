@@ -49,22 +49,52 @@ const RecipeLoad = ({ handleStepClickone }) => {
 
   const columns = [
     { field: "ParameterName", headerName: "Parameter Name" },
-    { field: "Parametervalue", headerName: "Parameter value", flex: 1, cellClassName: "name-column--cell" },
-    { field: "Unit", headerName: "Unit of Measure", flex: 1 },
-    { field: "ProductName", headerName: "", flex: 1 },
-    { field: "Live", headerName: "Live value", flex: 1 },
-    { field: "white", headerName: "White Status", flex: 1 },
+    { field: "ParameterValue", headerName: "Parameter Value", flex: 1, cellClassName: "name-column--cell" },
+    { field: "UnitOfMeasure", headerName: "Unit of Measure", flex: 1 },
+    { field: "LiveValue", headerName: "Live value", flex: 1 },
+    { field: "WriteStatus", headerName: "Write Status", flex: 1 },
   ];
   
   const rows = [
     {
       id: 1,
+      ParameterName: "DRY CYCLE1 IMPELLER SLOW SET",
+      ParameterValue: "1200",
+      UnitOfMeasure: "Sec",
+      LiveValue: "1200",
+      WriteStatus: "Complete",
+    },
+    {
+      id: 2,
       ParameterName: "Draft",
-      Parametervalue: "ibuprofen",
-      Unit: "Tablet",
-      ProductName: '',
-      Live: "PC001",
-      white: "",
+      ParameterValue: "ibuprofen",
+      UnitOfMeasure: "Tablet",
+      LiveValue: "PC001",
+      WriteStatus: "",
+    },
+    {
+      id: 3,
+      ParameterName: "Draft",
+      ParameterValue: "ibuprofen",
+      UnitOfMeasure: "Tablet",
+      LiveValue: "PC001",
+      WriteStatus: "",
+    },
+    {
+      id: 4,
+      ParameterName: "Draft",
+      ParameterValue: "ibuprofen",
+      UnitOfMeasure: "Tablet",
+      LiveValue: "PC001",
+      WriteStatus: "",
+    },
+    {
+      id: 5,
+      ParameterName: "Draft",
+      ParameterValue: "ibuprofen",
+      UnitOfMeasure: "Tablet",
+      LiveValue: "PC001",
+      WriteStatus: "",
     },
   ];
   
@@ -81,7 +111,7 @@ const RecipeLoad = ({ handleStepClickone }) => {
             <Select
               // options={EquipmentOptions}
               // onChange={handleEquipmentChange}
-              placeholder="Select Equipment Name"
+              placeholder="BLENDER001"
               styles={colourStyles}
             />
           </Form.Group>
@@ -93,7 +123,7 @@ const RecipeLoad = ({ handleStepClickone }) => {
             <Select
               // options={this.state.SamMethodOptions}
               // onChange={this.SamplingMethodhandleChange}
-              placeholder="Product Name"
+              placeholder="IBUPROFEN"
               styles={colourStyles}
               // defaultValue={this.state.SamMethodOptions[0]}
               //isDisabled
@@ -108,7 +138,7 @@ const RecipeLoad = ({ handleStepClickone }) => {
               style={{marginLeft:'10px',width:"97%"}}
               type="RecipeName"
               name="Batch No"
-              placeholder="RecipeName"
+              placeholder="BN005"
             />
           </Form.Group>
           <Form.Group as={Row} controlId="SamplingMethod">
@@ -120,7 +150,7 @@ const RecipeLoad = ({ handleStepClickone }) => {
               style={{marginLeft:'10px',width:"97%"}}
               type="Description"
               name="Lot No"
-              placeholder="Lot No"
+              placeholder="LN002"
             />
           </Form.Group>
           
@@ -132,7 +162,7 @@ const RecipeLoad = ({ handleStepClickone }) => {
             <Select
               // options={SourceOptions}
               // onChange={handleSourceChange}
-              placeholder="Select record or Upload New"
+              placeholder="IBUPROFEN-RN001"
               styles={colourStyles}
             />
           </Form.Group>
