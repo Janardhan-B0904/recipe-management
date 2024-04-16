@@ -66,35 +66,35 @@ const RecipeLoad = ({ handleStepClickone }) => {
     },
     {
       id: 2,
-      ParameterName: "Draft",
-      ParameterValue: "ibuprofen",
-      UnitOfMeasure: "Tablet",
-      LiveValue: "PC001",
-      WriteStatus: "",
+      ParameterName: "DRY CYCLE1 IMPELLER FAST SET",
+      ParameterValue: "0",
+      UnitOfMeasure: "Sec",
+      LiveValue: "0",
+      WriteStatus: "Complete",
     },
     {
       id: 3,
-      ParameterName: "Draft",
-      ParameterValue: "ibuprofen",
-      UnitOfMeasure: "Tablet",
-      LiveValue: "PC001",
-      WriteStatus: "",
+      ParameterName: "DRY CYCLE1 CHOPPER DELAY",
+      ParameterValue: "0",
+      UnitOfMeasure: "Sec",
+      LiveValue: "-",
+      WriteStatus: "Writing",
     },
     {
       id: 4,
-      ParameterName: "Draft",
-      ParameterValue: "ibuprofen",
-      UnitOfMeasure: "Tablet",
-      LiveValue: "PC001",
-      WriteStatus: "",
+      ParameterName: "DRY CYCLE1 CHOPPER SLOW SET",
+      ParameterValue: "180",
+      UnitOfMeasure: "Sec",
+      LiveValue: "-",
+      WriteStatus: "Writing",
     },
     {
       id: 5,
-      ParameterName: "Draft",
-      ParameterValue: "ibuprofen",
-      UnitOfMeasure: "Tablet",
-      LiveValue: "PC001",
-      WriteStatus: "",
+      ParameterName: "DRY CYCLE1 CHOPPER FAST SET",
+      ParameterValue: "20",
+      UnitOfMeasure: "Sec",
+      LiveValue: "-",
+      WriteStatus: "Writing",
     },
   ];
   
@@ -170,8 +170,7 @@ const RecipeLoad = ({ handleStepClickone }) => {
           <Form.Group as={Row} controlId="SamplingMethod">
             <Form.Label className="lblHdrclass required">
             </Form.Label>
-            <p style={{marginTop:"25px"}}>Communication Status:</p>
-           
+            <p style={{marginTop:"25px"}}>Communication Status:<span style={{color:"green",paddingLeft:5}}>Success</span></p>
           </Form.Group>
         </Box>
         <Button variant="success" style={{
