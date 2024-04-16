@@ -13,6 +13,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import Select from "react-select";
+import swal from "sweetalert";
 const useStyles = makeStyles({
   completedIcon: {
     color: "green !important",
@@ -202,6 +203,15 @@ const RecipeLoad = ({ handleStepClickone }) => {
         </Box>
         <Button 
         variant="success"
+        onClick={()=>{
+          swal({
+            title: "Complete !",
+            text: "Loaded Recipe Sucessfully!",
+            icon: "success",
+            timer: 5000, 
+            buttons: false, 
+          });
+        }}
         style={{
             float:'right'
         }}>Load</Button>
