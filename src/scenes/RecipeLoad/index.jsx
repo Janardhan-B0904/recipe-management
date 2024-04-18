@@ -203,10 +203,10 @@ const RecipeLoad = ({ handleStepClickone }) => {
         </Box>
         <Button 
         variant="success"
-        onClick={() => {
+        onClick={()=>{
           swal({
-            title: "Complete!",
-            text: "Recipe Loaded Sucessfully!",
+            title: "Complete !",
+            text: "Loaded Recipe Sucessfully!",
             icon: "success",
             timer: 5000, 
             buttons: false, 

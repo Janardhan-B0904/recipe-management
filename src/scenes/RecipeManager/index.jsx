@@ -16,6 +16,7 @@ import ReviewsIcon from "@mui/icons-material/Reviews";
 import Select from "react-select";
 import { Reviews } from "@mui/icons-material";
 import GavelIcon from "@mui/icons-material/Gavel";
+import swal from "sweetalert";
 const useStyles = makeStyles({
   completedIcon: {
     color: "green !important",
@@ -380,6 +381,13 @@ const RecipeManager = ({ handleStepClickone }) => {
                   }}
                   onClick={() => {
                     setCreateOne(true);
+                    swal({
+                      title: "Complete !",
+                      text: " Created Recipe Sucessfully!",
+                      icon: "success",
+                      timer: 5000, 
+                      buttons: false, 
+                    });
                   }}
                 >
                   Next
