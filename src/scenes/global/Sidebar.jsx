@@ -152,13 +152,7 @@ const Sidebar = () => {
               selected={selected}
               setSelected={setSelected}
             />
-            <Item
-              title="Load Recipe"
-              to="/LoadRecipe"
-              icon={<CloudCircleIcon  />}
-              selected={selected}
-              setSelected={setSelected}
-            />
+            
              <Item
               title="Test Recipe"
               to="/TestRecipe"
@@ -166,7 +160,13 @@ const Sidebar = () => {
               selected={selected}
               setSelected={setSelected}
             />
-            
+            <Item
+              title="Load Recipe"
+              to="/LoadRecipe"
+              icon={<CloudCircleIcon  />}
+              selected={selected}
+              setSelected={setSelected}
+            />
 
             {/* <Typography
               variant="h6"

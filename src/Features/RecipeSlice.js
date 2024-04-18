@@ -5,6 +5,7 @@ const initialState = {
   MainMenu: "",
   TableName:"",
   ActionName:"",
+  SelectedTags:[]
 };
 
 const RecipeSlice = createSlice({
@@ -23,10 +24,12 @@ const RecipeSlice = createSlice({
     AddActionName: (state, action) => {
       state.ActionName = action.payload;
     },
-
+    UpdateSelectedTags: (state, action) => {
+      state.SelectedTags = action.payload;
+    },
   },
 });
 
-export const { AddTemplates, AddSubmenu,AddTableName,AddActionName,AddMainMenu } = RecipeSlice.actions;
+export const { AddTemplates, AddSubmenu,AddTableName,AddActionName,AddMainMenu,UpdateSelectedTags } = RecipeSlice.actions;
 
 export default RecipeSlice.reducer;
