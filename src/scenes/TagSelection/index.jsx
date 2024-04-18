@@ -17,7 +17,7 @@ import { makeStyles } from "@mui/styles";
 import Modal from "react-bootstrap/Modal";
 import swal from 'sweetalert';
 import { useDispatch } from "react-redux";
-import { UpdateSelectedTags } from "../../Features/RecipeSlice";
+import { UpdateCCNumber, UpdateControlTypes, UpdateEquipment, UpdateSelectedTags, UpdateSource } from "../../Features/RecipeSlice";
 
 const useStyles = makeStyles({
   completedIcon: {
@@ -51,7 +51,8 @@ const TagSelection = () => {
   const [apiTagsList, setApiTagsList] = useState([]);
   const [selectedTags, setSelectedTags] = useState([]);
   const [selectedTagsData, setSelectedTagsData] = useState([]);
-  const [CCNumber,setCCNumber] = useState("");
+  const [CCNumber, setCCNumber] = useState("");
+  const [selectedControlTypes, setSelectedControlTypes] = useState({});
   const dispatch = useDispatch();
   const columns = [
     { field: "TemplateId", headerName: "Tag Section", flex: 1 },
@@ -125,17 +126,54 @@ const TagSelection = () => {
       Version: "3",
     },
   ];
-  const Controlcolumns = [
-    { field: "Selection", headerName: "Selection", flex: 1 },
-    { field: "TemplateId", headerName: "Tag Section", flex: 1 },
+
+  const controlOptions = [
+    { value: 'option1', label: 'Option 1' },
+    { value: 'option2', label: 'Option 2' },
+    { value: 'option3', label: 'Option 3' },
+    // Add more options as needed
+  ];
+
+
+
+  // Function to render Select component in a cell
+  const renderControlTypeSelect = (params) => {
+    //console.log(params, "Params of renderControlTypeSelect");
+    //const selectedOption = controlOptions.find(option => option.value === params.value);
+
+    // Function to handle control type change
+    const handleControlTypeChange = (selectedOption) => {
+      setSelectedControlTypes(prevState => {
+        const updatedState = {
+          ...prevState,
+          [params.id]: selectedOption, // Store selected control type for the row ID
+        };
+        console.log('Selected Control Types:', updatedState); // Log the updated state
+        dispatch(UpdateControlTypes(updatedState));
+        return updatedState; // Return the updated state, used return as stateUpdate is async
+      });
+    };
+
+    return (
+      <Select
+        options={controlOptions}
+        value={selectedControlTypes[params.id]} // Assuming control type is stored in params.value
+        onChange={handleControlTypeChange} // Handle select change
+        menuPortalTarget={document.body} // Ensure dropdown menu is rendered outside the DataGrid row
+        styles={{ menuPortal: base => ({ ...base, zIndex: 9999 }) }} // Ensure dropdown is on top
+      />
+    );
+  };
+
+  // Add "Control Type" column definition to the columns array
+  const controlColumns = [
+    ...columns,
     {
-      field: "TemplateName",
-      headerName: "Tag Name",
+      field: 'controlType',
+      headerName: 'Control Type',
       flex: 1,
-      cellClassName: "name-column--cell",
+      renderCell: renderControlTypeSelect, // Render Select component in cell
     },
-    { field: "SourceName", headerName: "Tag Address", flex: 1 },
-    { field: "Base", headerName: "Data Type", flex: 1 },
   ];
 
   const Grouprows = [
@@ -164,15 +202,17 @@ const TagSelection = () => {
 
   const handleSourceChange = (selectedOption) => {
     setSelectedSource(selectedOption);
+    dispatch(UpdateSource(selectedOption));
     //SettagSelction(true);
   };
 
   const handleEquipmentChange = (selectedOption) => {
-    if (selectedSource.length==0) {
+    if (selectedSource.length == 0) {
       alert("Please select a source first");
     } else {
       setSelectedEquipment(selectedOption);
       SettagSelction(true);
+      dispatch(UpdateEquipment(selectedOption));
     }
   };
 
@@ -185,19 +225,21 @@ const TagSelection = () => {
   };
 
   const handleSelectedTagsSubmit = () => {
-    dispatch(UpdateSelectedTags(selectedTags));
+    
     // Map selectionModel (which contains row IDs) to the actual row objects from tagSelectionRows
     const selectedRowsData = selectedTags.map((id) => TagSlectionrows.find((row) => row.id === id));
     //setSelectedTags(selectionModel); // Update selectedRows state with the new selection
     console.log(selectedRowsData, "Tag selected rows data");
     setSelectedTagsData(selectedRowsData);
     SettagSelction(false);
+    dispatch(UpdateSelectedTags(selectedRowsData));
   }
 
-  const handleCCNumberChange = (event) =>{
+  const handleCCNumberChange = (event) => {
     const { value } = event.target;
-    console.log(value,"CC Number");
+    console.log(value, "CC Number");
     setCCNumber(value);
+    dispatch(UpdateCCNumber(value));
   }
 
   // Function to handle row selection changes
@@ -496,10 +538,11 @@ const TagSelection = () => {
                       <Box display="flex" gap="10px" height="50Vh" width="100%">
                         <div style={{ height: 300, width: "70%" }}>
                           <DataGrid
-                            rows={TagSlectionrows}
-                            columns={Controlcolumns}
+                            rows={selectedTagsData}
+                            columns={controlColumns}
                             pageSize={5}
-                            checkboxSelection
+                            //checkboxSelection
+                            disableSelectionOnClick
                           />
                         </div>
                         <Box
@@ -686,7 +729,7 @@ const TagSelection = () => {
                       <Box display="flex" gap="10px" height="50Vh" width="100%">
                         <DataGrid
                           rows={TagSlectionrows}
-                          columns={Controlcolumns}
+                          columns={controlColumns}
                         />
                         <Box
                           display="block"
