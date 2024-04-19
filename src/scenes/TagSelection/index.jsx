@@ -135,44 +135,37 @@ const TagSelection = () => {
   ];
 
 
-
-  // Function to render Select component in a cell
   const renderControlTypeSelect = (params) => {
-    //console.log(params, "Params of renderControlTypeSelect");
-    //const selectedOption = controlOptions.find(option => option.value === params.value);
-
-    // Function to handle control type change
     const handleControlTypeChange = (selectedOption) => {
       setSelectedControlTypes(prevState => {
         const updatedState = {
           ...prevState,
-          [params.id]: selectedOption, // Store selected control type for the row ID
+          [params.id]: selectedOption,
         };
-        console.log('Selected Control Types:', updatedState); // Log the updated state
+        console.log('Selected Control Types:', updatedState); 
         dispatch(UpdateControlTypes(updatedState));
-        return updatedState; // Return the updated state, used return as stateUpdate is async
+        return updatedState; 
       });
     };
 
     return (
       <Select
         options={controlOptions}
-        value={selectedControlTypes[params.id]} // Assuming control type is stored in params.value
-        onChange={handleControlTypeChange} // Handle select change
-        menuPortalTarget={document.body} // Ensure dropdown menu is rendered outside the DataGrid row
-        styles={{ menuPortal: base => ({ ...base, zIndex: 9999 }) }} // Ensure dropdown is on top
+        value={selectedControlTypes[params.id]} 
+        onChange={handleControlTypeChange} 
+        menuPortalTarget={document.body} 
+        styles={{ menuPortal: base => ({ ...base, zIndex: 9999 }) }} 
       />
     );
   };
 
-  // Add "Control Type" column definition to the columns array
   const controlColumns = [
     ...columns,
     {
       field: 'controlType',
       headerName: 'Control Type',
       flex: 1,
-      renderCell: renderControlTypeSelect, // Render Select component in cell
+      renderCell: renderControlTypeSelect, 
     },
   ];
 
@@ -181,21 +174,21 @@ const TagSelection = () => {
       Selection: 1,
       TemplateId: 1,
       TemplateName: "Template 1",
-      SourceName: "RetroN21", // Assuming this is the correct SourceName
+      SourceName: "RetroN21", 
       Base: "1",
     },
     {
       Selection: 1,
       TemplateId: 1,
-      TemplateName: "Template 2", // Different TemplateName to avoid duplication
-      SourceName: "RetroN22", // Assuming this is the correct SourceName
+      TemplateName: "Template 2", 
+      SourceName: "RetroN22", 
       Base: "2",
     },
     {
       Selection: 1,
       TemplateId: 1,
-      TemplateName: "Template 3", // Different TemplateName to avoid duplication
-      SourceName: "RetroN23", // Assuming this is the correct SourceName
+      TemplateName: "Template 3", 
+      SourceName: "RetroN23", 
       Base: "3",
     },
   ];
@@ -203,7 +196,6 @@ const TagSelection = () => {
   const handleSourceChange = (selectedOption) => {
     setSelectedSource(selectedOption);
     dispatch(UpdateSource(selectedOption));
-    //SettagSelction(true);
   };
 
   const handleEquipmentChange = (selectedOption) => {
@@ -226,9 +218,7 @@ const TagSelection = () => {
 
   const handleSelectedTagsSubmit = () => {
     
-    // Map selectionModel (which contains row IDs) to the actual row objects from tagSelectionRows
     const selectedRowsData = selectedTags.map((id) => TagSlectionrows.find((row) => row.id === id));
-    //setSelectedTags(selectionModel); // Update selectedRows state with the new selection
     console.log(selectedRowsData, "Tag selected rows data");
     setSelectedTagsData(selectedRowsData);
     SettagSelction(false);
@@ -242,7 +232,6 @@ const TagSelection = () => {
     dispatch(UpdateCCNumber(value));
   }
 
-  // Function to handle row selection changes
   const handleRowSelectionChange = (selectionModel) => {
 
     setSelectedTags(selectionModel);
@@ -309,8 +298,8 @@ const TagSelection = () => {
                 columns={columns}
                 pageSize={5}
                 checkboxSelection
-                onSelectionModelChange={handleRowSelectionChange} // Pass the handler function to onSelectionModelChange
-                selectionModel={selectedTags} // Pass selectedRows state to selectionModel prop
+                onSelectionModelChange={handleRowSelectionChange} 
+                selectionModel={selectedTags}
               />
             </div>
 
