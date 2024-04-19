@@ -16,6 +16,8 @@ import DeatilView from "./DeatilView";
 import { makeStyles } from "@mui/styles";
 import Modal from "react-bootstrap/Modal";
 import swal from 'sweetalert';
+import { useDispatch } from "react-redux";
+import { UpdateSelectedTags } from "../../Features/RecipeSlice";
 
 const useStyles = makeStyles({
   completedIcon: {
@@ -46,6 +48,11 @@ const TagSelection = () => {
   const [selectedEquipment, setSelectedEquipment] = useState([]);
   const [sources, setSources] = useState([]);
   const [equipments, setEquipments] = useState([]);
+  const [apiTagsList, setApiTagsList] = useState([]);
+  const [selectedTags, setSelectedTags] = useState([]);
+  const [selectedTagsData, setSelectedTagsData] = useState([]);
+  const [CCNumber,setCCNumber] = useState("");
+  const dispatch = useDispatch();
   const columns = [
     { field: "TemplateId", headerName: "Tag Section", flex: 1 },
     {
@@ -84,8 +91,8 @@ const TagSelection = () => {
       Version: "3",
     },
     {
-      id: 3,
-      TemplateId: 3,
+      id: 4,
+      TemplateId: 4,
       TemplateName: "RMG Current",
       SourceName: "T004",
       Base: "int",
@@ -157,11 +164,16 @@ const TagSelection = () => {
 
   const handleSourceChange = (selectedOption) => {
     setSelectedSource(selectedOption);
-    SettagSelction(true);
+    //SettagSelction(true);
   };
 
   const handleEquipmentChange = (selectedOption) => {
-    setSelectedEquipment(selectedOption);
+    if (selectedSource.length==0) {
+      alert("Please select a source first");
+    } else {
+      setSelectedEquipment(selectedOption);
+      SettagSelction(true);
+    }
   };
 
   const handleChange = () => {
@@ -172,9 +184,27 @@ const TagSelection = () => {
     setActiveStep(stepIndex);
   };
 
+  const handleSelectedTagsSubmit = () => {
+    dispatch(UpdateSelectedTags(selectedTags));
+    // Map selectionModel (which contains row IDs) to the actual row objects from tagSelectionRows
+    const selectedRowsData = selectedTags.map((id) => TagSlectionrows.find((row) => row.id === id));
+    //setSelectedTags(selectionModel); // Update selectedRows state with the new selection
+    console.log(selectedRowsData, "Tag selected rows data");
+    setSelectedTagsData(selectedRowsData);
+    SettagSelction(false);
+  }
 
- 
+  const handleCCNumberChange = (event) =>{
+    const { value } = event.target;
+    console.log(value,"CC Number");
+    setCCNumber(value);
+  }
 
+  // Function to handle row selection changes
+  const handleRowSelectionChange = (selectionModel) => {
+
+    setSelectedTags(selectionModel);
+  };
 
 
   const SourceOptions = [
@@ -225,9 +255,9 @@ const TagSelection = () => {
                 placeholder="Search"
                 width="15%"
                 margin="20px"
-                // value={this.state.MaterialName}
-                // onChange={this.handleChange}
-                // onKeyUp={this.handleValidate}
+              // value={this.state.MaterialName}
+              // onChange={this.handleChange}
+              // onKeyUp={this.handleValidate}
               ></Form.Control>
             </Box>
 
@@ -237,6 +267,8 @@ const TagSelection = () => {
                 columns={columns}
                 pageSize={5}
                 checkboxSelection
+                onSelectionModelChange={handleRowSelectionChange} // Pass the handler function to onSelectionModelChange
+                selectionModel={selectedTags} // Pass selectedRows state to selectionModel prop
               />
             </div>
 
@@ -251,6 +283,7 @@ const TagSelection = () => {
                 marginRight: "7%",
               }}
               onClick={() => {
+                handleSelectedTagsSubmit();
                 SettagSelction(false);
               }}
             >
@@ -287,6 +320,7 @@ const TagSelection = () => {
                     onChange={handleSourceChange}
                     placeholder="Select Source"
                     styles={colourStyles}
+                    value={selectedSource}
                   />
                 </Form.Group>
                 <Form.Group as={Row} controlId="SamplingMethod">
@@ -299,6 +333,7 @@ const TagSelection = () => {
                     onChange={handleEquipmentChange}
                     placeholder="Select Equipment"
                     styles={colourStyles}
+                    value={selectedEquipment}
                   />
                 </Form.Group>
                 <Form.Group as={Row} controlId="SamplingMethod">
@@ -320,7 +355,8 @@ const TagSelection = () => {
                     name="CC No"
                     placeholder="CC No"
                     styles={colourStyles}
-                    isDisabled
+                    value={CCNumber}
+                    onChange={handleCCNumberChange}
                   />
                 </Form.Group>
               </Box>
@@ -328,10 +364,10 @@ const TagSelection = () => {
                 <h5 style={{ color: "#70d8bd" }}>Selected Tags</h5>
                 <div style={{ height: 350, width: "100%" }}>
                   <DataGrid
-                    rows={TagSlectionrows}
+                    rows={selectedTagsData}
                     columns={columns}
                     pageSize={5}
-                    checkboxSelection
+                  //checkboxSelection
                   />
                 </div>
 
@@ -500,8 +536,8 @@ const TagSelection = () => {
                                 // onChange={this.SamplingMethodhandleChange}
                                 placeholder="Input Type"
                                 styles={colourStyles}
-                                // defaultValue={this.state.SamMethodOptions[0]}
-                                //isDisabled
+                              // defaultValue={this.state.SamMethodOptions[0]}
+                              //isDisabled
                               />
                             </Form.Group>
                           </Form>
@@ -708,7 +744,7 @@ const TagSelection = () => {
                         </Box>
                       </Box>
                       <Box>
-                        <ButtonToolbar style={{ float:"right"}}>
+                        <ButtonToolbar style={{ float: "right" }}>
                           <Button
                             style={{ margin: "10px" }}
                             onClick={() => {
@@ -788,15 +824,15 @@ const TagSelection = () => {
                   />
                 </Box>
               </Box>
-              <Box  className="ScrollContainer1" >
+              <Box className="ScrollContainer1" >
                 <DeatilView BgColor="#70d8bd" />
                 <DeatilView BgColor="#70d8bd" />
                 <DeatilView BgColor="#70d8bd" />
                 <DeatilView BgColor="#70d8bd" />
-                
+
               </Box>
               <Box>
-              <ButtonToolbar
+                <ButtonToolbar
                   style={{ marginLeft: "-8px", justifyContent: "flex-end" }}
                 >
                   <Button
@@ -817,20 +853,20 @@ const TagSelection = () => {
                         title: "Complete !",
                         text: "Template Created Sucessfully!",
                         icon: "success",
-                        timer: 5000, 
-                        buttons: false, 
+                        timer: 5000,
+                        buttons: false,
                       });
                     }}
                   >
                     Save
                   </Button>
                 </ButtonToolbar>
-               
+
               </Box>
             </Box>
           )}
 
-         
+
         </>
       </Box>
     </Box>
