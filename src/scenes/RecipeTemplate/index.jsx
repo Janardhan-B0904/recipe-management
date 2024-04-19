@@ -9,62 +9,39 @@ import { useEffect, useState } from "react";
 import TagSelection from "../TagSelection";
 import { useDispatch } from "react-redux";
 import { AddSubmenu, AddTemplates } from "../../Features/RecipeSlice";
+import UseApi from "../../CustomComponents/UseApi";
 
 const RecipeTemplates = () => {
   const theme = useTheme();
   const dispatch = useDispatch();
   const colors = tokens(theme.palette.mode);
-  const [responseData, setResponseData] = useState([]);
+  const [TemplateData, setTemplateData] = useState([]);
   const [Create, setCreate] = useState(false);
+
   const columns = [
     { field: "TemplateId", headerName: "Template ID" },
-    { field: "TemplateName", headerName: "Template Name", flex: 1, cellClassName: "name-column--cell" },
+    {
+      field: "TemplateName",
+      headerName: "Template Name",
+      flex: 1,
+      cellClassName: "name-column--cell",
+    },
     { field: "SourceName", headerName: "Source Name", flex: 1 },
     { field: "Base", headerName: "Base", flex: 1 },
     { field: "Version", headerName: "Version", flex: 1 },
   ];
-  
-  const rows = [
-    {
-      id: 1,
-      TemplateId: 1,
-      TemplateName: "Template 1",
-      SourceName: "RetroN21", 
-      Base: "Template 1",
-      Version: "1"
-    },
-    {
-      id: 2,
-      TemplateId: 2,
-      TemplateName: "Template 2",
-      SourceName: "RetroN21", 
-      Base: "Template 2",
-      Version: "1"
-    },
-    {
-      id: 3,
-      TemplateId: 3,
-      TemplateName: "Template 3",
-      SourceName: "RetroN21", 
-      Base: "Template 1",
-      Version: "3"
-    }
-  ];
+  const getRowId = (row) => row.TemplateId;
 
-  const fetchData = async () => {
-    try {
-      const response = await axios.get("https://ywqqcim8yf.execute-api.us-east-1.amazonaws.com/dev/api/Templates");
-      const objectResult = response.data; // Extract objectResult from response data
-      setResponseData(objectResult); // Assign objectResult to state
-      console.log(objectResult[0], "objectResult");
-    } catch (error) {
-      console.error("Error:", error);
-    }
-  };
-  
+  const { error: error, data: Templatedata } = UseApi("Templates");
+  const TemplateRowData =Templatedata?.ObjectResult;
+ 
+  console.log(TemplateRowData,"TemplateRowData");
   useEffect(() => {
-    fetchData();
-  }, []);
+    if (TemplateRowData) {
+      dispatch(AddTemplates(TemplateRowData));
+    }
+  }, [TemplateRowData, dispatch]); 
+
   return (
     <Box marginLeft="20px">
       <Box>
@@ -96,19 +73,18 @@ const RecipeTemplates = () => {
                 </Button>
               </Box>
             </Box>
-            <Box
-              m="0 0 0 0"
-              height="75vh"
-             
-            >
-              <div style={{ height: 400, width: '100%' }}>
-      <DataGrid
-        rows={rows}
-        columns={columns}
-        pageSize={5}
-        checkboxSelection
-      />
-    </div>
+            <Box m="0 0 0 0" height="75vh">
+              <div style={{ height: 400, width: "100%" }}>
+              {TemplateRowData && (
+                <DataGrid
+                  rows={TemplateRowData}
+                  columns={columns}
+                  pageSize={5}
+                  checkboxSelection
+                  getRowId={getRowId}
+                />
+              )}
+              </div>
             </Box>
           </>
         )}
