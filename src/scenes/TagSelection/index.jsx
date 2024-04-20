@@ -191,7 +191,7 @@ const TagSelection = () => {
       field: "controlType",
       headerName: "Control Type",
       flex: 1,
-      renderCell: renderControlTypeSelect, // Render Select component in cell
+      renderCell: renderControlTypeSelect, 
     },
   ];
 
@@ -200,21 +200,21 @@ const TagSelection = () => {
       Selection: 1,
       TemplateId: 1,
       TemplateName: "Template 1",
-      SourceName: "RetroN21", // Assuming this is the correct SourceName
+      SourceName: "RetroN21", 
       Base: "1",
     },
     {
       Selection: 1,
       TemplateId: 1,
-      TemplateName: "Template 2", // Different TemplateName to avoid duplication
-      SourceName: "RetroN22", // Assuming this is the correct SourceName
+      TemplateName: "Template 2", 
+      SourceName: "RetroN22", 
       Base: "2",
     },
     {
       Selection: 1,
       TemplateId: 1,
-      TemplateName: "Template 3", // Different TemplateName to avoid duplication
-      SourceName: "RetroN23", // Assuming this is the correct SourceName
+      TemplateName: "Template 3", 
+      SourceName: "RetroN23", 
       Base: "3",
     },
   ];
@@ -253,7 +253,6 @@ const TagSelection = () => {
     dispatch(UpdateSelectedTags(selectedRowsData));
   };
 
-  // Function to handle row selection changes
   const handleRowSelectionChange = (selectionModel) => {
     setSelectedTags(selectionModel);
   };
@@ -311,8 +310,8 @@ const TagSelection = () => {
                 pageSize={5}
                 getRowId={getRowId}
                 checkboxSelection
-                onSelectionModelChange={handleRowSelectionChange} // Pass the handler function to onSelectionModelChange
-                selectionModel={selectedTags} // Pass selectedRows state to selectionModel prop
+                onSelectionModelChange={handleRowSelectionChange} 
+                selectionModel={selectedTags}
               />
             </div>
 
