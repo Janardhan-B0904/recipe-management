@@ -12,6 +12,7 @@ import Select from "react-select";
 import DeatilView from "./DeatilView";
 import { makeStyles } from "@mui/styles";
 import Modal from "react-bootstrap/Modal";
+
 import swal from "sweetalert";
 import { useDispatch } from "react-redux";
 import {
@@ -25,6 +26,7 @@ import UseApi from "../../CustomComponents/UseApi";
 import { TagSelectionValidationSchema } from "./TagSelectionValidationSchema";
 import { useFormik } from "formik";
 import DetailView from "./DeatilView";
+
 
 const useStyles = makeStyles({
   completedIcon: {
@@ -179,6 +181,10 @@ const TagSelection = () => {
   //   { value: "option3", label: "Option 3" },
   // ];
 
+
+  const selectedControlTypes1 = useSelector(state => state.RMS.RecipeTemplate.controlTypes);
+  useEffect(() => { setSelectedControlTypes(selectedControlTypes1); console.log("Found List View control type update") }, [selectedControlTypes1]);
+
   // Api Calls
 
   // Tag data
@@ -207,6 +213,7 @@ const TagSelection = () => {
     label: item.ControlTypeName,
   }));
 
+
   const renderControlTypeSelect = (params) => {
     const handleControlTypeChange = (selectedOption) => {
       setSelectedControlTypes((prevState) => {
@@ -214,14 +221,25 @@ const TagSelection = () => {
           ...prevState,
           [params.id]: selectedOption,
         };
+
         values.Controler = updatedState;
         console.log("Selected Control Types:", updatedState);
+
         dispatch(UpdateControlTypes(updatedState));
         return updatedState;
       });
     };
 
     return (
+
+      <Select
+        options={controlOptions}
+        value={selectedControlTypes[params.id]}
+        onChange={handleControlTypeChange}
+        menuPortalTarget={document.body}
+        styles={{ menuPortal: base => ({ ...base, zIndex: 9999 }) }}
+      />
+
       <Form.Group>
         <Select
           options={ControlOptions}
@@ -230,6 +248,7 @@ const TagSelection = () => {
           styles={{ colourStyles }}
         />
       </Form.Group>
+
     );
   };
 
@@ -293,9 +312,15 @@ const TagSelection = () => {
   };
 
   const handleSelectedTagsSubmit = () => {
+
+
+    const selectedRowsData = selectedTags.map((id) => TagSlectionrows.find((row) => row.id === id));
+    console.log(selectedRowsData, "Tag selected rows data");
+
     const selectedRowsData = selectedTags.map((id) =>
       TagRowData.find((row) => row.TagId === id)
     );
+
     setSelectedTagsData(selectedRowsData);
     SettagSelction(false);
     dispatch(UpdateSelectedTags(selectedRowsData));
@@ -587,6 +612,12 @@ const TagSelection = () => {
                   {isChecked ? (
                     <>
                       <Box height="50vh" overflow="auto">
+
+                        <DeatilView BgColor="#70d8bd" TagId="1" />
+                        <DeatilView BgColor="orange" TagId="2" />
+                        <DeatilView BgColor="Red" TagId="3" />
+                        <DeatilView BgColor="grey" TagId="4" />
+
                         <DetailView
                           initialValues={detailViewValues1}
                           onSubmit={handleSubmit1}
@@ -606,6 +637,7 @@ const TagSelection = () => {
                         initialValues={detailViewValues4}
                         onSubmit={handleSubmit2}
                         BgColor="grey" />
+
                       </Box>
 
                       <Box>
