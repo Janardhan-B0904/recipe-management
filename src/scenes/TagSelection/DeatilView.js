@@ -14,7 +14,7 @@ const colourStyles = {
       };
     },
   };
-
+ 
   const controlOptions = [
     { value: 'option1', label: 'Option 1' },
     { value: 'option2', label: 'Option 2' },
@@ -41,23 +41,23 @@ console.log(selectedControlTypes1,"Detail View control types");
       } else {
         console.log('Key does not exist, adding new key:', TagId);
       }
-        console.log('Selected Control Types:', updatedState); 
+        console.log('Selected Control Types:', updatedState);
         dispatch(UpdateControlTypes(updatedState));
-        return updatedState; 
+        return updatedState;
       });
     };
     console.log(selectedControlTypes1[TagId],"TagId Select")
     return (
       <Select
         options={controlOptions}
-        value={selectedControlTypes1[TagId]} 
-        onChange={handleControlTypeChange} 
-        menuPortalTarget={document.body} 
-        styles={{ menuPortal: base => ({ ...base, zIndex: 9999 }) }} 
+        value={selectedControlTypes1[TagId]}
+        onChange={handleControlTypeChange}
+        menuPortalTarget={document.body}
+        styles={{ menuPortal: base => ({ ...base, zIndex: 9999 }) }}
       />
     );
   };
-
+ 
   useEffect(() => {
     if(selectedControlTypes1){
       setSelectedControlTypes(selectedControlTypes1);
@@ -71,7 +71,7 @@ console.log(selectedControlTypes1,"Detail View control types");
       <Box display="flex" alignItems="baseline" gap={5} marginLeft="2%">
         <Form.Group as={Row} controlId="SamplingMethod">
           <Form.Label className="lblHdrclass required">Tag Name</Form.Label>
-
+ 
           <Form.Control
             type="text"
             name="MaterialName"
@@ -82,7 +82,7 @@ console.log(selectedControlTypes1,"Detail View control types");
         </Form.Group>
         <Form.Group as={Row} controlId="SamplingMethod">
           <Form.Label className="lblHdrclass required">Tag Address</Form.Label>
-
+ 
           <Form.Control
             type="text"
             name="MaterialName"
@@ -95,16 +95,16 @@ console.log(selectedControlTypes1,"Detail View control types");
           <Form.Label className="lblHdrclass required">Control Type</Form.Label>
           {renderControlTypeSelect({ id: '3' })}
         </Form.Group>
-
-
+ 
+ 
       </Box>
-
+ 
       <Box display="flex" alignItems="baseline" gap={5}  marginLeft="2%">
           <Form.Group as={Row} controlId="SamplingMethod">
             <Form.Label className="lblHdrclass required">
               Description
             </Form.Label>
-
+ 
             <Form.Control
               type="text"
               name="MaterialName"
@@ -117,7 +117,7 @@ console.log(selectedControlTypes1,"Detail View control types");
               <Form.Label className="lblHdrclass required">
                 Input Type
               </Form.Label>
-
+ 
               <Select
                 // options={this.state.SamMethodOptions}
                 // onChange={this.SamplingMethodhandleChange}
@@ -131,7 +131,7 @@ console.log(selectedControlTypes1,"Detail View control types");
             <Form.Label className="lblHdrclass required">
               Minimum value
             </Form.Label>
-            
+           
             <Form.Control
               type="text"
               name="MaterialName"
@@ -144,7 +144,7 @@ console.log(selectedControlTypes1,"Detail View control types");
             <Form.Label className="lblHdrclass required">
               Maximmum value
             </Form.Label>
-            
+           
             <Form.Control
               type="text"
               name="MaterialName"
@@ -158,5 +158,6 @@ console.log(selectedControlTypes1,"Detail View control types");
     </Box>
   );
 }
-
+ 
 export default DeatilView;
+ 

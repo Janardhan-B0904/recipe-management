@@ -1,10 +1,7 @@
 import { Box, FormControl, Typography, useTheme } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
 import { tokens } from "../../theme";
-import { mockDataTeam } from "../../data/mockData";
-import AdminPanelSettingsOutlinedIcon from "@mui/icons-material/AdminPanelSettingsOutlined";
-import LockOpenOutlinedIcon from "@mui/icons-material/LockOpenOutlined";
-import SecurityOutlinedIcon from "@mui/icons-material/SecurityOutlined";
+
 import Header from "../../components/Header";
 import Stepper from "@mui/material/Stepper";
 import Step from "@mui/material/Step";
@@ -15,9 +12,21 @@ import Select from "react-select";
 import DeatilView from "./DeatilView";
 import { makeStyles } from "@mui/styles";
 import Modal from "react-bootstrap/Modal";
-import swal from 'sweetalert';
-import { useDispatch, useSelector } from "react-redux";
-import { UpdateCCNumber, UpdateControlTypes, UpdateEquipment, UpdateSelectedTags, UpdateSource } from "../../Features/RecipeSlice";
+
+import swal from "sweetalert";
+import { useDispatch } from "react-redux";
+import {
+  UpdateCCNumber,
+  UpdateControlTypes,
+  UpdateEquipment,
+  UpdateSelectedTags,
+  UpdateSource,
+} from "../../Features/RecipeSlice";
+import UseApi from "../../CustomComponents/UseApi";
+import { TagSelectionValidationSchema } from "./TagSelectionValidationSchema";
+import { useFormik } from "formik";
+import DetailView from "./DeatilView";
+
 
 const useStyles = makeStyles({
   completedIcon: {
@@ -29,14 +38,29 @@ const colourStyles = {
     // const color = chroma(data.color);
     return {
       ...styles,
-      backgroundColor: isFocused ? "#0096fb" : null,
-      color: isFocused ? "#fff" : null,
+      backgroundColor: isFocused ? "#0096fb" : "white",
+      color: isFocused ? "#fff" : "black",
     };
   },
 };
 
 const steps = ["Source", "Control", "Validation", "Group", "Review", "Save"];
-
+const initialValues = {
+  Source: [],
+  equipments: [],
+  Ccno: "",
+  isChecked: false,
+  Description: "",
+  InputType: [],
+};
+const DetailinitialValues = {
+  TagName: "",
+  TagAddress: "",
+  Description: "",
+  InputType: [],
+  Minimumvalue: "",
+  Miximumvalue: "",
+};
 const TagSelection = () => {
   const theme = useTheme();
   const colors = tokens(theme.palette.mode);
@@ -54,18 +78,69 @@ const TagSelection = () => {
   const [CCNumber, setCCNumber] = useState("");
   const [selectedControlTypes, setSelectedControlTypes] = useState({});
   const dispatch = useDispatch();
+  const [detailViewValues1, setDetailViewValues1] = useState({
+    TagName: "",
+    TagAddress: "",
+    Description: "",
+    InputType: "",
+    Minimumvalue: "",
+    Miximumvalue: "",
+  });
+
+  const [detailViewValues2, setDetailViewValues2] = useState({
+    TagName: "",
+    TagAddress: "",
+    Description: "",
+    InputType: "",
+    Minimumvalue: "",
+    Miximumvalue: "",
+  });
+  const [detailViewValues3, setDetailViewValues3] = useState({
+    TagName: "",
+    TagAddress: "",
+    Description: "",
+    InputType: "",
+    Minimumvalue: "",
+    Miximumvalue: "",
+  });
+
+  const [detailViewValues4, setDetailViewValues4] = useState({
+    TagName: "",
+    TagAddress: "",
+    Description: "",
+    InputType: "",
+    Minimumvalue: "",
+    Miximumvalue: "",
+  });
+
+  const handleSubmit1 = (values) => {
+    console.log("Form 1 submitted:", detailViewValues1);
+  };
+
+  const handleSubmit2 = (values) => {
+    console.log("Form 2 submitted:", values);
+  };
+
+  const { values, handleBlur, handleChange, handleSubmit, errors } = useFormik({
+    initialValues: initialValues,
+    validationSchema: TagSelectionValidationSchema,
+    onSubmit: (values) => {
+      //console.log(values);
+    },
+  });
+  console.log(detailViewValues1, "detailViewValues1");
   const columns = [
-    { field: "TemplateId", headerName: "Tag Section", flex: 1 },
+    { field: "TagId", headerName: "Tag Id", flex: 1 },
     {
-      field: "TemplateName",
+      field: "TagName",
       headerName: "Tag Name",
       flex: 1,
       cellClassName: "name-column--cell",
     },
-    { field: "SourceName", headerName: "Tag Address", flex: 1 },
-    { field: "Base", headerName: "Data Type", flex: 1 },
+    { field: "TagAddress", headerName: "Tag Address", flex: 1 },
+    { field: "DataType", headerName: "Data Type", flex: 1 },
   ];
-
+  const getRowId = (row) => row.TagId;
   const TagSlectionrows = [
     {
       id: 1,
@@ -100,56 +175,63 @@ const TagSelection = () => {
       Version: "3",
     },
   ];
-  const rows = [
-    {
-      id: 1,
-      TemplateId: 1,
-      TemplateName: "Template 1",
-      SourceName: "RetroN21",
-      Base: "Template 1",
-      Version: "1",
-    },
-    {
-      id: 2,
-      TemplateId: 2,
-      TemplateName: "Template 2",
-      SourceName: "RetroN21",
-      Base: "Template 2",
-      Version: "1",
-    },
-    {
-      id: 3,
-      TemplateId: 3,
-      TemplateName: "Template 3",
-      SourceName: "RetroN21",
-      Base: "Template 1",
-      Version: "3",
-    },
-  ];
 
-  const controlOptions = [
-    { value: 'option1', label: 'Option 1' },
-    { value: 'option2', label: 'Option 2' },
-    { value: 'option3', label: 'Option 3' },
-    // Add more options as needed
-  ];
+  // const controlOptions = [
+  //   { value: "option2", label: "Option 2" },
+  //   { value: "option3", label: "Option 3" },
+  // ];
+
 
   const selectedControlTypes1 = useSelector(state => state.RMS.RecipeTemplate.controlTypes);
   useEffect(() => { setSelectedControlTypes(selectedControlTypes1); console.log("Found List View control type update") }, [selectedControlTypes1]);
+
+  // Api Calls
+
+  // Tag data
+  const { error: Tagerror, data: TagData } = UseApi("SourceMapping/Tags");
+  const TagRowData = TagData?.ObjectResult;
+  // Source
+  const { error: Sourceerror, data: SourceData } = UseApi(
+    "SourceMapping/Sources"
+  );
+  const SourceOptions = SourceData?.ObjectResult.map((item) => ({
+    value: item.SourceId,
+    label: item.SourceName,
+  }));
+  // Equipment
+  const { error: Equipmenterror, data: EquipmentData } = UseApi("Equipments");
+  const EquipmentOptions = EquipmentData?.ObjectResult.map((item) => ({
+    value: item.EquipmentId,
+    label: item.EquipmentName,
+  }));
+  // Control type
+  const { error: Controlerror, data: ControlData } = UseApi(
+    "SourceMapping/ControlTypes"
+  );
+  const ControlOptions = ControlData?.ObjectResult?.map((item) => ({
+    value: item.ControlTypeId,
+    label: item.ControlTypeName,
+  }));
+
+
   const renderControlTypeSelect = (params) => {
     const handleControlTypeChange = (selectedOption) => {
-      setSelectedControlTypes(prevState => {
+      setSelectedControlTypes((prevState) => {
         const updatedState = {
           ...prevState,
           [params.id]: selectedOption,
         };
-        console.log('Selected Control Types:', updatedState);
+
+        values.Controler = updatedState;
+        console.log("Selected Control Types:", updatedState);
+
         dispatch(UpdateControlTypes(updatedState));
         return updatedState;
       });
     };
 
     return (
+
       <Select
         options={controlOptions}
         value={selectedControlTypes[params.id]}
@@ -157,14 +239,24 @@ const TagSelection = () => {
         menuPortalTarget={document.body}
         styles={{ menuPortal: base => ({ ...base, zIndex: 9999 }) }}
       />
+
+      <Form.Group>
+        <Select
+          options={ControlOptions}
+          onChange={handleControlTypeChange}
+          menuPortalTarget={document.body}
+          styles={{ colourStyles }}
+        />
+      </Form.Group>
+
     );
   };
 
   const controlColumns = [
     ...columns,
     {
-      field: 'controlType',
-      headerName: 'Control Type',
+      field: "controlType",
+      headerName: "Control Type",
       flex: 1,
       renderCell: renderControlTypeSelect,
     },
@@ -195,21 +287,23 @@ const TagSelection = () => {
   ];
 
   const handleSourceChange = (selectedOption) => {
-    setSelectedSource(selectedOption);
+    values.Source = selectedOption;
+    console.log(values.Source, "values.equipments");
     dispatch(UpdateSource(selectedOption));
+    handleSubmit();
   };
 
   const handleEquipmentChange = (selectedOption) => {
-    if (selectedSource.length == 0) {
-      alert("Please select a source first");
-    } else {
-      setSelectedEquipment(selectedOption);
-      SettagSelction(true);
-      dispatch(UpdateEquipment(selectedOption));
-    }
+    values.equipments = selectedOption;
+    console.log(values.equipments, "values.equipments");
+    SettagSelction(true);
+    dispatch(UpdateEquipment(selectedOption));
+    handleSubmit();
   };
-
-  const handleChange = () => {
+  const handleInputChange = (selectedOption) => {
+    values.InputType = selectedOption;
+  };
+  const CheckhandleChange = () => {
     setIsChecked(!isChecked);
   };
 
@@ -219,33 +313,22 @@ const TagSelection = () => {
 
   const handleSelectedTagsSubmit = () => {
 
+
     const selectedRowsData = selectedTags.map((id) => TagSlectionrows.find((row) => row.id === id));
     console.log(selectedRowsData, "Tag selected rows data");
+
+    const selectedRowsData = selectedTags.map((id) =>
+      TagRowData.find((row) => row.TagId === id)
+    );
+
     setSelectedTagsData(selectedRowsData);
     SettagSelction(false);
     dispatch(UpdateSelectedTags(selectedRowsData));
-  }
-
-  const handleCCNumberChange = (event) => {
-    const { value } = event.target;
-    console.log(value, "CC Number");
-    setCCNumber(value);
-    dispatch(UpdateCCNumber(value));
-  }
-
-  const handleRowSelectionChange = (selectionModel) => {
-
-    setSelectedTags(selectionModel);
   };
 
-
-  const SourceOptions = [
-    { value: "Source1", label: "Source1" },
-    { value: "Source2", label: "Source2" },
-  ];
-
-  const EquipmentOptions = [{ value: "Equipment1", label: "Equipment1" }];
-  console.log(tagSelection, "tagSelection");
+  const handleRowSelectionChange = (selectionModel) => {
+    setSelectedTags(selectionModel);
+  };
   return (
     <Box marginLeft="20px">
       <Box sx={{ width: "100%", marginLeft: "-80px", marginBottom: "-30px" }}>
@@ -287,17 +370,18 @@ const TagSelection = () => {
                 placeholder="Search"
                 width="15%"
                 margin="20px"
-              // value={this.state.MaterialName}
-              // onChange={this.handleChange}
-              // onKeyUp={this.handleValidate}
+                // value={this.state.MaterialName}
+                // onChange={this.handleChange}
+                // onKeyUp={this.handleValidate}
               ></Form.Control>
             </Box>
 
             <div style={{ height: 400, width: "100%" }}>
               <DataGrid
-                rows={TagSlectionrows}
+                rows={TagRowData}
                 columns={columns}
                 pageSize={5}
+                getRowId={getRowId}
                 checkboxSelection
                 onSelectionModelChange={handleRowSelectionChange}
                 selectionModel={selectedTags}
@@ -338,7 +422,7 @@ const TagSelection = () => {
           </Modal.Body>
         </Modal>
 
-        <>
+        <Form>
           {ActiveStep === 0 && (
             <Box>
               <Box display="flex" alignItems="baseline" gap={10}>
@@ -352,8 +436,20 @@ const TagSelection = () => {
                     onChange={handleSourceChange}
                     placeholder="Select Source"
                     styles={colourStyles}
-                    value={selectedSource}
                   />
+                  {errors.Source ? (
+                    <div
+                      style={{
+                        color: "red",
+                        paddingBottom: 10,
+                        fontWeight: "500",
+                      }}
+                    >
+                      {errors.Source}
+                    </div>
+                  ) : (
+                    ""
+                  )}
                 </Form.Group>
                 <Form.Group as={Row} controlId="SamplingMethod">
                   <Form.Label className="lblHdrclass required">
@@ -365,8 +461,20 @@ const TagSelection = () => {
                     onChange={handleEquipmentChange}
                     placeholder="Select Equipment"
                     styles={colourStyles}
-                    value={selectedEquipment}
                   />
+                  {errors.equipments ? (
+                    <div
+                      style={{
+                        color: "red",
+                        paddingBottom: 10,
+                        fontWeight: "500",
+                      }}
+                    >
+                      {errors.equipments}
+                    </div>
+                  ) : (
+                    ""
+                  )}
                 </Form.Group>
                 <Form.Group as={Row} controlId="SamplingMethod">
                   <Form.Label className="lblHdrclass required">
@@ -384,12 +492,26 @@ const TagSelection = () => {
                   <Form.Control
                     style={{ marginLeft: "10px", width: "97%" }}
                     type="RecipeName"
-                    name="CC No"
-                    placeholder="CC No"
+                    name="Ccno"
+                    placeholder="Change Control Number"
+                    autoComplete="off"
                     styles={colourStyles}
-                    value={CCNumber}
-                    onChange={handleCCNumberChange}
+                    value={values.Ccno}
+                    onChange={handleChange}
                   />
+                  {errors.Ccno ? (
+                    <div
+                      style={{
+                        color: "red",
+                        paddingBottom: 10,
+                        fontWeight: "500",
+                      }}
+                    >
+                      {errors.Ccno}
+                    </div>
+                  ) : (
+                    ""
+                  )}
                 </Form.Group>
               </Box>
               <Box height="57vh">
@@ -399,7 +521,7 @@ const TagSelection = () => {
                     rows={selectedTagsData}
                     columns={columns}
                     pageSize={5}
-                  //checkboxSelection
+                    getRowId={getRowId}
                   />
                 </div>
 
@@ -414,7 +536,13 @@ const TagSelection = () => {
                     marginRight: "7%",
                   }}
                   onClick={() => {
-                    setActiveStep(1);
+                    if (
+                      values.Source.length != 0 &&
+                      values.equipments.length != 0
+                    ) {
+                      setActiveStep(1);
+                    }
+                    handleSubmit();
                   }}
                 >
                   Next
@@ -433,11 +561,9 @@ const TagSelection = () => {
                     </Form.Label>
 
                     <Select
-                      // options={this.state.SamMethodOptions}
-                      // onChange={this.SamplingMethodhandleChange}
                       placeholder="Select Source"
                       styles={colourStyles}
-                      defaultValue={selectedSource}
+                      defaultValue={values.Source}
                       isDisabled
                     />
                   </Form.Group>
@@ -447,11 +573,9 @@ const TagSelection = () => {
                     </Form.Label>
 
                     <Select
-                      // options={this.state.SamMethodOptions}
-                      // onChange={this.SamplingMethodhandleChange}
                       placeholder="Select Equipment"
                       styles={colourStyles}
-                      defaultValue={selectedEquipment}
+                      defaultValue={values.equipments}
                       isDisabled
                     />
                   </Form.Group>
@@ -477,7 +601,7 @@ const TagSelection = () => {
                       style={{ margin: "7px" }}
                       id="custom-switch"
                       checked={isChecked}
-                      onChange={handleChange}
+                      onChange={CheckhandleChange}
                     />
 
                     <Header
@@ -488,10 +612,32 @@ const TagSelection = () => {
                   {isChecked ? (
                     <>
                       <Box height="50vh" overflow="auto">
+
                         <DeatilView BgColor="#70d8bd" TagId="1" />
                         <DeatilView BgColor="orange" TagId="2" />
                         <DeatilView BgColor="Red" TagId="3" />
                         <DeatilView BgColor="grey" TagId="4" />
+
+                        <DetailView
+                          initialValues={detailViewValues1}
+                          onSubmit={handleSubmit1}
+                          BgColor="#70d8bd"
+                        />
+                        <DetailView
+                          initialValues={detailViewValues2}
+                          onSubmit={handleSubmit2}
+                          BgColor="orange"
+                        />
+
+                        <DeatilView 
+                        initialValues={detailViewValues3}
+                        onSubmit={handleSubmit2}
+                        BgColor="Red" />
+                        <DeatilView
+                        initialValues={detailViewValues4}
+                        onSubmit={handleSubmit2}
+                        BgColor="grey" />
+
                       </Box>
 
                       <Box>
@@ -516,6 +662,7 @@ const TagSelection = () => {
                             style={{ margin: "10px" }}
                             onClick={() => {
                               setActiveStep(3);
+                              handleSubmit1()
                             }}
                           >
                             Next
@@ -531,7 +678,7 @@ const TagSelection = () => {
                             rows={selectedTagsData}
                             columns={controlColumns}
                             pageSize={5}
-                            //checkboxSelection
+                            getRowId={getRowId}
                             disableSelectionOnClick
                           />
                         </div>
@@ -554,8 +701,9 @@ const TagSelection = () => {
                                 type="text"
                                 name="Description"
                                 placeholder="Description"
-                                value="Blender Speed"
+                                value={values.Description}
                                 autoComplete="off"
+                                onChange={handleChange}
                                 maxLength={30}
                               />
                             </Form.Group>
@@ -565,12 +713,10 @@ const TagSelection = () => {
                               </Form.Label>
 
                               <Select
-                                // options={this.state.SamMethodOptions}
-                                // onChange={this.SamplingMethodhandleChange}
+                                options={ControlOptions}
                                 placeholder="Input Type"
+                                onChange={handleInputChange}
                                 styles={colourStyles}
-                              // defaultValue={this.state.SamMethodOptions[0]}
-                              //isDisabled
                               />
                             </Form.Group>
                           </Form>
@@ -857,12 +1003,11 @@ const TagSelection = () => {
                   />
                 </Box>
               </Box>
-              <Box className="ScrollContainer1" >
+              <Box className="ScrollContainer1">
                 <DeatilView BgColor="#70d8bd" />
                 <DeatilView BgColor="#70d8bd" />
                 <DeatilView BgColor="#70d8bd" />
                 <DeatilView BgColor="#70d8bd" />
-
               </Box>
               <Box>
                 <ButtonToolbar
@@ -894,13 +1039,10 @@ const TagSelection = () => {
                     Save
                   </Button>
                 </ButtonToolbar>
-
               </Box>
             </Box>
           )}
-
-
-        </>
+        </Form>
       </Box>
     </Box>
   );
