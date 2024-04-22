@@ -35,7 +35,6 @@ const RecipeTemplates = () => {
   const { error: error, data: Templatedata } = UseApi("Templates");
   const TemplateRowData =Templatedata?.ObjectResult;
  
-  console.log(TemplateRowData,"TemplateRowData");
   useEffect(() => {
     if (TemplateRowData) {
       dispatch(AddTemplates(TemplateRowData));

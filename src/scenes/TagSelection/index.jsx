@@ -47,19 +47,15 @@ const steps = ["Source", "Control", "Validation", "Group", "Review", "Save"];
 const initialValues = {
   Source: [],
   equipments: [],
+  UnitofMeasure:"",
+  Maximumvalue:"",
+  Minimumvalue:'',
   Ccno: "",
   isChecked: false,
   Description: "",
-  InputType: [],
+ 
 };
-const DetailinitialValues = {
-  TagName: "",
-  TagAddress: "",
-  Description: "",
-  InputType: [],
-  Minimumvalue: "",
-  Miximumvalue: "",
-};
+
 const TagSelection = () => {
   const theme = useTheme();
   const colors = tokens(theme.palette.mode);
@@ -77,48 +73,6 @@ const TagSelection = () => {
   const [CCNumber, setCCNumber] = useState("");
   const [selectedControlTypes, setSelectedControlTypes] = useState({});
   const dispatch = useDispatch();
-  const [detailViewValues1, setDetailViewValues1] = useState({
-    TagName: "",
-    TagAddress: "",
-    Description: "",
-    InputType: "",
-    Minimumvalue: "",
-    Miximumvalue: "",
-  });
-
-  const [detailViewValues2, setDetailViewValues2] = useState({
-    TagName: "",
-    TagAddress: "",
-    Description: "",
-    InputType: "",
-    Minimumvalue: "",
-    Miximumvalue: "",
-  });
-  const [detailViewValues3, setDetailViewValues3] = useState({
-    TagName: "",
-    TagAddress: "",
-    Description: "",
-    InputType: "",
-    Minimumvalue: "",
-    Miximumvalue: "",
-  });
-
-  const [detailViewValues4, setDetailViewValues4] = useState({
-    TagName: "",
-    TagAddress: "",
-    Description: "",
-    InputType: "",
-    Minimumvalue: "",
-    Miximumvalue: "",
-  });
-
-  const handleSubmit1 = (values) => {
-    console.log("Form 1 submitted:", detailViewValues1);
-  };
-
-  const handleSubmit2 = (values) => {
-    console.log("Form 2 submitted:", values);
-  };
 
   const { values, handleBlur, handleChange, handleSubmit, errors } = useFormik({
     initialValues: initialValues,
@@ -127,7 +81,6 @@ const TagSelection = () => {
       //console.log(values);
     },
   });
-  console.log(detailViewValues1, "detailViewValues1");
   const columns = [
     { field: "TagId", headerName: "Tag Id", flex: 1 },
     {
@@ -140,8 +93,7 @@ const TagSelection = () => {
     { field: "DataType", headerName: "Data Type", flex: 1 },
   ];
   const getRowId = (row) => row.TagId;
-  const getTemplateId = (row) => row.TagId;
-  
+
   const TagSlectionrows = [
     {
       id: 1,
@@ -176,11 +128,6 @@ const TagSelection = () => {
       Version: "3",
     },
   ];
-
-  // const controlOptions = [
-  //   { value: "option2", label: "Option 2" },
-  //   { value: "option3", label: "Option 3" },
-  // ];
 
   const selectedControlTypes1 = useSelector(
     (state) => state.RMS.RecipeTemplate.controlTypes
@@ -240,7 +187,7 @@ const TagSelection = () => {
           options={ControlOptions}
           onChange={handleControlTypeChange}
           menuPortalTarget={document.body}
-          styles={{ colourStyles }}
+        styles={{ menuPortal: base => ({ ...base, zIndex: 9999 }) }}
         />
       </Form.Group>
     );
@@ -256,46 +203,22 @@ const TagSelection = () => {
     },
   ];
 
-  const Grouprows = [
-    {
-      Selection: 1,
-      TemplateId: 1,
-      TemplateName: "Template 1",
-      SourceName: "RetroN21",
-      Base: "1",
-    },
-    {
-      Selection: 1,
-      TemplateId: 1,
-      TemplateName: "Template 2",
-      SourceName: "RetroN22",
-      Base: "2",
-    },
-    {
-      Selection: 1,
-      TemplateId: 1,
-      TemplateName: "Template 3",
-      SourceName: "RetroN23",
-      Base: "3",
-    },
-  ];
-
   const handleSourceChange = (selectedOption) => {
     values.Source = selectedOption;
-    console.log(values.Source, "values.equipments");
     dispatch(UpdateSource(selectedOption));
     handleSubmit();
   };
 
   const handleEquipmentChange = (selectedOption) => {
     values.equipments = selectedOption;
-    console.log(values.equipments, "values.equipments");
     SettagSelction(true);
     dispatch(UpdateEquipment(selectedOption));
     handleSubmit();
   };
   const handleInputChange = (selectedOption) => {
+   
     values.InputType = selectedOption;
+    handleSubmit();
   };
   const CheckhandleChange = () => {
     setIsChecked(!isChecked);
@@ -323,6 +246,17 @@ const TagSelection = () => {
   const handleRowSelectionChange = (selectionModel) => {
     setSelectedTags(selectionModel);
   };
+  const Addproperties = ()=>{
+    const PropertyData = selectedTagsData.map((tag) => {
+      return {
+        ...tag,
+       values
+      };
+    });
+    setSelectedTagsData(PropertyData)
+  }
+  console.log(errors, "errors");
+  console.log(values, "errors");
   return (
     <Box marginLeft="20px">
       <Box sx={{ width: "100%", marginLeft: "-80px", marginBottom: "-30px" }}>
@@ -509,7 +443,7 @@ const TagSelection = () => {
                 </Form.Group>
               </Box>
               <Box height="57vh">
-                <h5 style={{ color: "#70d8bd" }}>Selected Tags1</h5>
+                <h5 style={{ color: "#70d8bd" }}>Selected Tags</h5>
                 <div style={{ height: 350, width: "100%" }}>
                   <DataGrid
                     rows={selectedTagsData}
@@ -606,32 +540,13 @@ const TagSelection = () => {
                   {isChecked ? (
                     <>
                       <Box height="50vh" overflow="auto">
-                        <DeatilView BgColor="#70d8bd" TagId="1" />
+                        {selectedTagsData.map((Row) => (
+                          <DeatilView BgColor="#70d8bd" TagId="1" data={Row} />
+                        ))}
+                        {/* <DeatilView BgColor="#70d8bd" TagId="1" />
                         <DeatilView BgColor="orange" TagId="2" />
                         <DeatilView BgColor="Red" TagId="3" />
-                        <DeatilView BgColor="grey" TagId="4" />
-
-                        <DetailView
-                          initialValues={detailViewValues1}
-                          onSubmit={handleSubmit1}
-                          BgColor="#70d8bd"
-                        />
-                        <DetailView
-                          initialValues={detailViewValues2}
-                          onSubmit={handleSubmit2}
-                          BgColor="orange"
-                        />
-
-                        <DeatilView
-                          initialValues={detailViewValues3}
-                          onSubmit={handleSubmit2}
-                          BgColor="Red"
-                        />
-                        <DeatilView
-                          initialValues={detailViewValues4}
-                          onSubmit={handleSubmit2}
-                          BgColor="grey"
-                        />
+                        <DeatilView BgColor="grey" TagId="4" /> */}
                       </Box>
 
                       <Box>
@@ -656,7 +571,6 @@ const TagSelection = () => {
                             style={{ margin: "10px" }}
                             onClick={() => {
                               setActiveStep(3);
-                              handleSubmit1();
                             }}
                           >
                             Next
@@ -682,7 +596,7 @@ const TagSelection = () => {
                           gap={10}
                           width="30%"
                         >
-                          <Form>
+                          <Form onSubmit={handleSubmit} style={{height:'50vh'}}>
                             <Header subtitle="Properties" />
                             <hr />
                             <Form.Group as={Row} controlId="SamplingMethod">
@@ -700,19 +614,108 @@ const TagSelection = () => {
                                 onChange={handleChange}
                                 maxLength={30}
                               />
+                              {errors.Description ? (
+                                <div
+                                  style={{
+                                    color: "red",
+                                    paddingBottom: 10,
+                                    fontWeight: "500",
+                                  }}
+                                >
+                                  {errors.Description}
+                                </div>
+                              ) : (
+                                ""
+                              )}
                             </Form.Group>
                             <Form.Group as={Row} controlId="SamplingMethod">
                               <Form.Label className="lblHdrclass required">
-                                Input Type
+                                Unit of Measure
                               </Form.Label>
 
-                              <Select
-                                options={ControlOptions}
-                                placeholder="Input Type"
-                                onChange={handleInputChange}
-                                styles={colourStyles}
+                              <Form.Control
+                                style={{ marginLeft: "10px" }}
+                                type="text"
+                                name="UnitofMeasure"
+                                placeholder="Description"
+                                value={values.UnitofMeasure}
+                                autoComplete="off"
+                                onChange={handleChange}
+                                maxLength={30}
                               />
+                              {errors.UnitofMeasure ? (
+                                <div
+                                  style={{
+                                    color: "red",
+                                    paddingBottom: 10,
+                                    fontWeight: "500",
+                                  }}
+                                >
+                                  {errors.UnitofMeasure}
+                                </div>
+                              ) : (
+                                ""
+                              )}
                             </Form.Group>
+                            <Form.Group as={Row} controlId="SamplingMethod">
+                              <Form.Label className="lblHdrclass required">
+                              Maximum value
+                              </Form.Label>
+
+                              <Form.Control
+                                style={{ marginLeft: "10px" }}
+                                type="text"
+                                name="Maximumvalue"
+                                placeholder="Maximum value"
+                                value={values.Maximumvalue}
+                                autoComplete="off"
+                                onChange={handleChange}
+                                maxLength={30}
+                              />
+                              {errors.Maximumvalue ? (
+                                <div
+                                  style={{
+                                    color: "red",
+                                    paddingBottom: 10,
+                                    fontWeight: "500",
+                                  }}
+                                >
+                                  {errors.Maximumvalue}
+                                </div>
+                              ) : (
+                                ""
+                              )}
+                            </Form.Group>
+                            <Form.Group as={Row} controlId="SamplingMethod">
+                              <Form.Label className="lblHdrclass required">
+                                Minumu value
+                              </Form.Label>
+
+                              <Form.Control
+                                style={{ marginLeft: "10px" }}
+                                type="text"
+                                name="Minimumvalue"
+                                placeholder="Description"
+                                value={values.Minimumvalue}
+                                autoComplete="off"
+                                onChange={handleChange}
+                                maxLength={30}
+                              />
+                              {errors.Minimumvalue ? (
+                                <div
+                                  style={{
+                                    color: "red",
+                                    paddingBottom: 10,
+                                    fontWeight: "500",
+                                  }}
+                                >
+                                  {errors.Minimumvalue}
+                                </div>
+                              ) : (
+                                ""
+                              )}
+                            </Form.Group>
+                           
                           </Form>
                         </Box>
                       </Box>
@@ -721,6 +724,7 @@ const TagSelection = () => {
                           <Button
                             style={{ margin: "10px" }}
                             onClick={() => {
+                              Addproperties();
                               setActiveStep(2);
                             }}
                           >
@@ -732,7 +736,11 @@ const TagSelection = () => {
                           <Button
                             style={{ margin: "10px" }}
                             onClick={() => {
-                              setActiveStep(3);
+                              if(errors.Description && errors.InputType ==""){
+                                setActiveStep(3);
+                              }
+                              Addproperties();
+                              handleSubmit();
                             }}
                           >
                             Next
