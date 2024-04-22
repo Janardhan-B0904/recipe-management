@@ -14,7 +14,7 @@ import { makeStyles } from "@mui/styles";
 import Modal from "react-bootstrap/Modal";
 
 import swal from "sweetalert";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import {
   UpdateCCNumber,
   UpdateControlTypes,
@@ -26,7 +26,6 @@ import UseApi from "../../CustomComponents/UseApi";
 import { TagSelectionValidationSchema } from "./TagSelectionValidationSchema";
 import { useFormik } from "formik";
 import DetailView from "./DeatilView";
-
 
 const useStyles = makeStyles({
   completedIcon: {
@@ -141,6 +140,8 @@ const TagSelection = () => {
     { field: "DataType", headerName: "Data Type", flex: 1 },
   ];
   const getRowId = (row) => row.TagId;
+  const getTemplateId = (row) => row.TagId;
+  
   const TagSlectionrows = [
     {
       id: 1,
@@ -181,9 +182,13 @@ const TagSelection = () => {
   //   { value: "option3", label: "Option 3" },
   // ];
 
-
-  const selectedControlTypes1 = useSelector(state => state.RMS.RecipeTemplate.controlTypes);
-  useEffect(() => { setSelectedControlTypes(selectedControlTypes1); console.log("Found List View control type update") }, [selectedControlTypes1]);
+  const selectedControlTypes1 = useSelector(
+    (state) => state.RMS.RecipeTemplate.controlTypes
+  );
+  useEffect(() => {
+    setSelectedControlTypes(selectedControlTypes1);
+    console.log("Found List View control type update");
+  }, [selectedControlTypes1]);
 
   // Api Calls
 
@@ -213,7 +218,6 @@ const TagSelection = () => {
     label: item.ControlTypeName,
   }));
 
-
   const renderControlTypeSelect = (params) => {
     const handleControlTypeChange = (selectedOption) => {
       setSelectedControlTypes((prevState) => {
@@ -231,15 +235,6 @@ const TagSelection = () => {
     };
 
     return (
-
-      <Select
-        options={controlOptions}
-        value={selectedControlTypes[params.id]}
-        onChange={handleControlTypeChange}
-        menuPortalTarget={document.body}
-        styles={{ menuPortal: base => ({ ...base, zIndex: 9999 }) }}
-      />
-
       <Form.Group>
         <Select
           options={ControlOptions}
@@ -248,7 +243,6 @@ const TagSelection = () => {
           styles={{ colourStyles }}
         />
       </Form.Group>
-
     );
   };
 
@@ -312,10 +306,10 @@ const TagSelection = () => {
   };
 
   const handleSelectedTagsSubmit = () => {
-
-
-    const selectedRowsData = selectedTags.map((id) => TagSlectionrows.find((row) => row.id === id));
-    console.log(selectedRowsData, "Tag selected rows data");
+    // const selectedRowsData = selectedTags.map((id) =>
+    //   TagSlectionrows.find((row) => row.id === id)
+    // );
+    // console.log(selectedRowsData, "Tag selected rows data");
 
     const selectedRowsData = selectedTags.map((id) =>
       TagRowData.find((row) => row.TagId === id)
@@ -515,7 +509,7 @@ const TagSelection = () => {
                 </Form.Group>
               </Box>
               <Box height="57vh">
-                <h5 style={{ color: "#70d8bd" }}>Selected Tags</h5>
+                <h5 style={{ color: "#70d8bd" }}>Selected Tags1</h5>
                 <div style={{ height: 350, width: "100%" }}>
                   <DataGrid
                     rows={selectedTagsData}
@@ -612,7 +606,6 @@ const TagSelection = () => {
                   {isChecked ? (
                     <>
                       <Box height="50vh" overflow="auto">
-
                         <DeatilView BgColor="#70d8bd" TagId="1" />
                         <DeatilView BgColor="orange" TagId="2" />
                         <DeatilView BgColor="Red" TagId="3" />
@@ -629,15 +622,16 @@ const TagSelection = () => {
                           BgColor="orange"
                         />
 
-                        <DeatilView 
-                        initialValues={detailViewValues3}
-                        onSubmit={handleSubmit2}
-                        BgColor="Red" />
                         <DeatilView
-                        initialValues={detailViewValues4}
-                        onSubmit={handleSubmit2}
-                        BgColor="grey" />
-
+                          initialValues={detailViewValues3}
+                          onSubmit={handleSubmit2}
+                          BgColor="Red"
+                        />
+                        <DeatilView
+                          initialValues={detailViewValues4}
+                          onSubmit={handleSubmit2}
+                          BgColor="grey"
+                        />
                       </Box>
 
                       <Box>
@@ -662,7 +656,7 @@ const TagSelection = () => {
                             style={{ margin: "10px" }}
                             onClick={() => {
                               setActiveStep(3);
-                              handleSubmit1()
+                              handleSubmit1();
                             }}
                           >
                             Next
