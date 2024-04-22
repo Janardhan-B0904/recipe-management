@@ -24,6 +24,7 @@ import {
 import UseApi from "../../CustomComponents/UseApi";
 import { TagSelectionValidationSchema } from "./TagSelectionValidationSchema";
 import { useFormik } from "formik";
+import DetailView from "./DeatilView";
 
 const useStyles = makeStyles({
   completedIcon: {
@@ -46,11 +47,18 @@ const initialValues = {
   Source: [],
   equipments: [],
   Ccno: "",
-  isChecked:false,
-  Description:"",
-  InputType:[],
+  isChecked: false,
+  Description: "",
+  InputType: [],
 };
-
+const DetailinitialValues = {
+  TagName: "",
+  TagAddress: "",
+  Description: "",
+  InputType: [],
+  Minimumvalue: "",
+  Miximumvalue: "",
+};
 const TagSelection = () => {
   const theme = useTheme();
   const colors = tokens(theme.palette.mode);
@@ -68,6 +76,48 @@ const TagSelection = () => {
   const [CCNumber, setCCNumber] = useState("");
   const [selectedControlTypes, setSelectedControlTypes] = useState({});
   const dispatch = useDispatch();
+  const [detailViewValues1, setDetailViewValues1] = useState({
+    TagName: "",
+    TagAddress: "",
+    Description: "",
+    InputType: "",
+    Minimumvalue: "",
+    Miximumvalue: "",
+  });
+
+  const [detailViewValues2, setDetailViewValues2] = useState({
+    TagName: "",
+    TagAddress: "",
+    Description: "",
+    InputType: "",
+    Minimumvalue: "",
+    Miximumvalue: "",
+  });
+  const [detailViewValues3, setDetailViewValues3] = useState({
+    TagName: "",
+    TagAddress: "",
+    Description: "",
+    InputType: "",
+    Minimumvalue: "",
+    Miximumvalue: "",
+  });
+
+  const [detailViewValues4, setDetailViewValues4] = useState({
+    TagName: "",
+    TagAddress: "",
+    Description: "",
+    InputType: "",
+    Minimumvalue: "",
+    Miximumvalue: "",
+  });
+
+  const handleSubmit1 = (values) => {
+    console.log("Form 1 submitted:", detailViewValues1);
+  };
+
+  const handleSubmit2 = (values) => {
+    console.log("Form 2 submitted:", values);
+  };
 
   const { values, handleBlur, handleChange, handleSubmit, errors } = useFormik({
     initialValues: initialValues,
@@ -76,7 +126,7 @@ const TagSelection = () => {
       //console.log(values);
     },
   });
-  console.log(values, "values");
+  console.log(detailViewValues1, "detailViewValues1");
   const columns = [
     { field: "TagId", headerName: "Tag Id", flex: 1 },
     {
@@ -152,13 +202,11 @@ const TagSelection = () => {
   const { error: Controlerror, data: ControlData } = UseApi(
     "SourceMapping/ControlTypes"
   );
-  console.log(ControlData?.ObjectResult, "ControlData");
   const ControlOptions = ControlData?.ObjectResult?.map((item) => ({
     value: item.ControlTypeId,
     label: item.ControlTypeName,
   }));
-  console.log(ControlData, "ControlOptions");
-  console.log(ControlOptions, "ControlOptions");
+
   const renderControlTypeSelect = (params) => {
     const handleControlTypeChange = (selectedOption) => {
       setSelectedControlTypes((prevState) => {
@@ -179,7 +227,7 @@ const TagSelection = () => {
           options={ControlOptions}
           onChange={handleControlTypeChange}
           menuPortalTarget={document.body}
-          styles={{colourStyles  }}
+          styles={{ colourStyles }}
         />
       </Form.Group>
     );
@@ -191,7 +239,7 @@ const TagSelection = () => {
       field: "controlType",
       headerName: "Control Type",
       flex: 1,
-      renderCell: renderControlTypeSelect, 
+      renderCell: renderControlTypeSelect,
     },
   ];
 
@@ -200,21 +248,21 @@ const TagSelection = () => {
       Selection: 1,
       TemplateId: 1,
       TemplateName: "Template 1",
-      SourceName: "RetroN21", 
+      SourceName: "RetroN21",
       Base: "1",
     },
     {
       Selection: 1,
       TemplateId: 1,
-      TemplateName: "Template 2", 
-      SourceName: "RetroN22", 
+      TemplateName: "Template 2",
+      SourceName: "RetroN22",
       Base: "2",
     },
     {
       Selection: 1,
       TemplateId: 1,
-      TemplateName: "Template 3", 
-      SourceName: "RetroN23", 
+      TemplateName: "Template 3",
+      SourceName: "RetroN23",
       Base: "3",
     },
   ];
@@ -310,7 +358,7 @@ const TagSelection = () => {
                 pageSize={5}
                 getRowId={getRowId}
                 checkboxSelection
-                onSelectionModelChange={handleRowSelectionChange} 
+                onSelectionModelChange={handleRowSelectionChange}
                 selectionModel={selectedTags}
               />
             </div>
@@ -539,10 +587,25 @@ const TagSelection = () => {
                   {isChecked ? (
                     <>
                       <Box height="50vh" overflow="auto">
-                        <DeatilView BgColor="#70d8bd" />
-                        <DeatilView BgColor="orange" />
-                        <DeatilView BgColor="Red" />
-                        <DeatilView BgColor="grey" />
+                        <DetailView
+                          initialValues={detailViewValues1}
+                          onSubmit={handleSubmit1}
+                          BgColor="#70d8bd"
+                        />
+                        <DetailView
+                          initialValues={detailViewValues2}
+                          onSubmit={handleSubmit2}
+                          BgColor="orange"
+                        />
+
+                        <DeatilView 
+                        initialValues={detailViewValues3}
+                        onSubmit={handleSubmit2}
+                        BgColor="Red" />
+                        <DeatilView
+                        initialValues={detailViewValues4}
+                        onSubmit={handleSubmit2}
+                        BgColor="grey" />
                       </Box>
 
                       <Box>
@@ -567,6 +630,7 @@ const TagSelection = () => {
                             style={{ margin: "10px" }}
                             onClick={() => {
                               setActiveStep(3);
+                              handleSubmit1()
                             }}
                           >
                             Next
@@ -617,7 +681,7 @@ const TagSelection = () => {
                               </Form.Label>
 
                               <Select
-                              options={ControlOptions}
+                                options={ControlOptions}
                                 placeholder="Input Type"
                                 onChange={handleInputChange}
                                 styles={colourStyles}
