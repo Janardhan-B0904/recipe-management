@@ -16,7 +16,7 @@ import DeatilView from "./DeatilView";
 import { makeStyles } from "@mui/styles";
 import Modal from "react-bootstrap/Modal";
 import swal from 'sweetalert';
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { UpdateCCNumber, UpdateControlTypes, UpdateEquipment, UpdateSelectedTags, UpdateSource } from "../../Features/RecipeSlice";
 
 const useStyles = makeStyles({
@@ -134,7 +134,8 @@ const TagSelection = () => {
     // Add more options as needed
   ];
 
-
+  const selectedControlTypes1 = useSelector(state => state.RMS.RecipeTemplate.controlTypes);
+  useEffect(() => { setSelectedControlTypes(selectedControlTypes1); console.log("Found List View control type update") }, [selectedControlTypes1]);
   const renderControlTypeSelect = (params) => {
     const handleControlTypeChange = (selectedOption) => {
       setSelectedControlTypes(prevState => {
@@ -142,19 +143,19 @@ const TagSelection = () => {
           ...prevState,
           [params.id]: selectedOption,
         };
-        console.log('Selected Control Types:', updatedState); 
+        console.log('Selected Control Types:', updatedState);
         dispatch(UpdateControlTypes(updatedState));
-        return updatedState; 
+        return updatedState;
       });
     };
 
     return (
       <Select
         options={controlOptions}
-        value={selectedControlTypes[params.id]} 
-        onChange={handleControlTypeChange} 
-        menuPortalTarget={document.body} 
-        styles={{ menuPortal: base => ({ ...base, zIndex: 9999 }) }} 
+        value={selectedControlTypes[params.id]}
+        onChange={handleControlTypeChange}
+        menuPortalTarget={document.body}
+        styles={{ menuPortal: base => ({ ...base, zIndex: 9999 }) }}
       />
     );
   };
@@ -165,7 +166,7 @@ const TagSelection = () => {
       field: 'controlType',
       headerName: 'Control Type',
       flex: 1,
-      renderCell: renderControlTypeSelect, 
+      renderCell: renderControlTypeSelect,
     },
   ];
 
@@ -174,21 +175,21 @@ const TagSelection = () => {
       Selection: 1,
       TemplateId: 1,
       TemplateName: "Template 1",
-      SourceName: "RetroN21", 
+      SourceName: "RetroN21",
       Base: "1",
     },
     {
       Selection: 1,
       TemplateId: 1,
-      TemplateName: "Template 2", 
-      SourceName: "RetroN22", 
+      TemplateName: "Template 2",
+      SourceName: "RetroN22",
       Base: "2",
     },
     {
       Selection: 1,
       TemplateId: 1,
-      TemplateName: "Template 3", 
-      SourceName: "RetroN23", 
+      TemplateName: "Template 3",
+      SourceName: "RetroN23",
       Base: "3",
     },
   ];
@@ -217,7 +218,7 @@ const TagSelection = () => {
   };
 
   const handleSelectedTagsSubmit = () => {
-    
+
     const selectedRowsData = selectedTags.map((id) => TagSlectionrows.find((row) => row.id === id));
     console.log(selectedRowsData, "Tag selected rows data");
     setSelectedTagsData(selectedRowsData);
@@ -298,7 +299,7 @@ const TagSelection = () => {
                 columns={columns}
                 pageSize={5}
                 checkboxSelection
-                onSelectionModelChange={handleRowSelectionChange} 
+                onSelectionModelChange={handleRowSelectionChange}
                 selectionModel={selectedTags}
               />
             </div>
@@ -487,10 +488,10 @@ const TagSelection = () => {
                   {isChecked ? (
                     <>
                       <Box height="50vh" overflow="auto">
-                        <DeatilView BgColor="#70d8bd" />
-                        <DeatilView BgColor="orange" />
-                        <DeatilView BgColor="Red" />
-                        <DeatilView BgColor="grey" />
+                        <DeatilView BgColor="#70d8bd" TagId="1" />
+                        <DeatilView BgColor="orange" TagId="2" />
+                        <DeatilView BgColor="Red" TagId="3" />
+                        <DeatilView BgColor="grey" TagId="4" />
                       </Box>
 
                       <Box>
