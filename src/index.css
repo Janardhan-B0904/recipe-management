@@ -42,7 +42,12 @@ body,
   overflow-y: scroll;
 } 
 .ScrollContainer1{
-  height: 48vh;
+  height: 60vh;
+  overflow-x: hidden;
+  overflow-y: scroll;
+} 
+.ScrollContainer3{
+  height: 54vh;
   overflow-x: hidden;
   overflow-y: scroll;
 } 
@@ -51,3 +56,16 @@ body,
   overflow-x: hidden;
   overflow-y: scroll;
 } 
+/* .tables {
+  display: flex;
+}
+
+.column:first-child {
+  width: 50%;
+  padding-right: 15px;
+}
+
+.column:last-child {
+  width: 50%;
+  padding-left: 15px;
+} */

@@ -139,7 +139,7 @@ function DeatilView({ BgColor, TagId, data }) {
             autoComplete="off"
             maxLength={30}
             placeholder="Minimum value"
-            value={data?.values?.Maximumvalue}
+            value={data?.values?.Minimumvalue}
           />
         </Form.Group>
         <Form.Group as={Row} controlId="SamplingMethod">
@@ -153,7 +153,8 @@ function DeatilView({ BgColor, TagId, data }) {
             autoComplete="off"
             maxLength={30}
             placeholder="Maximmum value"
-            value={data?.values?.Minimumvalue}
+            value={data?.values?.Maximumvalue}
+           
           />
         </Form.Group>
       </Box>
