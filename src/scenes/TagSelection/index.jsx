@@ -235,7 +235,11 @@ const TagSelection = () => {
   const handleEquipmentChange = (selectedOption) => {
     values.equipments = selectedOption;
     SettagSelction(true);
-    dispatch(UpdateEquipment(selectedOption));
+    dispatch({
+      type: "RMS/UpdateEquipment",
+      payload: selectedOption,
+      target: "RecipeTemplate",
+    });
     handleSubmit();
   };
   const handleInputChange = (selectedOption) => {
