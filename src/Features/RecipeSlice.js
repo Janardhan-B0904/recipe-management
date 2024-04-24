@@ -11,6 +11,20 @@ const initialState = {
     source: "",
     equipment: "",
     controlTypes:[]
+  },
+  RecipeTest:{
+    equipment:"",
+    product:"",
+    batchNumber:"",
+    lotNumber:"",
+    recipe:""
+  },
+  RecipeLoad:{
+    equipment:"",
+    product:"",
+    batchNumber:"",
+    lotNumber:"",
+    recipe:""
   }
 };
 
@@ -40,7 +54,23 @@ const RecipeSlice = createSlice({
       state.RecipeTemplate.source = action.payload;
     },
     UpdateEquipment: (state, action) => {
-      state.RecipeTemplate.equipment = action.payload;
+      const {target,payload} = action;
+      console.log(action,"action");
+      if(target === "RecipeTemplate"){
+      state.RecipeTemplate.equipment = payload;
+      }else if (target==="RecipeTest"){
+        state.RecipeTest.equipment = payload;
+      }else if (target==="RecipeLoad"){
+        state.RecipeLoad.equipment = payload;
+      }
+    },
+    UpdateProduct: (state, action) => {
+      const {target,payload} = action;
+      if(target === "RecipeLoad"){
+      state.RecipeLoad.product = payload;
+      }else if (target==="RecipeTest"){
+        state.RecipeTest.product = payload;
+      }
     },
     UpdateControlTypes: (state, action) => {
       state.RecipeTemplate.controlTypes = action.payload;
@@ -49,6 +79,6 @@ const RecipeSlice = createSlice({
 });
 
 export const { AddTemplates, AddSubmenu,AddTableName,AddActionName,AddMainMenu,UpdateSelectedTags, 
-  UpdateCCNumber, UpdateEquipment, UpdateSource,UpdateControlTypes } = RecipeSlice.actions;
+  UpdateCCNumber, UpdateEquipment, UpdateSource,UpdateControlTypes,UpdateProduct } = RecipeSlice.actions;
 
 export default RecipeSlice.reducer;

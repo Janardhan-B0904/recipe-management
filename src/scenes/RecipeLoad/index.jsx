@@ -14,6 +14,11 @@ import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import Select from "react-select";
 import swal from "sweetalert";
+import { useFormik } from "formik";
+import { RecipeTestValidationSchema } from "../RecipeTest/RecipeTestValidationSchema";
+import { useDispatch } from "react-redux";
+import UseApi from "../../CustomComponents/UseApi";
+import GeneralDataGrid from "../../CustomComponents/GeneralDataGrid";
 const useStyles = makeStyles({
   completedIcon: {
     color: "green !important",
@@ -42,11 +47,105 @@ const colourStyles = {
 const RecipeLoad = ({ handleStepClickone }) => {
   const [isChecked, setIsChecked] = useState(false);
   const [Create, setCreate] = useState(false);
+  const [communicationStatus, setCommunicationStatus] = useState("");
   const classes = useStyles();
 
-  const handleChange = () => {
-    setIsChecked(!isChecked);
+  const initialValues = {
+    Product: [],
+    Equipment: [],
+    BatchNumber: "",
+    LotNumber: "",
+    Recipe: [],
   };
+  const { values, handleBlur, handleChange, handleSubmit, errors } = useFormik({
+    initialValues: initialValues,
+    validationSchema: RecipeTestValidationSchema,
+    onSubmit: (values) => {
+      //console.log(values);
+    },
+  });
+  const dispatch = useDispatch();
+
+  //Api calls
+  // Equipment
+  const { error: EquipmentError, data: EquipmentData } = UseApi("Equipments");
+  const EquipmentOptions = EquipmentData?.ObjectResult.map((item) => ({
+    value: item.EquipmentId,
+    label: item.EquipmentName,
+  }));
+  // Product
+  const { error: ProductError, data: ProductData } = UseApi("Products");
+  const ProductOptions = ProductData?.ObjectResult.map((item) => ({
+    value: item.ProductId,
+    label: item.ProductName,
+  }));
+  // Recipe
+  const { error: RecipeError, data: RecipeData } = UseApi("Recipes");
+  const RecipeOptions = RecipeData?.ObjectResult.map((item) => ({
+    value: item.RecipeId,
+    label: item.RecipeName,
+  }));
+
+  //handleChanges
+  const handleEquipmentChange = (selectedOption) => {
+    values.Equipment = selectedOption;
+    dispatch({
+      type: "RMS/UpdateEquipment",
+      payload: selectedOption,
+      target: "RecipeLoad",
+    });
+    handleSubmit();
+    console.log(values,"Values");
+    console.log(errors,"Errors Equipment");
+  };
+  const handleProductChange = (selectedOption) => {
+    values.Product = selectedOption;
+    dispatch({
+      type: "RMS/UpdateProduct",
+      payload: selectedOption,
+      target: "RecipeLoad",
+    });
+    handleSubmit();
+  };
+  const handleRecipeChange = (selectedOption) => {
+    values.Recipe = selectedOption;
+    dispatch({
+      type: "RMS/UpdateRecipe",
+      payload: selectedOption,
+      target: "RecipeLoad",
+    });
+    handleSubmit();
+  };
+
+
+  //onClicks
+//TestConnection
+const testConnection = () => {
+  const { error: TestConnError, data: TestConnData } = UseApi("TestRecipe/Connection");
+  if(TestConnData?.StatusCode ==1){
+    setCommunicationStatus("Pass");
+    swal({
+      title: "Complete !",
+      text: "Connection Sucessfull!",
+      icon: "success",
+      timer: 3000,
+      buttons: false,
+    });
+  }else{
+    setCommunicationStatus("Fail");
+  }
+}
+
+const displayStatus =() =>{
+  if(communicationStatus == "Pass") {
+    return <span style={{ color: 'green', marginLeft: '10px' }}>Pass</span>
+  }else if(communicationStatus == "Fail"){
+    return <span style={{ color: 'red', marginLeft: '10px' }}>Fail</span>
+  }else{
+    return <span>To be tested</span>
+  }
+  
+}
 
   const columns = [
     { field: "ParameterName", headerName: "Parameter Name" },
@@ -99,22 +198,43 @@ const RecipeLoad = ({ handleStepClickone }) => {
     },
   ];
   
+  const apiResponse = {
+    "Group 1": [
+      { id: 1, parameter: "Parameter 1", value: 100, unit: "kg", liveValue: 95, status: "OK" },
+      { id: 2, parameter: "Parameter 2", value: 200, unit: "m", liveValue: 195, status: "Warning" },
+    ],
+    "Group 2": [
+      { id: 3, parameter: "Parameter 3", value: 50, unit: "L", liveValue: 48, status: "OK" },
+      { id: 4, parameter: "Parameter 4", value: 150, unit: "g", liveValue: 155, status: "Error" },
+    ],
+  };
 
   return (
     <Box margin="20px">
       <Box>
-        <Box display="grid" gridTemplateColumns="repeat(2, 1fr)" gap={2}>
-        <Form.Group as={Row} controlId="SamplingMethod">
-            <Form.Label className="lblHdrclass required">
-              Equipment Name /Id
-            </Form.Label>
+      <Box display="grid" gridTemplateColumns="repeat(2, 1fr)" gap={2}>
+          <Form.Group as={Row} controlId="SamplingMethod">
+            <Form.Label className="lblHdrclass required">Equipment</Form.Label>
 
             <Select
-              // options={EquipmentOptions}
-              // onChange={handleEquipmentChange}
-              placeholder="BLENDER001"
+              options={EquipmentOptions}
+              onChange={handleEquipmentChange}
+              placeholder="Select Equipment"
               styles={colourStyles}
             />
+            {errors.Equipment ? (
+              <div
+                style={{
+                  color: "red",
+                  paddingBottom: 10,
+                  fontWeight: "500",
+                }}
+              >
+                {errors.Equipment}
+              </div>
+            ) : (
+              ""
+            )}
           </Form.Group>
           <Form.Group as={Row} controlId="SamplingMethod">
             <Form.Label className="lblHdrclass required">
@@ -122,85 +242,123 @@ const RecipeLoad = ({ handleStepClickone }) => {
             </Form.Label>
 
             <Select
-              // options={this.state.SamMethodOptions}
-              // onChange={this.SamplingMethodhandleChange}
-              placeholder="IBUPROFEN"
+              options={ProductOptions}
+              onChange={handleProductChange}
+              placeholder="Select Product"
               styles={colourStyles}
-              // defaultValue={this.state.SamMethodOptions[0]}
-              //isDisabled
             />
+            {errors.Product ? (
+              <div
+                style={{
+                  color: "red",
+                  paddingBottom: 10,
+                  fontWeight: "500",
+                }}
+              >
+                {errors.Product}
+              </div>
+            ) : (
+              ""
+            )}
           </Form.Group>
           <Form.Group as={Row} controlId="SamplingMethod">
             <Form.Label className="lblHdrclass required">
-              Batch No
+              Batch Number
             </Form.Label>
-
             <Form.Control
-              style={{marginLeft:'10px',width:"97%"}}
+              style={{ marginLeft: "10px", width: "97%" }}
               type="RecipeName"
-              name="Batch No"
-              placeholder="BN005"
+              name="BatchNumber"
+              placeholder="Enter Batch Number"
+              autoComplete="off"
+              styles={colourStyles}
+              value={values.BatchNumber}
+              onChange={handleChange}
             />
+            {errors.BatchNumber ? (
+              <div
+                style={{
+                  color: "red",
+                  paddingBottom: 10,
+                  fontWeight: "500",
+                }}
+              >
+                {errors.BatchNumber}
+              </div>
+            ) : (
+              ""
+            )}
           </Form.Group>
           <Form.Group as={Row} controlId="SamplingMethod">
             <Form.Label className="lblHdrclass required">
-              Lot No
+              Lot Number
             </Form.Label>
-
             <Form.Control
-              style={{marginLeft:'10px',width:"97%"}}
-              type="Description"
-              name="Lot No"
-              placeholder="LN002"
+              style={{ marginLeft: "10px", width: "97%" }}
+              type="RecipeName"
+              name="LotNumber"
+              placeholder="Enter Lot Number"
+              autoComplete="off"
+              styles={colourStyles}
+              value={values.LotNumber}
+              onChange={handleChange}
             />
+            {errors.LotNumber ? (
+              <div
+                style={{
+                  color: "red",
+                  paddingBottom: 10,
+                  fontWeight: "500",
+                }}
+              >
+                {errors.LotNumber}
+              </div>
+            ) : (
+              ""
+            )}
           </Form.Group>
-          
           <Form.Group as={Row} controlId="SamplingMethod">
             <Form.Label className="lblHdrclass required">
               Recipe Name/Code
             </Form.Label>
 
             <Select
-              // options={SourceOptions}
-              // onChange={handleSourceChange}
-              placeholder="IBUPROFEN-RN001"
+              options={RecipeOptions}
+              onChange={handleRecipeChange}
+              placeholder="Select Recipe"
               styles={colourStyles}
             />
+            {errors.Recipe ? (
+              <div
+                style={{
+                  color: "red",
+                  paddingBottom: 10,
+                  fontWeight: "500",
+                }}
+              >
+                {errors.Recipe}
+              </div>
+            ) : (
+              ""
+            )}
           </Form.Group>
 
           <Form.Group as={Row} controlId="SamplingMethod">
-            <Form.Label className="lblHdrclass required">
-            </Form.Label>
-            <p style={{marginTop:"25px"}}>Communication Status:<span style={{color:"green",paddingLeft:5}}>Success</span></p>
+            <Form.Label className="lblHdrclass required"></Form.Label>
+            <p style={{ marginTop: "25px" }}>Communication Status: {displayStatus()}</p>
           </Form.Group>
         </Box>
-        <Button variant="success" style={{
-            float:"right",
-            marginTop:'-53px'
-        }}>Test</Button>
-        <Box  className="ScrollContainer2">
-          <h5 style={{ color: "#70d8bd" }}>Group 1</h5>
-          <div style={{ height: 300, width: "100%" }}>
-            <DataGrid
-              rows={rows}
-              columns={columns}
-              pageSize={5}
-              checkboxSelection
-            />
-          </div>
-          <h5 style={{ color: "#70d8bd" }}>Group 2</h5>
-          <div style={{ height: 300, width: "100%" }}>
-            <DataGrid
-              rows={rows}
-              columns={columns}
-              pageSize={5}
-              checkboxSelection
-            />
-            
-          </div>
-        
-         
-        </Box>
+        <Button
+          variant="success"
+          onClick={testConnection}
+          style={{
+            float: "right",
+            marginTop: "-53px",
+          }}
+        >
+          Test
+        </Button>
+        <GeneralDataGrid apiResponse={apiResponse} />
         <Button 
         variant="success"
         onClick={()=>{
