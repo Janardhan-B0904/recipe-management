@@ -1,3 +1,4 @@
+import { Description } from '@mui/icons-material';
 import { createSlice } from '@reduxjs/toolkit';
 
 const initialState = {
@@ -11,6 +12,14 @@ const initialState = {
     source: "",
     equipment: "",
     controlTypes:[]
+  },
+  RecipeManager:{
+    recipeName:"",
+    description:"",
+    equipment:"",
+    product:"",
+    AMBR:"",
+    CCNumber:""
   },
   RecipeTest:{
     equipment:"",
@@ -48,7 +57,12 @@ const RecipeSlice = createSlice({
       state.RecipeTemplate.selectedTags = action.payload;
     },
     UpdateCCNumber: (state, action) => {
+      const {target,payload} = action;
+      if(target==="RecipeTemplate"){
       state.RecipeTemplate.CCNumber = action.payload;
+      }else if (target==="RecipeManager"){
+        state.RecipeManager.CCNumber = payload;
+      }
     },
     UpdateSource: (state, action) => {
       state.RecipeTemplate.source = action.payload;
@@ -62,6 +76,8 @@ const RecipeSlice = createSlice({
         state.RecipeTest.equipment = payload;
       }else if (target==="RecipeLoad"){
         state.RecipeLoad.equipment = payload;
+      }else if (target==="RecipeManager"){
+        state.RecipeManager.equipment = payload;
       }
     },
     UpdateProduct: (state, action) => {
@@ -70,15 +86,23 @@ const RecipeSlice = createSlice({
       state.RecipeLoad.product = payload;
       }else if (target==="RecipeTest"){
         state.RecipeTest.product = payload;
+      }else if (target==="RecipeManager"){
+        state.RecipeManager.product = payload;
       }
     },
     UpdateControlTypes: (state, action) => {
       state.RecipeTemplate.controlTypes = action.payload;
     },
+    UpdateAMBR: (state, action) => {
+      state.RecipeManager.AMBR = action.payload;
+    },
+    UpdateRecipe:(state,action) => {
+      state.RecipeTest.recipe=action.payload;
+    }
   },
 });
 
 export const { AddTemplates, AddSubmenu,AddTableName,AddActionName,AddMainMenu,UpdateSelectedTags, 
-  UpdateCCNumber, UpdateEquipment, UpdateSource,UpdateControlTypes,UpdateProduct } = RecipeSlice.actions;
+  UpdateCCNumber, UpdateEquipment, UpdateSource,UpdateControlTypes,UpdateProduct,UpdateAMBR } = RecipeSlice.actions;
 
 export default RecipeSlice.reducer;

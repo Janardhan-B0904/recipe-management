@@ -17,9 +17,10 @@ import swal from "sweetalert";
 import { useFormik } from "formik";
 import { RecipeTestValidationSchema } from "./RecipeTestValidationSchema";
 import UseApi from "../../CustomComponents/UseApi";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { UpdateEquipment, UpdateProduct } from "../../Features/RecipeSlice";
 import GeneralDataGrid from "../../CustomComponents/GeneralDataGrid";
+import useApiPost from "../../CustomComponents/UseApiPost";
 const useStyles = makeStyles({
   completedIcon: {
     color: "green !important",
@@ -174,7 +175,22 @@ const displayStatus =() =>{
       white: "",
     },
   ];
-
+  
+    const recipeData = useSelector((state) => state.RMS.RecipeTest.recipe);
+    const recipeId = recipeData.value;
+    const {testError,testData} = useApiPost("/RecipeTest/Test",{"RecipeID":recipeId});
+    const sendLoadRequest=()=>{
+      if(testData.ObjectResult.StatusCode==1){
+        swal({
+              title: "Testing!",
+              text: "Sent Test Request Sucessfully!",
+              icon: "success",
+              timer: 2000,
+              buttons: false,
+            });
+      }
+    }
+  
   const apiResponse = {
     "Group 1": [
       { id: 1, parameter: "Parameter 1", value: 100, unit: "kg", liveValue: 95, status: "OK" },
@@ -286,6 +302,7 @@ const displayStatus =() =>{
           onClick={() => {
             handleSubmit();
             console.log(errors,"Errors");
+            sendLoadRequest();
             // swal({
             //   title: "Complete !",
             //   text: "Tested Recipe Sucessfully!",
