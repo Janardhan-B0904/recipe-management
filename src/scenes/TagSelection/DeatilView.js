@@ -22,7 +22,6 @@ const controlOptions = [
   // Add more options as needed
 ];
 function DeatilView({ BgColor, TagId, data }) {
-
   console.log(data, "data");
   const [selectedControlTypes, setSelectedControlTypes] = useState({});
   const dispatch = useDispatch();
@@ -100,64 +99,174 @@ function DeatilView({ BgColor, TagId, data }) {
         </Form.Group>
         <Form.Group as={Row} controlId="SamplingMethod">
           <Form.Label className="lblHdrclass required">Control Type</Form.Label>
-          {renderControlTypeSelect({ id: "3" })}
+          <Select defaultValue={data?.controlType} />
         </Form.Group>
       </Box>
+      {data?.controlType.value && (
+        <>
+          {data?.controlType.value === 1 ? (
+            <Box display="flex" alignItems="baseline" gap={5} marginLeft="2%">
+              <Form.Group as={Row} controlId="SamplingMethod">
+                <Form.Label className="lblHdrclass required">
+                  Description
+                </Form.Label>
 
-      <Box display="flex" alignItems="baseline" gap={5} marginLeft="2%">
-        <Form.Group as={Row} controlId="SamplingMethod">
-          <Form.Label className="lblHdrclass required">Description</Form.Label>
+                <Form.Control
+                  type="text"
+                  name="MaterialName"
+                  autoComplete="off"
+                  maxLength={30}
+                  placeholder="Description"
+                  value={data?.values?.Description}
+                />
+              </Form.Group>
+              <Form.Group as={Row} controlId="SamplingMethod">
+                <Form.Label className="lblHdrclass required">
+                  Unit of measure
+                </Form.Label>
 
-          <Form.Control
-            type="text"
-            name="MaterialName"
-            autoComplete="off"
-            maxLength={30}
-            placeholder="Description"
-            value={data?.values?.Description}
-          />
-        </Form.Group>
-        <Form.Group as={Row} controlId="SamplingMethod">
-          <Form.Label className="lblHdrclass required">Unit of measure</Form.Label>
+                <Form.Control
+                  type="text"
+                  name="MaterialName"
+                  autoComplete="off"
+                  maxLength={30}
+                  value={data?.values?.UnitofMeasure}
+                />
+              </Form.Group>
+              <Form.Group as={Row} controlId="SamplingMethod">
+                <Form.Label className="lblHdrclass required">
+                  Minimum value
+                </Form.Label>
 
-          <Form.Control
-            type="text"
-            name="MaterialName"
-            autoComplete="off"
-            maxLength={30}
-            value={data?.values?.UnitofMeasure}
-          />
-        </Form.Group>
-        <Form.Group as={Row} controlId="SamplingMethod">
-          <Form.Label className="lblHdrclass required">
-            Minimum value
-          </Form.Label>
+                <Form.Control
+                  type="text"
+                  name="MaterialName"
+                  autoComplete="off"
+                  maxLength={30}
+                  placeholder="Minimum value"
+                  value={data?.values?.MinimumValue}
+                />
+              </Form.Group>
+              <Form.Group as={Row} controlId="SamplingMethod">
+                <Form.Label className="lblHdrclass required">
+                  Maximmum value
+                </Form.Label>
 
-          <Form.Control
-            type="text"
-            name="MaterialName"
-            autoComplete="off"
-            maxLength={30}
-            placeholder="Minimum value"
-            value={data?.values?.Minimumvalue}
-          />
-        </Form.Group>
-        <Form.Group as={Row} controlId="SamplingMethod">
-          <Form.Label className="lblHdrclass required">
-            Maximmum value
-          </Form.Label>
+                <Form.Control
+                  type="text"
+                  name="MaterialName"
+                  autoComplete="off"
+                  maxLength={30}
+                  placeholder="Maximmum value"
+                  value={data?.values?.Maximumvalue}
+                />
+              </Form.Group>
+            </Box>
+          ) : (
+            <>
+              {data?.controlType.value === 2 ? (
+                <Box
+                  display="flex"
+                  alignItems="baseline"
+                  gap={5}
+                  marginLeft="2%"
+                >
+                  <Form.Group as={Row} controlId="SamplingMethod">
+                    <Form.Label className="lblHdrclass required">
+                      TexT
+                    </Form.Label>
 
-          <Form.Control
-            type="text"
-            name="MaterialName"
-            autoComplete="off"
-            maxLength={30}
-            placeholder="Maximmum value"
-            value={data?.values?.Maximumvalue}
-           
-          />
-        </Form.Group>
-      </Box>
+                    <Form.Control
+                      type="text"
+                      name="MaterialName"
+                      autoComplete="off"
+                      maxLength={30}
+                      placeholder="Description"
+                      value={data?.values?.DropText}
+                    />
+                  </Form.Group>
+                  <Form.Group as={Row} controlId="SamplingMethod">
+                    <Form.Label className="lblHdrclass required">
+                      Value
+                    </Form.Label>
+
+                    <Form.Control
+                      type="text"
+                      name="MaterialName"
+                      autoComplete="off"
+                      maxLength={30}
+                      value={data?.values?.DropValue}
+                    />
+                  </Form.Group>
+                </Box>
+              ) : (
+                <Box
+                  display="flex"
+                  alignItems="baseline"
+                  gap={5}
+                  marginLeft="2%"
+                >
+                  <Form.Group as={Row} controlId="SamplingMethod">
+                    <Form.Label className="lblHdrclass required">
+                      True Text
+                    </Form.Label>
+
+                    <Form.Control
+                      type="text"
+                      name="MaterialName"
+                      autoComplete="off"
+                      maxLength={30}
+                      placeholder="Minimum value"
+                      value={data?.values?.TrueText}
+                    />
+                  </Form.Group>
+                  <Form.Group as={Row} controlId="SamplingMethod">
+                    <Form.Label className="lblHdrclass required">
+                      True Value
+                    </Form.Label>
+
+                    <Form.Control
+                      type="text"
+                      name="MaterialName"
+                      autoComplete="off"
+                      maxLength={30}
+                      placeholder="Maximmum value"
+                      value={data?.values?.TrueValues}
+                    />
+                  </Form.Group>
+                  <Form.Group as={Row} controlId="SamplingMethod">
+                    <Form.Label className="lblHdrclass required">
+                      False Text
+                    </Form.Label>
+
+                    <Form.Control
+                      type="text"
+                      name="MaterialName"
+                      autoComplete="off"
+                      maxLength={30}
+                      placeholder="Minimum value"
+                      value={data?.values?.FalseText}
+                    />
+                  </Form.Group>
+                  <Form.Group as={Row} controlId="SamplingMethod">
+                    <Form.Label className="lblHdrclass required">
+                      False Value
+                    </Form.Label>
+
+                    <Form.Control
+                      type="text"
+                      name="MaterialName"
+                      autoComplete="off"
+                      maxLength={30}
+                      value={data?.values?.FalseValues}
+                    />
+                  </Form.Group>
+                </Box>
+              )}
+            </>
+          )}
+        </>
+      )}
     </Box>
   );
 }
