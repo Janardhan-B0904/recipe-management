@@ -396,7 +396,6 @@ const TagSelection = () => {
       </Box>
       <hr />
       <Box>
-        <div style={{display:"flex",justifyContent:"space-around", alignItems:"baseline", height:"10vh"}}></div>
         <Modal
           size="lg"
           aria-labelledby="contained-modal-title-vcenter"
