@@ -15,12 +15,7 @@ const colourStyles = {
   },
 };
 
-const controlOptions = [
-  { value: "option1", label: "Option 1" },
-  { value: "option2", label: "Option 2" },
-  { value: "option3", label: "Option 3" },
-  // Add more options as needed
-];
+
 function DeatilView({ BgColor, TagId, data }) {
   console.log(data, "data");
   const [selectedControlTypes, setSelectedControlTypes] = useState({});
@@ -28,34 +23,7 @@ function DeatilView({ BgColor, TagId, data }) {
   const selectedControlTypes1 = useSelector(
     (state) => state.RMS.RecipeTemplate.controlTypes
   );
-  const renderControlTypeSelect = (params) => {
-    const handleControlTypeChange = (selectedOption) => {
-      setSelectedControlTypes((prevState) => {
-        const updatedState = {
-          ...prevState,
-          [TagId]: selectedOption,
-        };
-        if (prevState.hasOwnProperty(TagId)) {
-          console.log("Key exists, updating value:", TagId);
-        } else {
-          console.log("Key does not exist, adding new key:", TagId);
-        }
-        console.log("Selected Control Types:", updatedState);
-        dispatch(UpdateControlTypes(updatedState));
-        return updatedState;
-      });
-    };
-    console.log(selectedControlTypes1[TagId], "TagId Select");
-    return (
-      <Select
-        options={controlOptions}
-        value={selectedControlTypes1[TagId]}
-        onChange={handleControlTypeChange}
-        menuPortalTarget={document.body}
-        styles={{ menuPortal: (base) => ({ ...base, zIndex: 9999 }) }}
-      />
-    );
-  };
+
 
   useEffect(() => {
     if (selectedControlTypes1) {
@@ -72,6 +40,7 @@ function DeatilView({ BgColor, TagId, data }) {
       padding="20px"
       borderRadius="15px"
     >
+      
       <Box display="flex" alignItems="baseline" gap={5} marginLeft="2%">
         <Form.Group as={Row} controlId="SamplingMethod">
           <Form.Label className="lblHdrclass required">Tag Name</Form.Label>
@@ -102,7 +71,7 @@ function DeatilView({ BgColor, TagId, data }) {
           <Select defaultValue={data?.controlType} />
         </Form.Group>
       </Box>
-      {data?.controlType.value && (
+      {data?.controlType?.value && (
         <>
           {data?.controlType.value === 1 ? (
             <Box display="flex" alignItems="baseline" gap={5} marginLeft="2%">
@@ -164,7 +133,7 @@ function DeatilView({ BgColor, TagId, data }) {
             </Box>
           ) : (
             <>
-              {data?.controlType.value === 2 ? (
+              {data?.controlType?.value === 2 ? (
                 <Box
                   display="flex"
                   alignItems="baseline"
