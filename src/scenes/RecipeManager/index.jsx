@@ -193,7 +193,7 @@ const RecipeManager = ({ handleStepClickone }) => {
   const apiData = {
     TagName: "Speed",
     TagAddress: "T001",
-    type:"text",
+    type:"dropdown",
     name:"BlenderSpeed",
     options:["Option1","Option2"],
     values: {
