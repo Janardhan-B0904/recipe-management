@@ -14,7 +14,7 @@ const colourStyles = {
   },
 };
 
-function ParamValueInput({ BgColor, TagId, data }) {
+function ParamValueInput({ BgColor, TagId, data, isReadOnly }) {
 
   const dispatch = useDispatch();
   return (
@@ -50,7 +50,7 @@ function ParamValueInput({ BgColor, TagId, data }) {
             readOnly
           />
         </Form.Group>
-        <DynamicParamValue field={data} />
+        <DynamicParamValue data={data} isReadOnly={isReadOnly}/>
       </Box>
 
       <Box display="flex" alignItems="baseline" gap={5} marginLeft="2%">

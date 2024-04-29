@@ -2,20 +2,26 @@ import React, { useState, useEffect } from 'react';
 import { Form, Row, Col } from 'react-bootstrap';
 import Select from "react-select";
 
-function DynamicParamValue(data) {
+const DynamicParamValue = ({ data, isReadOnly = false }) => {
   const renderField = () => {
-    const field = data.field;
-    console.log(data.field, "Option");
+    const field = data;
+    console.log(data.ParamValue, "DynamicParamVal Data");
     switch (field.type) {
       case 'dropdown':
+        const fieldValue = {
+          value: field.ParamValue,
+          label: field.ParamValue,
+        };
         return (
           <Form.Group as={Row} controlId={field.name} key={field.name}>
             <Form.Label className="lblHdrclass required">{field.name}</Form.Label>
             <Col>
               <Select
-                options={data.field.options.map(option => ({ value: option, label: option }))}
+                options={field.options.map(option => ({ value: option, label: option }))}
                 isSearchable={true}
                 placeholder="Select an option"
+                isDisabled={isReadOnly}
+                value={fieldValue}
               />
               <Row>
                 <Col>
@@ -35,9 +41,9 @@ function DynamicParamValue(data) {
       case 'text':
         return (
           <Form.Group as={Row} controlId={field.name} key={field.name}>
-            <Form.Label className="lblHdrclass required">{field.name}</Form.Label>
+            <Form.Label className="lblHdrclass required" isDisabled={isReadOnly}>{field.name}</Form.Label>
             <Col>
-              <Form.Control type="text"  placeholder="Enter the value"/>
+              <Form.Control type="text" placeholder="Enter the value" value={field?.ParamValue} />
               <Row>
                 <Col>
                   <Form.Text className="text-muted">
@@ -64,6 +70,8 @@ function DynamicParamValue(data) {
                 id={field.name}
                 label=""
                 className="pt-1"
+                isDisabled={isReadOnly}
+                checked={field.ParamValue === field.options[0]? false:true}
               />
               <span className="pl-2">{field.options[1]}</span>
             </div>
