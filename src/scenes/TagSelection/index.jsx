@@ -91,7 +91,14 @@ const TagSelection = () => {
   const [selectedControlTypes, setSelectedControlTypes] = useState({});
   const dispatch = useDispatch();
 
-  const { values, handleBlur, handleChange, handleSubmit, errors } = useFormik({
+  const {
+    values,
+    handleBlur,
+    handleChange,
+    handleSubmit,
+    errors,
+    setFieldValue,
+  } = useFormik({
     initialValues: initialValues,
     validationSchema: TagSelectionValidationSchema,
     onSubmit: (values) => {
@@ -233,28 +240,27 @@ const TagSelection = () => {
       renderCell: renderControlTypeSelect,
     },
   ];
-
   const handleSourceChange = (selectedOption) => {
-    values.Source = selectedOption;
+    setFieldValue("Source", selectedOption);
     dispatch(UpdateSource(selectedOption));
-    handleSubmit();
-  };
-  const handleDetailInputType = (selectedOption) => {
-    values.DetailInputType = selectedOption;
-
-    handleSubmit();
   };
 
   const handleEquipmentChange = (selectedOption) => {
-    values.equipments = selectedOption;
+    setFieldValue("equipments", selectedOption);
     SettagSelction(true);
     dispatch({
       type: "RMS/UpdateEquipment",
       payload: selectedOption,
       target: "RecipeTemplate",
     });
+  };
+
+  const handleDetailInputType = (selectedOption) => {
+    values.DetailInputType = selectedOption;
+
     handleSubmit();
   };
+
   const handleInputChange = (selectedOption) => {
     values.InputType = selectedOption;
     handleSubmit();
@@ -351,32 +357,16 @@ const TagSelection = () => {
     const endpoint = "Templates/SaveTemplate";
     const body = TemplateBody;
     postData(endpoint, body);
-    if (saveData.StatusCode === 1) {
-      swal({
-        title: "Complete !",
-        text: "Template Created Sucessfully!",
-        icon: "success",
-        timer: 5000,
-        buttons: false,
-      });
-      setTimeout(() => {
-        setActiveStep(1);
-      }, 550);
-    } else {
-      swal({
-        title: "Error!",
-        text: "Failed to Create Template!",
-        icon: "error",
-        timer: 5000,
-        buttons: false,
-       
-      });
-    }
-    setTimeout(() => {
-      setActiveStep(4);
-    }, 550);
+    swal({
+      title: "Complete !",
+      text: "Template Created Sucessfully!",
+      icon: "success",
+      timer: 5000,
+      buttons: false,
+    });
   };
-
+const TableWidth =values.controlType.length != 0 ? "70%" :"100%";
+console.log(TableWidth,"TableWidth");
   return (
     <Box marginLeft="20px">
       <Box sx={{ width: "100%", marginLeft: "-80px", marginBottom: "-30px" }}>
@@ -478,10 +468,11 @@ const TagSelection = () => {
                   <Form.Label className="lblHdrclass required">
                     Source
                   </Form.Label>
-
                   <Select
                     options={SourceOptions}
                     onChange={handleSourceChange}
+                    value={values.Source}
+                    onBlur={handleBlur("Source")}
                     placeholder="Select Source"
                     styles={colourStyles}
                   />
@@ -503,10 +494,11 @@ const TagSelection = () => {
                   <Form.Label className="lblHdrclass required">
                     Equipment
                   </Form.Label>
-
                   <Select
                     options={EquipmentOptions}
                     onChange={handleEquipmentChange}
+                    value={values.equipments}
+                    onBlur={handleBlur("equipments")}
                     placeholder="Select Equipment"
                     styles={colourStyles}
                   />
@@ -529,14 +521,6 @@ const TagSelection = () => {
                     Change Control No
                   </Form.Label>
 
-                  {/* <Select
-                    // options={this.state.SamMethodOptions}
-                    // onChange={this.SamplingMethodhandleChange}
-                    placeholder="CC NO"
-                    styles={colourStyles}
-                    // defaultValue={this.state.SamMethodOptions[0]}
-                    isDisabled
-                  /> */}
                   <Form.Control
                     style={{ marginLeft: "10px", width: "97%" }}
                     type="RecipeName"
@@ -561,9 +545,30 @@ const TagSelection = () => {
                     ""
                   )}
                 </Form.Group>
+                
               </Box>
-              <Box height="57vh">
+              <Box height="57vh" marginTop="-10px">
+                <Box display="flex" alignItems="baseline"justifyContent="space-between" gap={10} >
                 <h5 style={{ color: "#70d8bd" }}>Selected Tags</h5>
+                {values.equipments.length != 0 && (
+                  <Button
+                    color="secondary"
+                    variant="contained"
+                    style={{
+                      backgroundColor: "#70d8bd",
+                      width: "100px",
+                      float: "right",
+                      margin: "2px",
+                      marginRight: "7%",
+                    }}
+                    onClick={() => {
+                      SettagSelction(true);
+                    }}
+                  >
+                    Add Tags
+                  </Button>
+                )}
+                </Box>
                 <div style={{ height: 350, width: "100%" }}>
                   <DataGrid
                     rows={selectedTagsData}
@@ -705,7 +710,7 @@ const TagSelection = () => {
                         gap="10px"
                         className="ScrollContainer3"
                       >
-                        <div style={{ height: 300, width: "70%" }}>
+                        <div style={{ height: 300, width: TableWidth }}>
                           <DataGrid
                             rows={selectedTagsData}
                             columns={controlColumns}
