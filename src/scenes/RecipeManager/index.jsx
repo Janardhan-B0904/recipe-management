@@ -1,5 +1,5 @@
 import { Box, FormControl, Typography, useTheme } from "@mui/material";
-import { DataGrid } from "@mui/x-data-grid";
+import { DataGrid, GridToolbar } from "@mui/x-data-grid";
 import Tooltip, { tooltipClasses } from "@mui/material/Tooltip";
 import React, { useState } from "react";
 import { Form, Row, Col, Button, ButtonToolbar } from "react-bootstrap";
@@ -820,32 +820,12 @@ const RecipeManager = ({ handleStepClickone }) => {
                   <Box>
                     <Box
                       display="flex"
+                      flexDirection="row-reverse"
                       alignItems="baseline"
                       justifyContent="space-between"
                       gap={10}
+                      style={{paddingBottom: '10px'}}
                     >
-                      <Box margin="10px" width="15%">
-                        <Form.Control
-                          type="text"
-                          name="Search"
-                          autoComplete="off"
-                          maxLength={30}
-                          placeholder="Search"
-                          width="15%"
-                          margin="20px"
-                        // value={this.state.MaterialName}
-                        // onChange={this.handleChange}
-                        // onKeyUp={this.handleValidate}
-                        ></Form.Control>
-                      </Box>
-                      <Box>
-                        <Button style={{ marginRight: "10px" }}>
-                          Equipment
-                        </Button>
-                        <Button style={{ marginRight: "10px" }}>Product</Button>
-                        <Button style={{ marginRight: "10px" }}>Status</Button>
-                        <Button style={{ marginRight: "10px" }}>More+</Button>
-                      </Box>
                       <Box>
                         <Button
                           variant="success"
@@ -859,7 +839,7 @@ const RecipeManager = ({ handleStepClickone }) => {
                     </Box>
 
                     <Box height="75vh">
-                      <DataGrid rows={rows} columns={columns} />
+                      <DataGrid rows={rows} columns={columns} slots={{ toolbar: GridToolbar }}/>
                     </Box>
                   </Box>
                 )}

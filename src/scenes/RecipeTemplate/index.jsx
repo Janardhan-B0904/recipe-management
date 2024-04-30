@@ -1,5 +1,5 @@
 import { Box, Button, Typography, useTheme } from "@mui/material";
-import { DataGrid } from "@mui/x-data-grid";
+import { DataGrid, GridToolbar } from "@mui/x-data-grid";
 import { tokens } from "../../theme";
 import { mockDataInvoices } from "../../data/mockData";
 import Header from "../../components/Header";
@@ -33,13 +33,13 @@ const RecipeTemplates = () => {
   const getRowId = (row) => row.TemplateId;
 
   const { error: error, data: Templatedata } = UseApi("Templates");
-  const TemplateRowData =Templatedata?.ObjectResult;
- 
+  const TemplateRowData = Templatedata?.ObjectResult;
+
   useEffect(() => {
     if (TemplateRowData) {
       dispatch(AddTemplates(TemplateRowData));
     }
-  }, [TemplateRowData, dispatch]); 
+  }, [TemplateRowData, dispatch]);
 
   return (
     <Box marginLeft="20px">
@@ -73,16 +73,27 @@ const RecipeTemplates = () => {
               </Box>
             </Box>
             <Box m="0 0 0 0" height="75vh">
-              <div style={{ height: 400, width: "100%" }}>
-              {TemplateRowData && (
-                <DataGrid
-                  rows={TemplateRowData}
-                  columns={columns}
-                  pageSize={5}
-                  checkboxSelection
-                  getRowId={getRowId}
-                />
-              )}
+              <div style={{ height: "90%", width: "100%" }}>
+                {TemplateRowData && (
+                  <DataGrid
+                    rows={TemplateRowData}
+                    columns={columns}
+                    pageSize={5}
+                    checkboxSelection
+                    getRowId={getRowId}
+                    disableColumnFilter
+                    disableColumnSelector
+                    disableDensitySelector
+                    slots={{ toolbar: GridToolbar }}
+                    slotProps={{
+                      toolbar: {
+                        csvOptions: { disableToolbarButton: true },
+                        printOptions: { disableToolbarButton: true },
+                        showQuickFilter: true,
+                      },
+                    }}
+                  />
+                )}
               </div>
             </Box>
           </>
