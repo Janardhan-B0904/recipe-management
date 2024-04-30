@@ -1,5 +1,5 @@
 import { Box, FormControl, Typography, useTheme } from "@mui/material";
-import { DataGrid } from "@mui/x-data-grid";
+import { DataGrid, GridToolbar } from "@mui/x-data-grid";
 import Tooltip, { tooltipClasses } from "@mui/material/Tooltip";
 import React, { useState } from "react";
 import { Form, Row, Col, Button, ButtonToolbar } from "react-bootstrap";
@@ -14,9 +14,15 @@ import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import ReviewsIcon from "@mui/icons-material/Reviews";
 import Select from "react-select";
-import { Reviews } from "@mui/icons-material";
+import { Description, Reviews } from "@mui/icons-material";
 import GavelIcon from "@mui/icons-material/Gavel";
 import swal from "sweetalert";
+import { useFormik } from "formik";
+import { RecipeManagerValidationSchema } from "./RecipeManagerValidationSchema";
+import { useDispatch } from "react-redux";
+import UseApi from "../../CustomComponents/UseApi";
+import GeneralParamValueInput from "../../CustomComponents/GeneralParamValueInput";
+import useApiPut from "../../CustomComponents/UseApiPut";
 const useStyles = makeStyles({
   completedIcon: {
     color: "green !important",
@@ -48,11 +54,77 @@ const RecipeManager = ({ handleStepClickone }) => {
   const [CreateOne, setCreateOne] = useState(false);
   const [ReviewStatus, setReviewStatus] = useState(false);
   const [ReviewHisyory, setReviewHisyory] = useState(false);
-
+  const [approveStatus, setApproveStatus] = useState(null);
+  const [rejectStatus, setRejectStatus] = useState(null);
   const classes = useStyles();
 
-  const handleChange = () => {
-    setIsChecked(!isChecked);
+  const initialValues = {
+    Product: [],
+    Equipment: [],
+    RecipeName: "",
+    Description: "",
+    AMBR: [],
+    CCNumber: ""
+  };
+  const { values, handleBlur, handleChange, handleSubmit, errors } = useFormik({
+    initialValues: initialValues,
+    validationSchema: RecipeManagerValidationSchema,
+    onSubmit: (values) => {
+      //console.log(values);
+    },
+  });
+  const dispatch = useDispatch();
+
+
+  //Api calls
+  // Equipment
+  const { error: EquipmentError, data: EquipmentData } = UseApi("Equipments");
+  const EquipmentOptions = EquipmentData?.ObjectResult.map((item) => ({
+    value: item.EquipmentId,
+    label: item.EquipmentName,
+  }));
+  // Product
+  const { error: ProductError, data: ProductData } = UseApi("Products");
+  const ProductOptions = ProductData?.ObjectResult.map((item) => ({
+    value: item.ProductId,
+    label: item.ProductName,
+  }));
+  // AMBR
+  const { error: AMBRError, data: AMBRData } = UseApi("AMBR");
+  const AMBROptions = AMBRData?.ObjectResult.map((item) => ({
+    value: item.AMBRId,
+    label: item.AMBRName,
+  }));
+  const { approveError, approveData } = useApiPut("Approve", approveStatus);
+  const { rejectError, rejectData } = useApiPut("Reject", rejectStatus);
+
+  //handleChanges
+  const handleEquipmentChange = (selectedOption) => {
+    values.Equipment = selectedOption;
+    dispatch({
+      type: "RMS/UpdateEquipment",
+      payload: selectedOption,
+      target: "RecipeManager",
+    });
+    handleSubmit();
+  };
+  const handleProductChange = (selectedOption) => {
+    values.Product = selectedOption;
+    dispatch({
+      type: "RMS/UpdateProduct",
+      payload: selectedOption,
+      target: "RecipeManager",
+    });
+    handleSubmit();
+  };
+  const handleAMBRChange = (selectedOption) => {
+    values.AssociatedMasterBatchRecord = selectedOption;
+    dispatch({
+      type: "RMS/UpdateAMBR",
+      payload: selectedOption,
+      target: "RecipeManager",
+    });
+    handleSubmit();
   };
 
   const columns = [
@@ -91,7 +163,7 @@ const RecipeManager = ({ handleStepClickone }) => {
                 <MenuItem onClick={popupState.close}>
                   <ButtonToolbar>
                     <BootstrapTooltip title="Add Recipe">
-                      <IconButton onClick={()=>{setCreate(true)}}>
+                      <IconButton onClick={() => { setCreate(true) }}>
                         <AddIcon sx={{ color: blue[500] }} title={"ADD"} />{" "}
                       </IconButton>
                     </BootstrapTooltip>
@@ -100,7 +172,7 @@ const RecipeManager = ({ handleStepClickone }) => {
                 <MenuItem onClick={popupState.close}>
                   <ButtonToolbar>
                     <BootstrapTooltip title="Review status">
-                      <IconButton onClick={()=>{setReviewStatus(true)}}>
+                      <IconButton onClick={() => { setReviewStatus(true) }}>
                         <ReviewsIcon sx={{ color: blue[500] }} title={"ADD"} />{" "}
                       </IconButton>
                     </BootstrapTooltip>
@@ -109,7 +181,7 @@ const RecipeManager = ({ handleStepClickone }) => {
                 <MenuItem onClick={popupState.close}>
                   <ButtonToolbar>
                     <BootstrapTooltip title="Review History">
-                      <IconButton onClick={()=>{setReviewHisyory(true)}}>
+                      <IconButton onClick={() => { setReviewHisyory(true) }}>
                         <GavelIcon sx={{ color: blue[500] }} title={"ADD"} />{" "}
                       </IconButton>
                     </BootstrapTooltip>
@@ -122,7 +194,44 @@ const RecipeManager = ({ handleStepClickone }) => {
       ),
     },
   ];
-
+  const apiData = {
+    TagName: "Speed",
+    TagAddress: "T001",
+    type: "dropdown",
+    name: "BlenderSpeed",
+    options: ["Option1", "Option2"],
+    ParamValue:"Option1",
+    values: {
+      Description: "Measure speed",
+      UnitofMeasure: "RPM",
+      Minimumvalue: "0",
+      Maximumvalue: "20"
+    }
+  }
+  const reviewApiData = {
+    "RecipeName": "Recipe 1",
+    "Description": "Some description",
+    "Equipment": "RMG",
+    "Product": "Iphenac",
+    "Parameters": [
+      {
+        "TagName": "Speed",
+        "TagAddress": "T001",
+        "Description": "Some info",
+        "InputValue": "20",
+        "Minimum": "0",
+        "Maximum": "30"
+      },
+      {
+        "TagName": "Current",
+        "TagAddress": "T002",
+        "Description": "Some info",
+        "InputValue": "20",
+        "Minimum": "0",
+        "Maximum": "30"
+      },
+    ]
+  }
   const rows = [
     {
       id: 1,
@@ -151,11 +260,22 @@ const RecipeManager = ({ handleStepClickone }) => {
   ];
   const Reviewcolumns = [
     { field: "DateTime", headerName: "Date and Time", flex: 1 },
-   
+
     { field: "activity", headerName: "Activity", flex: 1 },
     { field: "UserRole", headerName: "User& Role", flex: 1 },
     { field: "Remarks", headerName: "Remarks", flex: 1 },
   ];
+  const apiResponse = {
+    "Group 1": [
+      apiData,
+      apiData,
+    ],
+    "Group 2": [
+      apiData,
+      apiData,
+    ],
+  };
+
   return (
     <Box margin="20px">
       {Create ? (
@@ -168,7 +288,7 @@ const RecipeManager = ({ handleStepClickone }) => {
                   gridTemplateColumns="repeat(4, 1fr)"
                   gap={2}
                 >
-                  <Form.Group as={Row} controlId="SamplingMethod">
+                  <Form.Group as={Row} controlId="RecipeName">
                     <Form.Label className="lblHdrclass required">
                       Recipe Name
                     </Form.Label>
@@ -176,11 +296,26 @@ const RecipeManager = ({ handleStepClickone }) => {
                     <Form.Control
                       style={{ marginLeft: "10px", width: "97%" }}
                       type="RecipeName"
-                      name="ProductManufactured"
-                      placeholder="Azithromycin"
+                      name="RecipeName"
+                      placeholder="Enter Recipe Name"
+                      value={values.RecipeName}
+                      onChange={handleChange}
                     />
+                    {errors.RecipeName ? (
+                      <div
+                        style={{
+                          color: "red",
+                          paddingBottom: 10,
+                          fontWeight: "500",
+                        }}
+                      >
+                        {errors.RecipeName}
+                      </div>
+                    ) : (
+                      ""
+                    )}
                   </Form.Group>
-                  <Form.Group as={Row} controlId="SamplingMethod">
+                  <Form.Group as={Row} controlId="Description">
                     <Form.Label className="lblHdrclass required">
                       Description
                     </Form.Label>
@@ -190,185 +325,76 @@ const RecipeManager = ({ handleStepClickone }) => {
                       width="90%"
                       type="Description"
                       name="Description"
-                      placeholder="Treat bacterial infections"
+                      placeholder="Enter Description"
+                      value={values.Description}
+                      onChange={handleChange}
                     />
+                    {errors.Description ? (
+                      <div
+                        style={{
+                          color: "red",
+                          paddingBottom: 10,
+                          fontWeight: "500",
+                        }}
+                      >
+                        {errors.Description}
+                      </div>
+                    ) : (
+                      ""
+                    )}
                   </Form.Group>
-                  <Form.Group as={Row} controlId="SamplingMethod">
-                    <Form.Label className="lblHdrclass required">
-                      Equipment Name /Id
-                    </Form.Label>
+                  <Form.Group as={Row} controlId="Equipment">
+                    <Form.Label className="lblHdrclass required">Equipment</Form.Label>
 
                     <Select
-                      // options={EquipmentOptions}
-                      // onChange={handleEquipmentChange}
-                      placeholder="RMG001"
+                      options={EquipmentOptions}
+                      value={values.Equipment}
+                      onChange={handleEquipmentChange}
+                      placeholder="Select Equipment"
                       styles={colourStyles}
-                      isDisabled
                     />
+                    {errors.Equipment ? (
+                      <div
+                        style={{
+                          color: "red",
+                          paddingBottom: 10,
+                          fontWeight: "500",
+                        }}
+                      >
+                        {errors.Equipment}
+                      </div>
+                    ) : (
+                      ""
+                    )}
                   </Form.Group>
-                  <Form.Group as={Row} controlId="SamplingMethod">
+                  <Form.Group as={Row} controlId="Product">
                     <Form.Label className="lblHdrclass required">
                       Product Name/Code
                     </Form.Label>
 
                     <Select
-                      // options={this.state.SamMethodOptions}
-                      // onChange={this.SamplingMethodhandleChange}
-                      placeholder="AZMYN"
+                      options={ProductOptions}
+                      value={values.Product}
+                      onChange={handleProductChange}
+                      placeholder="Select Product"
                       styles={colourStyles}
-                      // defaultValue={this.state.SamMethodOptions[0]}
-                      isDisabled
                     />
+                    {errors.Product ? (
+                      <div
+                        style={{
+                          color: "red",
+                          paddingBottom: 10,
+                          fontWeight: "500",
+                        }}
+                      >
+                        {errors.Product}
+                      </div>
+                    ) : (
+                      ""
+                    )}
                   </Form.Group>
                 </Box>
-                <Box margin="20px">
-                  <h4>Group1</h4>
-                  <Box border="1px dotted" padding={3}>
-                    <Box
-                      marginTop="20px"
-                      display="flex"
-                      justifyContent="space-around"
-                      backgroundColor="#70d8bd"
-                      borderRadius="10px"
-                    >
-                      <Box
-                        display="grid"
-                        gridTemplateColumns="repeat(2, 1fr)"
-                        gap={2}
-                      >
-                        <Form.Group as={Row} controlId="SamplingMethod">
-                          <Form.Label className="lblHdrclass required">
-                            Tag Name
-                          </Form.Label>
-                        </Form.Group>
-                        <Form.Group as={Row} controlId="SamplingMethod">
-                          <Form.Label className="lblHdrclass required">
-                            Tag Address
-                          </Form.Label>
-                        </Form.Group>
-                        <Form.Group as={Row} controlId="SamplingMethod">
-                          <Form.Label className="lblHdrclass required">
-                            Description
-                          </Form.Label>
-                        </Form.Group>
-                      </Box>
-
-                      <Box>
-                        <Form.Group as={Row} controlId="SamplingMethod">
-                          <Form.Label className="lblHdrclass required">
-                            Input Vlaue
-                          </Form.Label>
-
-                          <Form.Control
-                            style={{ marginLeft: "10px", width: "97%" }}
-                            type="RecipeName"
-                            name="ProductManufactured"
-                            placeholder="RecipeName"
-                          />
-                        </Form.Group>
-                        <Form.Label className="lblHdrclass required">
-                          Range :Min-Max
-                        </Form.Label>
-                      </Box>
-                    </Box>{" "}
-                    <Box
-                      marginTop="20px"
-                      display="flex"
-                      justifyContent="space-around"
-                      backgroundColor="#70d8bd"
-                      borderRadius="10px"
-                    >
-                      <Box
-                        display="grid"
-                        gridTemplateColumns="repeat(2, 1fr)"
-                        gap={2}
-                      >
-                        <Form.Group as={Row} controlId="SamplingMethod">
-                          <Form.Label className="lblHdrclass required">
-                            Tag Name
-                          </Form.Label>
-                        </Form.Group>
-                        <Form.Group as={Row} controlId="SamplingMethod">
-                          <Form.Label className="lblHdrclass required">
-                            Tag Address
-                          </Form.Label>
-                        </Form.Group>
-                        <Form.Group as={Row} controlId="SamplingMethod">
-                          <Form.Label className="lblHdrclass required">
-                            Description
-                          </Form.Label>
-                        </Form.Group>
-                      </Box>
-
-                      <Box>
-                        <Form.Group as={Row} controlId="SamplingMethod">
-                          <Form.Label className="lblHdrclass required">
-                            Input Vlaue
-                          </Form.Label>
-
-                          <Form.Check
-                            type="switch"
-                            // style={{marginTop:"-50px" }}
-                            id="custom-switch"
-                            // checked={isChecked}
-                            // onChange={handleChange}
-                          />
-                        </Form.Group>
-                        <Form.Label className="lblHdrclass required">
-                          Write value
-                        </Form.Label>
-                      </Box>
-                    </Box>{" "}
-                    <Box
-                      marginTop="20px"
-                      display="flex"
-                      justifyContent="space-around"
-                      backgroundColor="#70d8bd"
-                      borderRadius="10px"
-                    >
-                      <Box
-                        display="grid"
-                        gridTemplateColumns="repeat(2, 1fr)"
-                        gap={2}
-                      >
-                        <Form.Group as={Row} controlId="SamplingMethod">
-                          <Form.Label className="lblHdrclass required">
-                            Tag Name
-                          </Form.Label>
-                        </Form.Group>
-                        <Form.Group as={Row} controlId="SamplingMethod">
-                          <Form.Label className="lblHdrclass required">
-                            Tag Address
-                          </Form.Label>
-                        </Form.Group>
-                        <Form.Group as={Row} controlId="SamplingMethod">
-                          <Form.Label className="lblHdrclass required">
-                            Description
-                          </Form.Label>
-                        </Form.Group>
-                      </Box>
-
-                      <Box>
-                        <Form.Group as={Row} controlId="SamplingMethod">
-                          <Form.Label className="lblHdrclass required">
-                            Input Vlaue
-                          </Form.Label>
-
-                          <Form.Control
-                            style={{ marginLeft: "10px", width: "97%" }}
-                            type="RecipeName"
-                            name="ProductManufactured"
-                            placeholder="RecipeName"
-                          />
-                        </Form.Group>
-                        <Form.Label className="lblHdrclass required">
-                          Range :Min-Max
-                        </Form.Label>
-                      </Box>
-                    </Box>
-                  </Box>
-                </Box>
-
+                <GeneralParamValueInput apiResponse={apiResponse} />
                 <Button
                   color="danger"
                   variant="contained"
@@ -385,8 +411,8 @@ const RecipeManager = ({ handleStepClickone }) => {
                       title: "Complete !",
                       text: " Created Recipe Sucessfully!",
                       icon: "success",
-                      timer: 5000, 
-                      buttons: false, 
+                      timer: 5000,
+                      buttons: false,
                     });
                   }}
                 >
@@ -413,7 +439,7 @@ const RecipeManager = ({ handleStepClickone }) => {
           ) : (
             <Box className="ScrollContainer">
               <Box display="grid" gridTemplateColumns="repeat(4, 1fr)" gap={2}>
-                <Form.Group as={Row} controlId="SamplingMethod">
+                <Form.Group as={Row} controlId="RecipeName">
                   <Form.Label className="lblHdrclass required">
                     Recipe Name
                   </Form.Label>
@@ -421,11 +447,26 @@ const RecipeManager = ({ handleStepClickone }) => {
                   <Form.Control
                     style={{ marginLeft: "10px", width: "97%" }}
                     type="RecipeName"
-                    name="ProductManufactured"
-                    placeholder="Azithromycin"
+                    name="RecipeName"
+                    placeholder="Enter Recipe Name"
+                    value={values.RecipeName}
+                    onChange={handleChange}
                   />
+                  {errors.RecipeName ? (
+                    <div
+                      style={{
+                        color: "red",
+                        paddingBottom: 10,
+                        fontWeight: "500",
+                      }}
+                    >
+                      {errors.RecipeName}
+                    </div>
+                  ) : (
+                    ""
+                  )}
                 </Form.Group>
-                <Form.Group as={Row} controlId="SamplingMethod">
+                <Form.Group as={Row} controlId="Description">
                   <Form.Label className="lblHdrclass required">
                     Description
                   </Form.Label>
@@ -435,209 +476,132 @@ const RecipeManager = ({ handleStepClickone }) => {
                     width="90%"
                     type="Description"
                     name="Description"
-                    placeholder="Treat bacterial infections"
+                    placeholder="Enter Description"
+                    value={values.Description}
+                    onChange={handleChange}
                   />
+                  {errors.Description ? (
+                    <div
+                      style={{
+                        color: "red",
+                        paddingBottom: 10,
+                        fontWeight: "500",
+                      }}
+                    >
+                      {errors.Description}
+                    </div>
+                  ) : (
+                    ""
+                  )}
                 </Form.Group>
-                <Form.Group as={Row} controlId="SamplingMethod">
-                  <Form.Label className="lblHdrclass required">
-                    Equipment Name /Id
-                  </Form.Label>
+                <Form.Group as={Row} controlId="Equipment">
+                  <Form.Label className="lblHdrclass required">Equipment</Form.Label>
 
                   <Select
-                    // options={EquipmentOptions}
-                    // onChange={handleEquipmentChange}
-                    placeholder="RMG001"
+                    options={EquipmentOptions}
+                    value={values.Equipment}
+                    onChange={handleEquipmentChange}
+                    placeholder="Select Equipment"
                     styles={colourStyles}
                   />
+                  {errors.Equipment ? (
+                    <div
+                      style={{
+                        color: "red",
+                        paddingBottom: 10,
+                        fontWeight: "500",
+                      }}
+                    >
+                      {errors.Equipment}
+                    </div>
+                  ) : (
+                    ""
+                  )}
                 </Form.Group>
-                <Form.Group as={Row} controlId="SamplingMethod">
+                <Form.Group as={Row} controlId="Product">
                   <Form.Label className="lblHdrclass required">
                     Product Name/Code
                   </Form.Label>
 
                   <Select
-                    // options={this.state.SamMethodOptions}
-                    // onChange={this.SamplingMethodhandleChange}
-                    placeholder="AZMYN"
+                    options={ProductOptions}
+                    value={values.Product}
+                    onChange={handleProductChange}
+                    placeholder="Select Product"
                     styles={colourStyles}
-                    // defaultValue={this.state.SamMethodOptions[0]}
-                    //isDisabled
                   />
+                  {errors.Product ? (
+                    <div
+                      style={{
+                        color: "red",
+                        paddingBottom: 10,
+                        fontWeight: "500",
+                      }}
+                    >
+                      {errors.Product}
+                    </div>
+                  ) : (
+                    ""
+                  )}
                 </Form.Group>
-                <Form.Group as={Row} controlId="SamplingMethod">
+                <Form.Group as={Row} controlId="AMBR">
                   <Form.Label className="lblHdrclass required">
                     Associated Master Batch Record
                   </Form.Label>
 
                   <Select
-                    // options={SourceOptions}
-                    // onChange={handleSourceChange}
-                    placeholder="ABRM001"
+                    options={AMBROptions}
+                    value={values.AMBR}
+                    onChange={handleAMBRChange}
+                    placeholder="Select AMBR"
                     styles={colourStyles}
                   />
+                  {errors.AMBR ? (
+                    <div
+                      style={{
+                        color: "red",
+                        paddingBottom: 10,
+                        fontWeight: "500",
+                      }}
+                    >
+                      {errors.AMBR}
+                    </div>
+                  ) : (
+                    ""
+                  )}
                 </Form.Group>
 
-                <Form.Group as={Row} controlId="SamplingMethod">
+                <Form.Group as={Row} controlId="CCNumber">
                   <Form.Label className="lblHdrclass required">
                     Change Control No
                   </Form.Label>
 
-                  <Select
-                    // options={this.state.SamMethodOptions}
-                    // onChange={this.SamplingMethodhandleChange}
-                    placeholder="CC-001"
+                  <Form.Control
+                    style={{ marginLeft: "10px", width: "97%" }}
+                    name="CCNumber"
+                    placeholder="Enter Change Control Number"
+                    autoComplete="off"
                     styles={colourStyles}
-                    // defaultValue={this.state.SamMethodOptions[0]}
-                    //isDisabled
+                    value={values.CCNumber}
+                    onChange={handleChange}
                   />
+                  {errors.CCNumber ? (
+                    <div
+                      style={{
+                        color: "red",
+                        paddingBottom: 10,
+                        fontWeight: "500",
+                      }}
+                    >
+                      {errors.CCNumber}
+                    </div>
+                  ) : (
+                    ""
+                  )}
                 </Form.Group>
               </Box>
               <Box margin="20px">
-                <h4>Group1</h4>
-                <Box border="1px dotted" padding={3}>
-                  <Box
-                    marginTop="20px"
-                    display="flex"
-                    justifyContent="space-around"
-                    backgroundColor="#70d8bd"
-                    borderRadius="10px"
-                  >
-                    <Box
-                      display="grid"
-                      gridTemplateColumns="repeat(2, 1fr)"
-                      gap={2}
-                    >
-                      <Form.Group as={Row} controlId="SamplingMethod">
-                        <Form.Label className="lblHdrclass required">
-                          Tag Name
-                        </Form.Label>
-                      </Form.Group>
-                      <Form.Group as={Row} controlId="SamplingMethod">
-                        <Form.Label className="lblHdrclass required">
-                          Tag Address
-                        </Form.Label>
-                      </Form.Group>
-                      <Form.Group as={Row} controlId="SamplingMethod">
-                        <Form.Label className="lblHdrclass required">
-                          Description
-                        </Form.Label>
-                      </Form.Group>
-                    </Box>
-
-                    <Box>
-                      <Form.Group as={Row} controlId="SamplingMethod">
-                        <Form.Label className="lblHdrclass required">
-                          Input Vlaue
-                        </Form.Label>
-
-                        <Form.Control
-                          style={{ marginLeft: "10px", width: "97%" }}
-                          type="RecipeName"
-                          name="ProductManufactured"
-                          placeholder="RecipeName"
-                        />
-                      </Form.Group>
-                      <Form.Label className="lblHdrclass required">
-                        Range :Min-Max
-                      </Form.Label>
-                    </Box>
-                  </Box>{" "}
-                  <Box
-                    marginTop="20px"
-                    display="flex"
-                    justifyContent="space-around"
-                    backgroundColor="#70d8bd"
-                    borderRadius="10px"
-                  >
-                    <Box
-                      display="grid"
-                      gridTemplateColumns="repeat(2, 1fr)"
-                      gap={2}
-                    >
-                      <Form.Group as={Row} controlId="SamplingMethod">
-                        <Form.Label className="lblHdrclass required">
-                          Tag Name
-                        </Form.Label>
-                      </Form.Group>
-                      <Form.Group as={Row} controlId="SamplingMethod">
-                        <Form.Label className="lblHdrclass required">
-                          Tag Address
-                        </Form.Label>
-                      </Form.Group>
-                      <Form.Group as={Row} controlId="SamplingMethod">
-                        <Form.Label className="lblHdrclass required">
-                          Description
-                        </Form.Label>
-                      </Form.Group>
-                    </Box>
-
-                    <Box>
-                      <Form.Group as={Row} controlId="SamplingMethod">
-                        <Form.Label className="lblHdrclass required">
-                          Input Vlaue
-                        </Form.Label>
-
-                        <Form.Check
-                          type="switch"
-                          // style={{marginTop:"-50px" }}
-                          id="custom-switch"
-                          // checked={isChecked}
-                          // onChange={handleChange}
-                        />
-                      </Form.Group>
-                      <Form.Label className="lblHdrclass required">
-                        Write value
-                      </Form.Label>
-                    </Box>
-                  </Box>{" "}
-                  <Box
-                    marginTop="20px"
-                    display="flex"
-                    justifyContent="space-around"
-                    backgroundColor="#70d8bd"
-                    borderRadius="10px"
-                  >
-                    <Box
-                      display="grid"
-                      gridTemplateColumns="repeat(2, 1fr)"
-                      gap={2}
-                    >
-                      <Form.Group as={Row} controlId="SamplingMethod">
-                        <Form.Label className="lblHdrclass required">
-                          Tag Name
-                        </Form.Label>
-                      </Form.Group>
-                      <Form.Group as={Row} controlId="SamplingMethod">
-                        <Form.Label className="lblHdrclass required">
-                          Tag Address
-                        </Form.Label>
-                      </Form.Group>
-                      <Form.Group as={Row} controlId="SamplingMethod">
-                        <Form.Label className="lblHdrclass required">
-                          Description
-                        </Form.Label>
-                      </Form.Group>
-                    </Box>
-
-                    <Box>
-                      <Form.Group as={Row} controlId="SamplingMethod">
-                        <Form.Label className="lblHdrclass required">
-                          Input Vlaue
-                        </Form.Label>
-
-                        <Form.Control
-                          style={{ marginLeft: "10px", width: "97%" }}
-                          type="RecipeName"
-                          name="ProductManufactured"
-                          placeholder="RecipeName"
-                        />
-                      </Form.Group>
-                      <Form.Label className="lblHdrclass required">
-                        Range :Min-Max
-                      </Form.Label>
-                    </Box>
-                  </Box>
-                </Box>
+                <GeneralParamValueInput apiResponse={apiResponse} />
               </Box>
               <Button
                 color="secondary"
@@ -662,363 +626,206 @@ const RecipeManager = ({ handleStepClickone }) => {
         <Box>
           <>
             {ReviewStatus ? (
-               <Box>
-               <Box className="ScrollContainer">
-                 <Box
-                   display="grid"
-                   gridTemplateColumns="repeat(4, 1fr)"
-                   gap={2}
-                 >
-                   <Form.Group as={Row} controlId="SamplingMethod">
-                     <Form.Label className="lblHdrclass required">
-                       Recipe Name
-                     </Form.Label>
- 
-                     <Form.Control
-                       style={{ marginLeft: "10px", width: "97%" }}
-                       type="RecipeName"
-                       name="ProductManufactured"
-                       placeholder="RecipeName"
-                     />
-                   </Form.Group>
-                   <Form.Group as={Row} controlId="SamplingMethod">
-                     <Form.Label className="lblHdrclass required">
-                       Description
-                     </Form.Label>
- 
-                     <Form.Control
-                       style={{ marginLeft: "10px", width: "97%" }}
-                       width="90%"
-                       type="Description"
-                       name="Description"
-                       placeholder="Description"
-                     />
-                   </Form.Group>
-                   <Form.Group as={Row} controlId="SamplingMethod">
-                     <Form.Label className="lblHdrclass required">
-                       Equipment Name /Id
-                     </Form.Label>
- 
-                     <Select
-                       // options={EquipmentOptions}
-                       // onChange={handleEquipmentChange}
-                       placeholder="Select Equipment Name"
-                       styles={colourStyles}
-                     />
-                   </Form.Group>
-                   <Form.Group as={Row} controlId="SamplingMethod">
-                     <Form.Label className="lblHdrclass required">
-                       Product Name/Code
-                     </Form.Label>
- 
-                     <Select
-                       // options={this.state.SamMethodOptions}
-                       // onChange={this.SamplingMethodhandleChange}
-                       placeholder="Product Name"
-                       styles={colourStyles}
-                       // defaultValue={this.state.SamMethodOptions[0]}
-                       isDisabled
-                     />
-                   </Form.Group>
-                 </Box>
-                 <Box margin="20px">
-                   <h4>Group1</h4>
-                   <Box border="1px dotted" padding={3}>
-                     <Box
-                       marginTop="20px"
-                       display="flex"
-                       justifyContent="space-around"
-                       backgroundColor="#70d8bd"
-                       borderRadius="10px"
-                     >
-                       <Box
-                         display="grid"
-                         gridTemplateColumns="repeat(2, 1fr)"
-                         gap={2}
-                       >
-                         <Form.Group as={Row} controlId="SamplingMethod">
-                           <Form.Label className="lblHdrclass required">
-                             Tag Name
-                           </Form.Label>
-                         </Form.Group>
-                         <Form.Group as={Row} controlId="SamplingMethod">
-                           <Form.Label className="lblHdrclass required">
-                             Tag Address
-                           </Form.Label>
-                         </Form.Group>
-                         <Form.Group as={Row} controlId="SamplingMethod">
-                           <Form.Label className="lblHdrclass required">
-                             Description
-                           </Form.Label>
-                         </Form.Group>
-                       </Box>
- 
-                       <Box>
-                         <Form.Group as={Row} controlId="SamplingMethod">
-                           <Form.Label className="lblHdrclass required">
-                             Input Vlaue
-                           </Form.Label>
- 
-                           <Form.Control
-                             style={{ marginLeft: "10px", width: "97%" }}
-                             type="RecipeName"
-                             name="ProductManufactured"
-                             placeholder="RecipeName"
-                           />
-                         </Form.Group>
-                         <Form.Label className="lblHdrclass required">
-                           Range :Min-Max
-                         </Form.Label>
-                       </Box>
-                     </Box>{" "}
-                     <Box
-                       marginTop="20px"
-                       display="flex"
-                       justifyContent="space-around"
-                       backgroundColor="#70d8bd"
-                       borderRadius="10px"
-                     >
-                       <Box
-                         display="grid"
-                         gridTemplateColumns="repeat(2, 1fr)"
-                         gap={2}
-                       >
-                         <Form.Group as={Row} controlId="SamplingMethod">
-                           <Form.Label className="lblHdrclass required">
-                             Tag Name
-                           </Form.Label>
-                         </Form.Group>
-                         <Form.Group as={Row} controlId="SamplingMethod">
-                           <Form.Label className="lblHdrclass required">
-                             Tag Address
-                           </Form.Label>
-                         </Form.Group>
-                         <Form.Group as={Row} controlId="SamplingMethod">
-                           <Form.Label className="lblHdrclass required">
-                             Description
-                           </Form.Label>
-                         </Form.Group>
-                       </Box>
- 
-                       <Box>
-                         <Form.Group as={Row} controlId="SamplingMethod">
-                           <Form.Label className="lblHdrclass required">
-                             Input Vlaue
-                           </Form.Label>
- 
-                           <Form.Check
-                             type="switch"
-                             // style={{marginTop:"-50px" }}
-                             id="custom-switch"
-                             // checked={isChecked}
-                             // onChange={handleChange}
-                           />
-                         </Form.Group>
-                         <Form.Label className="lblHdrclass required">
-                           Write value
-                         </Form.Label>
-                       </Box>
-                     </Box>{" "}
-                     <Box
-                       marginTop="20px"
-                       display="flex"
-                       justifyContent="space-around"
-                       backgroundColor="#70d8bd"
-                       borderRadius="10px"
-                     >
-                       <Box
-                         display="grid"
-                         gridTemplateColumns="repeat(2, 1fr)"
-                         gap={2}
-                       >
-                         <Form.Group as={Row} controlId="SamplingMethod">
-                           <Form.Label className="lblHdrclass required">
-                             Tag Name
-                           </Form.Label>
-                         </Form.Group>
-                         <Form.Group as={Row} controlId="SamplingMethod">
-                           <Form.Label className="lblHdrclass required">
-                             Tag Address
-                           </Form.Label>
-                         </Form.Group>
-                         <Form.Group as={Row} controlId="SamplingMethod">
-                           <Form.Label className="lblHdrclass required">
-                             Description
-                           </Form.Label>
-                         </Form.Group>
-                       </Box>
- 
-                       <Box>
-                         <Form.Group as={Row} controlId="SamplingMethod">
-                           <Form.Label className="lblHdrclass required">
-                             Input Vlaue
-                           </Form.Label>
- 
-                           <Form.Control
-                             style={{ marginLeft: "10px", width: "97%" }}
-                             type="RecipeName"
-                             name="ProductManufactured"
-                             placeholder="RecipeName"
-                           />
-                         </Form.Group>
-                         <Form.Label className="lblHdrclass required">
-                           Range :Min-Max
-                         </Form.Label>
-                       </Box>
-                     </Box>
-                   </Box>
-                 </Box>
- 
-                 <Button
-                   color="danger"
-                   variant="contained"
-                   style={{
-                     backgroundColor: "#70d8bd",
-                     width: "100px",
-                     float: "right",
-                     margin: "2px",
-                     marginRight: "7%",
-                   }}
-                   onClick={() => {
-                     setReviewStatus(false);
-                   }}
-                 >
-                   Review
-                 </Button>
-                 <Button
-                   color="secondary"
-                   variant="contained"
-                   style={{
-                     backgroundColor: "red",
-                     width: "100px",
-                     float: "right",
-                     margin: "2px",
-                     marginRight: "7%",
-                   }}
-                   onClick={() => {
-                    setReviewStatus(false);
-                  }}
-                 >
-                   Reject
-                 </Button>
-               </Box>
-             </Box>
+              <Box>
+                <Box className="ScrollContainer">
+                  <Box
+                    display="grid"
+                    gridTemplateColumns="repeat(4, 1fr)"
+                    gap={2}
+                  >
+                    <Form.Group as={Row} controlId="SamplingMethod">
+                      <Form.Label className="lblHdrclass required">
+                        Recipe Name
+                      </Form.Label>
+
+                      <Form.Control
+                        style={{ marginLeft: "10px", width: "97%" }}
+                        type="RecipeName"
+                        name="ProductManufactured"
+                        placeholder="RecipeName"
+                        value={reviewApiData?.RecipeName}
+                        readOnly
+                      />
+                    </Form.Group>
+                    <Form.Group as={Row} controlId="SamplingMethod">
+                      <Form.Label className="lblHdrclass required">
+                        Description
+                      </Form.Label>
+
+                      <Form.Control
+                        style={{ marginLeft: "10px", width: "97%" }}
+                        width="90%"
+                        type="Description"
+                        name="Description"
+                        placeholder="Description"
+                        value={reviewApiData?.Description}
+                        readOnly
+                      />
+                    </Form.Group>
+                    <Form.Group as={Row} controlId="SamplingMethod">
+                      <Form.Label className="lblHdrclass required">
+                        Equipment Name /Id
+                      </Form.Label>
+
+                      <Select
+                        // options={EquipmentOptions}
+                        // onChange={handleEquipmentChange}
+                        value={{label:reviewApiData?.Equipment,value:reviewApiData?.Equipment}}
+                        placeholder="Select Equipment Name"
+                        styles={colourStyles}
+                        isDisabled
+                      />
+                    </Form.Group>
+                    <Form.Group as={Row} controlId="SamplingMethod">
+                      <Form.Label className="lblHdrclass required">
+                        Product Name/Code
+                      </Form.Label>
+
+                      <Select
+                        // options={this.state.SamMethodOptions}
+                        // onChange={this.SamplingMethodhandleChange}
+                        placeholder="Product Name"
+                        styles={colourStyles}
+                        value={{label:reviewApiData?.Product,value:reviewApiData?.Product}}
+                        // defaultValue={this.state.SamMethodOptions[0]}
+                        isDisabled
+                      />
+                    </Form.Group>
+                  </Box>
+                  <GeneralParamValueInput apiResponse={apiResponse} isReadOnly={true}/>
+
+                  <Button
+                    color="danger"
+                    variant="contained"
+                    style={{
+                      backgroundColor: "#70d8bd",
+                      width: "100px",
+                      float: "right",
+                      margin: "2px",
+                      marginRight: "7%",
+                    }}
+                    onClick={() => {
+                      setReviewStatus(true);
+                      setApproveStatus({RecipeId:1});
+                    }}
+                  >
+                    Review
+                  </Button>
+                  <Button
+                    color="secondary"
+                    variant="contained"
+                    style={{
+                      backgroundColor: "red",
+                      width: "100px",
+                      float: "right",
+                      margin: "2px",
+                      marginRight: "7%",
+                    }}
+                    onClick={() => {
+                      setReviewStatus(false);
+                      setRejectStatus({RecipeId:1});
+                    }}
+                  >
+                    Reject
+                  </Button>
+                </Box>
+              </Box>
             ) : (
               <>
                 {ReviewHisyory ? (
                   <>
-                  
-                  <Box className="ScrollContainer">
-                 <Box
-                   display="grid"
-                   gridTemplateColumns="repeat(4, 1fr)"
-                   gap={2}
-                 >
-                   <Form.Group as={Row} controlId="SamplingMethod">
-                     <Form.Label className="lblHdrclass required">
-                       Recipe Name
-                     </Form.Label>
- 
-                     <Form.Control
-                       style={{ marginLeft: "10px", width: "97%" }}
-                       type="RecipeName"
-                       name="ProductManufactured"
-                       placeholder="RecipeName"
-                     />
-                   </Form.Group>
-                   <Form.Group as={Row} controlId="SamplingMethod">
-                     <Form.Label className="lblHdrclass required">
-                       Description
-                     </Form.Label>
- 
-                     <Form.Control
-                       style={{ marginLeft: "10px", width: "97%" }}
-                       width="90%"
-                       type="Description"
-                       name="Description"
-                       placeholder="Description"
-                     />
-                   </Form.Group>
-                   <Form.Group as={Row} controlId="SamplingMethod">
-                     <Form.Label className="lblHdrclass required">
-                       Equipment Name /Id
-                     </Form.Label>
- 
-                     <Select
-                       // options={EquipmentOptions}
-                       // onChange={handleEquipmentChange}
-                       placeholder="Select Equipment Name"
-                       styles={colourStyles}
-                     />
-                   </Form.Group>
-                   <Form.Group as={Row} controlId="SamplingMethod">
-                     <Form.Label className="lblHdrclass required">
-                       Product Name/Code
-                     </Form.Label>
- 
-                     <Select
-                       // options={this.state.SamMethodOptions}
-                       // onChange={this.SamplingMethodhandleChange}
-                       placeholder="Product Name"
-                       styles={colourStyles}
-                       // defaultValue={this.state.SamMethodOptions[0]}
-                       isDisabled
-                     />
-                   </Form.Group>
-                 </Box>
-                 
-                 <Box height="50vh" margin="20px">
-                      <DataGrid rows="" columns={Reviewcolumns} />
+
+                    <Box className="ScrollContainer">
+                      <Box
+                        display="grid"
+                        gridTemplateColumns="repeat(4, 1fr)"
+                        gap={2}
+                      >
+                        <Form.Group as={Row} controlId="SamplingMethod">
+                          <Form.Label className="lblHdrclass required">
+                            Recipe Name
+                          </Form.Label>
+
+                          <Form.Control
+                            style={{ marginLeft: "10px", width: "97%" }}
+                            type="RecipeName"
+                            name="ProductManufactured"
+                            placeholder="RecipeName"
+                          />
+                        </Form.Group>
+                        <Form.Group as={Row} controlId="SamplingMethod">
+                          <Form.Label className="lblHdrclass required">
+                            Description
+                          </Form.Label>
+
+                          <Form.Control
+                            style={{ marginLeft: "10px", width: "97%" }}
+                            width="90%"
+                            type="Description"
+                            name="Description"
+                            placeholder="Description"
+                          />
+                        </Form.Group>
+                        <Form.Group as={Row} controlId="SamplingMethod">
+                          <Form.Label className="lblHdrclass required">
+                            Equipment Name /Id
+                          </Form.Label>
+
+                          <Select
+                            // options={EquipmentOptions}
+                            // onChange={handleEquipmentChange}
+                            placeholder="Select Equipment Name"
+                            styles={colourStyles}
+                          />
+                        </Form.Group>
+                        <Form.Group as={Row} controlId="SamplingMethod">
+                          <Form.Label className="lblHdrclass required">
+                            Product Name/Code
+                          </Form.Label>
+
+                          <Select
+                            // options={this.state.SamMethodOptions}
+                            // onChange={this.SamplingMethodhandleChange}
+                            placeholder="Product Name"
+                            styles={colourStyles}
+                            // defaultValue={this.state.SamMethodOptions[0]}
+                            isDisabled
+                          />
+                        </Form.Group>
+                      </Box>
+
+                      <Box height="50vh" margin="20px">
+                        <DataGrid rows="" columns={Reviewcolumns} />
+                      </Box>
+
+                      <Button
+                        color="secondary"
+                        variant="contained"
+                        style={{
+                          backgroundColor: "red",
+                          width: "100px",
+                          float: "right",
+                          margin: "2px",
+                          marginRight: "7%",
+                        }}
+                        onClick={() => {
+                          setReviewHisyory(false);
+                        }}
+                      >
+                        Back
+                      </Button>
                     </Box>
-                
-                 <Button
-                   color="secondary"
-                   variant="contained"
-                   style={{
-                     backgroundColor: "red",
-                     width: "100px",
-                     float: "right",
-                     margin: "2px",
-                     marginRight: "7%",
-                   }}
-                   onClick={() => {
-                    setReviewHisyory(false);
-                  }}
-                 >
-                   Back
-                 </Button>
-               </Box>
                   </>
                 ) : (
                   <Box>
                     <Box
                       display="flex"
+                      flexDirection="row-reverse"
                       alignItems="baseline"
                       justifyContent="space-between"
                       gap={10}
+                      style={{paddingBottom: '10px'}}
                     >
-                      <Box margin="10px" width="15%">
-                        <Form.Control
-                          type="text"
-                          name="Search"
-                          autoComplete="off"
-                          maxLength={30}
-                          placeholder="Search"
-                          width="15%"
-                          margin="20px"
-                          // value={this.state.MaterialName}
-                          // onChange={this.handleChange}
-                          // onKeyUp={this.handleValidate}
-                        ></Form.Control>
-                      </Box>
-                      <Box>
-                        <Button style={{ marginRight: "10px" }}>
-                          Equipment
-                        </Button>
-                        <Button style={{ marginRight: "10px" }}>Product</Button>
-                        <Button style={{ marginRight: "10px" }}>Status</Button>
-                        <Button style={{ marginRight: "10px" }}>More+</Button>
-                      </Box>
                       <Box>
                         <Button
                           variant="success"
@@ -1032,7 +839,7 @@ const RecipeManager = ({ handleStepClickone }) => {
                     </Box>
 
                     <Box height="75vh">
-                      <DataGrid rows={rows} columns={columns} />
+                      <DataGrid rows={rows} columns={columns} slots={{ toolbar: GridToolbar }}/>
                     </Box>
                   </Box>
                 )}
