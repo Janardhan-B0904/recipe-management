@@ -365,8 +365,8 @@ const TagSelection = () => {
       buttons: false,
     });
   };
-const TableWidth =values.controlType.length != 0 ? "70%" :"100%";
-console.log(TableWidth,"TableWidth");
+  const TableWidth = values.controlType.length != 0 ? "70%" : "100%";
+  console.log(TableWidth, "TableWidth");
   return (
     <Box marginLeft="20px">
       <Box sx={{ width: "100%", marginLeft: "-80px", marginBottom: "-30px" }}>
@@ -374,7 +374,7 @@ console.log(TableWidth,"TableWidth");
           {steps.map((label, index) => (
             <Step
               key={label}
-              onClick={() => handleStepClick(index)}
+              // onClick={() => handleStepClick(index)}
               completed={index < ActiveStep}
             >
               <StepLabel color="#70d8bd">
@@ -545,29 +545,33 @@ console.log(TableWidth,"TableWidth");
                     ""
                   )}
                 </Form.Group>
-                
               </Box>
               <Box height="57vh" marginTop="-10px">
-                <Box display="flex" alignItems="baseline"justifyContent="space-between" gap={10} >
-                <h5 style={{ color: "#70d8bd" }}>Selected Tags</h5>
-                {values.equipments.length != 0 && (
-                  <Button
-                    color="secondary"
-                    variant="contained"
-                    style={{
-                      backgroundColor: "#70d8bd",
-                      width: "100px",
-                      float: "right",
-                      margin: "2px",
-                      marginRight: "7%",
-                    }}
-                    onClick={() => {
-                      SettagSelction(true);
-                    }}
-                  >
-                    Add Tags
-                  </Button>
-                )}
+                <Box
+                  display="flex"
+                  alignItems="baseline"
+                  justifyContent="space-between"
+                  gap={10}
+                >
+                  <h5 style={{ color: "#70d8bd" }}>Selected Tags</h5>
+                  {values.equipments.length != 0 && (
+                    <Button
+                      color="secondary"
+                      variant="contained"
+                      style={{
+                        backgroundColor: "#70d8bd",
+                        width: "100px",
+                        float: "right",
+                        margin: "2px",
+                        marginRight: "7%",
+                      }}
+                      onClick={() => {
+                        SettagSelction(true);
+                      }}
+                    >
+                      Add Tags
+                    </Button>
+                  )}
                 </Box>
                 <div style={{ height: 350, width: "100%" }}>
                   <DataGrid
@@ -589,13 +593,7 @@ console.log(TableWidth,"TableWidth");
                     marginRight: "7%",
                   }}
                   onClick={() => {
-                    if (
-                      values.Source.length != 0 &&
-                      values.equipments.length != 0
-                    ) {
-                      setActiveStep(1);
-                    }
-                    handleSubmit();
+                    setActiveStep(1);
                   }}
                 >
                   Next
@@ -710,7 +708,7 @@ console.log(TableWidth,"TableWidth");
                         gap="10px"
                         className="ScrollContainer3"
                       >
-                        <div style={{ height: 300, width: TableWidth }}>
+                        <div style={{ height: 250, width: TableWidth }}>
                           <DataGrid
                             rows={selectedTagsData}
                             columns={controlColumns}
@@ -1176,14 +1174,7 @@ console.log(TableWidth,"TableWidth");
                           <Button
                             style={{ margin: "10px" }}
                             onClick={() => {
-                              if (
-                                errors.Description &&
-                                errors.InputType == ""
-                              ) {
-                                setActiveStep(3);
-                              }
-                              Addproperties();
-                              handleSubmit();
+                              setActiveStep(3);
                             }}
                           >
                             Next
@@ -1229,7 +1220,7 @@ console.log(TableWidth,"TableWidth");
                   </Form.Group>
                 </Box>
 
-                <Box height="57vh">
+                <Box height="54vh">
                   <Box
                     display="flex"
                     justifyContent="space-between"
@@ -1307,7 +1298,7 @@ console.log(TableWidth,"TableWidth");
                       <Box
                         display="flex"
                         gap="10px"
-                        height="60Vh"
+                        height="50Vh"
                         width="100%"
                         marginTop="10px"
                       >
