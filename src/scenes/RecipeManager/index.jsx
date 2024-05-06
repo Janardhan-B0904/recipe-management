@@ -1,7 +1,7 @@
 import { Box, FormControl, Typography, useTheme } from "@mui/material";
 import { DataGrid, GridToolbar } from "@mui/x-data-grid";
 import Tooltip, { tooltipClasses } from "@mui/material/Tooltip";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Form, Row, Col, Button, ButtonToolbar } from "react-bootstrap";
 import PopupState, { bindTrigger, bindMenu } from "material-ui-popup-state";
 import AddIcon from "@mui/icons-material/Add";
@@ -16,6 +16,7 @@ import ReviewsIcon from "@mui/icons-material/Reviews";
 import Select from "react-select";
 import { Description, Reviews } from "@mui/icons-material";
 import GavelIcon from "@mui/icons-material/Gavel";
+import ArchiveIcon from '@mui/icons-material/Archive';
 import swal from "sweetalert";
 import { useFormik } from "formik";
 import { RecipeManagerValidationSchema } from "./RecipeManagerValidationSchema";
@@ -56,6 +57,8 @@ const RecipeManager = ({ handleStepClickone }) => {
   const [ReviewHisyory, setReviewHisyory] = useState(false);
   const [approveStatus, setApproveStatus] = useState(null);
   const [rejectStatus, setRejectStatus] = useState(null);
+  const [archiveRecipe, setArchiveRecipe] = useState(null);
+  const [selectedRow, setSelectedRow] = useState(null);
   const classes = useStyles();
 
   const initialValues = {
@@ -74,8 +77,7 @@ const RecipeManager = ({ handleStepClickone }) => {
     },
   });
   const dispatch = useDispatch();
-
-
+  
   //Api calls
   // Equipment
   const { error: EquipmentError, data: EquipmentData } = UseApi("Equipments");
@@ -97,6 +99,7 @@ const RecipeManager = ({ handleStepClickone }) => {
   }));
   const { approveError, approveData } = useApiPut("Approve", approveStatus);
   const { rejectError, rejectData } = useApiPut("Reject", rejectStatus);
+  const { archiveRecipeError, archiveRecipeData } = useApiPut("ArchiveRecipe", archiveRecipe);
 
   //handleChanges
   const handleEquipmentChange = (selectedOption) => {
@@ -126,7 +129,9 @@ const RecipeManager = ({ handleStepClickone }) => {
     });
     handleSubmit();
   };
-
+  const handleActions = (selection) => {
+    setSelectedRow(selection[0]);
+  };
   const columns = [
     { field: "Status", headerName: "Status" },
     {
@@ -187,6 +192,15 @@ const RecipeManager = ({ handleStepClickone }) => {
                     </BootstrapTooltip>
                   </ButtonToolbar>
                 </MenuItem>
+                <MenuItem onClick={popupState.close}>
+                  <ButtonToolbar>
+                    <BootstrapTooltip title="Archive Recipe">
+                      <IconButton onClick={() => { setArchiveRecipe({ RecipeId: selectedRow }) }}>
+                        <ArchiveIcon sx={{ color: blue[500] }} title={"ARCHIVE"} />{" "}
+                      </IconButton>
+                    </BootstrapTooltip>
+                  </ButtonToolbar>
+                </MenuItem>
               </Menu>
             </React.Fragment>
           )}
@@ -200,7 +214,7 @@ const RecipeManager = ({ handleStepClickone }) => {
     type: "dropdown",
     name: "BlenderSpeed",
     options: ["Option1", "Option2"],
-    ParamValue:"Option1",
+    ParamValue: "Option1",
     values: {
       Description: "Measure speed",
       UnitofMeasure: "RPM",
@@ -670,7 +684,7 @@ const RecipeManager = ({ handleStepClickone }) => {
                       <Select
                         // options={EquipmentOptions}
                         // onChange={handleEquipmentChange}
-                        value={{label:reviewApiData?.Equipment,value:reviewApiData?.Equipment}}
+                        value={{ label: reviewApiData?.Equipment, value: reviewApiData?.Equipment }}
                         placeholder="Select Equipment Name"
                         styles={colourStyles}
                         isDisabled
@@ -686,13 +700,13 @@ const RecipeManager = ({ handleStepClickone }) => {
                         // onChange={this.SamplingMethodhandleChange}
                         placeholder="Product Name"
                         styles={colourStyles}
-                        value={{label:reviewApiData?.Product,value:reviewApiData?.Product}}
+                        value={{ label: reviewApiData?.Product, value: reviewApiData?.Product }}
                         // defaultValue={this.state.SamMethodOptions[0]}
                         isDisabled
                       />
                     </Form.Group>
                   </Box>
-                  <GeneralParamValueInput apiResponse={apiResponse} isReadOnly={true}/>
+                  <GeneralParamValueInput apiResponse={apiResponse} isReadOnly={true} />
 
                   <Button
                     color="danger"
@@ -706,7 +720,7 @@ const RecipeManager = ({ handleStepClickone }) => {
                     }}
                     onClick={() => {
                       setReviewStatus(true);
-                      setApproveStatus({RecipeId:1});
+                      setApproveStatus({ RecipeId: selectedRow });
                     }}
                   >
                     Review
@@ -723,7 +737,7 @@ const RecipeManager = ({ handleStepClickone }) => {
                     }}
                     onClick={() => {
                       setReviewStatus(false);
-                      setRejectStatus({RecipeId:1});
+                      setRejectStatus({ RecipeId: selectedRow });
                     }}
                   >
                     Reject
@@ -824,7 +838,7 @@ const RecipeManager = ({ handleStepClickone }) => {
                       alignItems="baseline"
                       justifyContent="space-between"
                       gap={10}
-                      style={{paddingBottom: '10px'}}
+                      style={{ paddingBottom: '10px' }}
                     >
                       <Box>
                         <Button
@@ -839,7 +853,8 @@ const RecipeManager = ({ handleStepClickone }) => {
                     </Box>
 
                     <Box height="75vh">
-                      <DataGrid rows={rows} columns={columns} slots={{ toolbar: GridToolbar }}/>
+                      <DataGrid rows={rows} columns={columns} slots={{ toolbar: GridToolbar }}
+                        onRowSelectionModelChange={handleActions} />
                     </Box>
                   </Box>
                 )}
