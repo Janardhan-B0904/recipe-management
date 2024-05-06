@@ -1,6 +1,7 @@
 import * as Yup from "yup";
 
 export const TagSelectionValidationSchema = Yup.object().shape({
+  TemplateName: Yup.string().required("Enter Template Name"),
   Source: Yup.array().min(1, "Please select Sources").nullable(),
   equipments: Yup.array().min(1, "Please select Equipments").nullable(),
   InputType: Yup.array().min(1, "Please select Input Type").nullable(),

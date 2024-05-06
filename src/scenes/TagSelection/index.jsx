@@ -49,6 +49,7 @@ const colourStyles = {
 
 const steps = ["Source", "Control", "Validation", "Group", "Review", "Save"];
 const initialValues = {
+  TemplateName: "",
   Source: [],
   equipments: [],
   controlType: [],
@@ -209,12 +210,23 @@ const TagSelection = () => {
           return {
             ...row,
             controlType: selectedOption,
+            values:values
           };
         }
         return row;
       });
       setSelectedTagsData(updatedData);
-      values.controlType = selectedOption;
+      // values.controlType = selectedOption;
+      // values.UnitofMeasure=""
+      // values.DecimalPlaces=""
+      // values.Maximumvalue=""
+      // values.MinimumValue=""
+      // values.DropText=""
+      // values.DropValue=""
+      // values.FalseText=""
+      // values.FalseValues=""
+      // values.TrueText=""
+      // values.TrueValues=""
       console.log(selectedTagsData, "selectedTagsData");
       console.log(values.controlType.value, "values.controlType");
     };
@@ -326,6 +338,7 @@ const TagSelection = () => {
   // Save Template api
 
   const TemplateBody = {
+    TemplateName:values?.TemplateName,
     Source: values?.Source.label,
     EquipmentName: values?.equipments.label,
     ChangeControlNumber: values?.Ccno,
@@ -369,12 +382,40 @@ const TagSelection = () => {
   console.log(TableWidth, "TableWidth");
   return (
     <Box marginLeft="20px">
+      <Form.Group className="mb-2" style={{display:"flex", marginTop:"-6%" ,marginLeft:"22%"}}>
+        <Form.Label className="lblHdrclass required">Template Name</Form.Label>
+        <Col sm="5"   style={{marginTop:"-1%"}}>
+          <Form.Control
+          width="50%"
+            type="text"
+            name="TemplateName"
+            placeholder="Template Name"
+            autoComplete="off"
+            value={values.TemplateName}
+            onChange={handleChange}
+          />
+          {errors.TemplateName ? (
+            <div
+              style={{
+                color: "red",
+                paddingBottom: 10,
+                fontWeight: "500",
+              }}
+            >
+              {errors.TemplateName}
+            </div>
+          ) : (
+            ""
+          )}
+        </Col>
+      </Form.Group>
+
       <Box sx={{ width: "100%", marginLeft: "-80px", marginBottom: "-30px" }}>
         <Stepper activeStep={ActiveStep} alternativeLabel>
           {steps.map((label, index) => (
             <Step
               key={label}
-              // onClick={() => handleStepClick(index)}
+              onClick={() => handleStepClick(index)}
               completed={index < ActiveStep}
             >
               <StepLabel color="#70d8bd">
@@ -546,7 +587,7 @@ const TagSelection = () => {
                   )}
                 </Form.Group>
               </Box>
-              <Box height="57vh" marginTop="-10px">
+              <Box height="57vh">
                 <Box
                   display="flex"
                   alignItems="baseline"
@@ -706,9 +747,9 @@ const TagSelection = () => {
                       <Box
                         display="flex"
                         gap="10px"
-                        className="ScrollContainer3"
+                       
                       >
-                        <div style={{ height: 250, width: TableWidth }}>
+                        <div style={{ height: 350, width: TableWidth }}>
                           <DataGrid
                             rows={selectedTagsData}
                             columns={controlColumns}
@@ -716,7 +757,7 @@ const TagSelection = () => {
                             getRowId={(row) => row.TagId} // Adjust this to your actual row id property
                             disableSelectionOnClick
                           />
-                          ;
+                          
                         </div>
                         {values.controlType.length != 0 && (
                           <>
@@ -725,6 +766,7 @@ const TagSelection = () => {
                               alignItems="baseline"
                               gap={10}
                               width="30%"
+                              className="ScrollContainer3"
                             >
                               <Form
                                 onSubmit={handleSubmit}
