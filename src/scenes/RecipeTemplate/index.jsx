@@ -81,17 +81,7 @@ const RecipeTemplates = () => {
                     pageSize={5}
                     checkboxSelection
                     getRowId={getRowId}
-                    disableColumnFilter
-                    disableColumnSelector
-                    disableDensitySelector
                     slots={{ toolbar: GridToolbar }}
-                    slotProps={{
-                      toolbar: {
-                        csvOptions: { disableToolbarButton: true },
-                        printOptions: { disableToolbarButton: true },
-                        showQuickFilter: true,
-                      },
-                    }}
                   />
                 )}
               </div>
