@@ -30,6 +30,7 @@ import DetailView from "./DeatilView";
 import * as AspNetData from "devextreme-aspnet-data-nojquery";
 import GroupDetailView from "./GroupDetailView";
 import useApiPost from "../../CustomComponents/UseApiPost";
+import GroupRowDrag from "./GroupRowDrag";
 
 const useStyles = makeStyles({
   completedIcon: {
@@ -462,7 +463,7 @@ const TagSelection = () => {
                 pageSize={5}
                 getRowId={getRowId}
                 checkboxSelection
-                onSelectionModelChange={handleRowSelectionChange}
+                onRowSelectionModelChange={handleRowSelectionChange}
                 selectionModel={selectedTags}
               />
             </div>
@@ -1307,14 +1308,12 @@ const TagSelection = () => {
                   {GroupChecked ? (
                     <>
                       <Box
-                        className="ScrollContainer1"
+                        className="ScrollContainer3"
                         border="1px dotted"
                         padding="10px"
                         marginTop="30px"
                       >
-                        {groupComponents}
-                        <Header subtitle="Un Grouped" />
-                        <GroupDetailView tasksStore={tasksStore} status={1} />
+                       <GroupRowDrag  AddGroup={AddGroup}/>
                       </Box>
 
                       <Box>
