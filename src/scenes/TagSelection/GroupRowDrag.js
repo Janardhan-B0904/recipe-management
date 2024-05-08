@@ -33,8 +33,28 @@ const GroupRowDrag = ({ status, AddGroup }) => {
     });
   }, [selectedTagsData]);
 
+  const handleRowUpdating = (e) => {
+    const newData = [...selectedTagsData];
+    const index = newData.findIndex((item) => item.TagId === e.key);
+    if (index > -1) {
+      newData[index] = { ...newData[index], ...e.newData };
+      setSelectedTagsData(newData);
+    }
+  };
+
+  const handleRowUpdated = (e) => {
+    // Handle any post-update actions if needed
+  };
+
+  const handleRowRemoving = (e) => {
+    // Handle row removing if needed
+  };
+
   const onAdd = useCallback(
     (e) => {
+      // Logic to handle the drop action
+      // You can update the Status property of the dropped item here
+      // For example:
       const draggedItem = e.itemData;
       const targetStatus = e.toData;
 
@@ -55,9 +75,9 @@ const GroupRowDrag = ({ status, AddGroup }) => {
   for (let i = 1; i <= AddGroup; i++) {
     const subtitle = `Group ${i}`;
     const dynamicStatus = i + 1;
-
+  
     const filterExpr = ["Status", "=", dynamicStatus];
-
+  
     groupComponents.push(
       <React.Fragment key={i}>
         <Header subtitle={subtitle} />
@@ -66,11 +86,23 @@ const GroupRowDrag = ({ status, AddGroup }) => {
           height={150}
           showBorders={true}
           filterValue={filterExpr}
+          onRowUpdating={handleRowUpdating}
+          onRowUpdated={handleRowUpdated}
+          onRowRemoving={handleRowRemoving}
+          editing={{
+            mode: "row",
+            allowUpdating: true,
+            allowAdding: false,
+            allowDeleting: false,
+            texts: {
+              confirmDeleteMessage: "",
+            },
+          }}
         >
           <RowDragging data={dynamicStatus} group="tasksGroup" onAdd={onAdd} />
           <Scrolling mode="virtual" />
           <Column dataField="TagId" caption="Tag ID" dataType="number" />
-          <Column dataField="TagName" caption="Tag Name" dataType="string" />
+          <Column dataField="TagName" caption="New Tag Name" dataType="string" allowEditing={true} />
           <Column
             dataField="TagAddress"
             caption="Tag Address"
@@ -82,6 +114,7 @@ const GroupRowDrag = ({ status, AddGroup }) => {
       </React.Fragment>
     );
   }
+  
 
   return (
     <>
@@ -92,6 +125,18 @@ const GroupRowDrag = ({ status, AddGroup }) => {
         height={150}
         showBorders={true}
         filterValue={["Status", "=", 1]}
+        onRowUpdating={handleRowUpdating}
+        onRowUpdated={handleRowUpdated}
+        onRowRemoving={handleRowRemoving}
+        editing={{
+          mode: "row",
+          allowUpdating: true,
+          allowAdding: false,
+          allowDeleting: false,
+          texts: {
+            confirmDeleteMessage: "",
+          },
+        }}
       >
         <RowDragging data={1} group="tasksGroup" onAdd={onAdd} />
         <Scrolling mode="virtual" />
