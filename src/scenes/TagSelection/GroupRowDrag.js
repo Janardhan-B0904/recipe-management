@@ -5,12 +5,17 @@ import DataGrid, {
   Scrolling,
 } from "devextreme-react/data-grid";
 import ArrayStore from "devextreme/data/array_store";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import Header from "../../components/Header";
 import { Button } from "react-bootstrap";
+import { AddGroupRowData } from "../../Features/RecipeSlice";
 
 const GroupRowDrag = ({ status, AddGroup }) => {
   const [selectedTagsData, setSelectedTagsData] = useState([]);
+  const [groupData, setGroupData] = useState([]);
+  const [draggedRows, setDraggedRows] = useState([]);
+  const dispatch = useDispatch();
+  console.log(draggedRows, "draggedRows");
   const selectedTagData = useSelector(
     (state) => state.RMS.RecipeTemplate.selectedTags
   );
@@ -52,12 +57,20 @@ const GroupRowDrag = ({ status, AddGroup }) => {
 
   const onAdd = useCallback(
     (e) => {
-      // Logic to handle the drop action
-      // You can update the Status property of the dropped item here
-      // For example:
       const draggedItem = e.itemData;
       const targetStatus = e.toData;
 
+      // Log the drag time
+      const dragTime = new Date().toISOString();
+      console.log("Drag Time:", dragTime);
+
+      // Log the particular table
+      console.log(
+        "Table:",
+        targetStatus === 1 ? "Ungrouped" : `Group ${targetStatus - 1}`
+      );
+
+      // Update the Status property of the dropped items
       const updatedData = selectedTagsData.map((item) => {
         if (item.TagId === draggedItem.TagId) {
           return { ...item, Status: targetStatus };
@@ -66,23 +79,45 @@ const GroupRowDrag = ({ status, AddGroup }) => {
       });
 
       setSelectedTagsData(updatedData);
+
+      // Update state for the dragged items in the particular targeted table
+      if (targetStatus !== 1) {
+        // Ignore if dropped in the Ungrouped table
+        const tableIndex = targetStatus - 2; // Adjust index since groupComponents starts from index 0
+        const updatedGroupData = [...groupData];
+        updatedGroupData[tableIndex] = updatedData;
+        setGroupData(updatedGroupData);
+
+        // Update state for the dragged row in the targeted table
+        // Update state for the dragged row in the targeted table
+        setDraggedRows((prevState) => [
+          ...prevState,
+          {
+            targetStatus: targetStatus,
+            draggedItem: draggedItem,
+          },
+        ]);
+      }
     },
-    [selectedTagsData]
+    [selectedTagsData, groupData]
   );
+  useEffect(() => {
+    dispatch(AddGroupRowData(draggedRows));
+  }, [draggedRows]);
 
   const groupComponents = [];
 
   for (let i = 1; i <= AddGroup; i++) {
     const subtitle = `Group ${i}`;
     const dynamicStatus = i + 1;
-  
+
     const filterExpr = ["Status", "=", dynamicStatus];
-  
+
     groupComponents.push(
       <React.Fragment key={i}>
         <Header subtitle={subtitle} />
         <DataGrid
-          dataSource={selectedTagsData}
+          dataSource={groupData[i - 1] || []} // Assuming groupData is an array of arrays containing data for each group
           height={150}
           showBorders={true}
           filterValue={filterExpr}
@@ -102,7 +137,12 @@ const GroupRowDrag = ({ status, AddGroup }) => {
           <RowDragging data={dynamicStatus} group="tasksGroup" onAdd={onAdd} />
           <Scrolling mode="virtual" />
           <Column dataField="TagId" caption="Tag ID" dataType="number" />
-          <Column dataField="TagName" caption="New Tag Name" dataType="string" allowEditing={true} />
+          <Column
+            dataField="TagName"
+            caption="New Tag Name"
+            dataType="string"
+            allowEditing={true}
+          />
           <Column
             dataField="TagAddress"
             caption="Tag Address"
@@ -114,12 +154,11 @@ const GroupRowDrag = ({ status, AddGroup }) => {
       </React.Fragment>
     );
   }
-  
 
   return (
     <>
-     {groupComponents}
-     <Header subtitle="Ungrouped" />
+      {groupComponents}
+      <Header subtitle="Ungrouped" />
       <DataGrid
         dataSource={selectedTagsData}
         height={150}
@@ -128,15 +167,15 @@ const GroupRowDrag = ({ status, AddGroup }) => {
         onRowUpdating={handleRowUpdating}
         onRowUpdated={handleRowUpdated}
         onRowRemoving={handleRowRemoving}
-        editing={{
-          mode: "row",
-          allowUpdating: true,
-          allowAdding: false,
-          allowDeleting: false,
-          texts: {
-            confirmDeleteMessage: "",
-          },
-        }}
+        // editing={{
+        //   mode: "row",
+        //   allowUpdating: true,
+        //   allowAdding: false,
+        //   allowDeleting: false,
+        //   texts: {
+        //     confirmDeleteMessage: "",
+        //   },
+        // }}
       >
         <RowDragging data={1} group="tasksGroup" onAdd={onAdd} />
         <Scrolling mode="virtual" />
@@ -150,7 +189,6 @@ const GroupRowDrag = ({ status, AddGroup }) => {
         <Column dataField="DataType" caption="Data Type" dataType="string" />
         <Column dataField="Status" dataType="number" visible={false} />
       </DataGrid>
-     
     </>
   );
 };

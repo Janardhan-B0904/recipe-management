@@ -17,6 +17,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import swal from "sweetalert";
 import { useDispatch, useSelector } from "react-redux";
 import {
+  AddPropertyRowData,
   UpdateCCNumber,
   UpdateControlTypes,
   UpdateEquipment,
@@ -91,6 +92,8 @@ const TagSelection = () => {
   const [selectedTagsData, setSelectedTagsData] = useState([]);
   const [CCNumber, setCCNumber] = useState("");
   const [selectedControlTypes, setSelectedControlTypes] = useState({});
+  const [AddPropeties, setAddPropeties] = useState("");
+  console.log(AddPropeties, "AddPropeties");
   const dispatch = useDispatch();
 
   const {
@@ -100,6 +103,7 @@ const TagSelection = () => {
     handleSubmit,
     errors,
     setFieldValue,
+    setValues
   } = useFormik({
     initialValues: initialValues,
     validationSchema: TagSelectionValidationSchema,
@@ -108,17 +112,8 @@ const TagSelection = () => {
     },
   });
 
-  // Drag Drop Function
-  const url = "https://js.devexpress.com/Demos/Mvc/api/DnDBetweenGrids";
-
-  const tasksStore = AspNetData.createStore({
-    key: "ID",
-    loadUrl: `${url}/Tasks`,
-    updateUrl: `${url}/UpdateTask`,
-    onBeforeSend(method, ajaxOptions) {
-      ajaxOptions.xhrFields = { withCredentials: true };
-    },
-  });
+ 
+ 
   const columns = [
     { field: "TagId", headerName: "Tag Id", flex: 1 },
     {
@@ -132,41 +127,12 @@ const TagSelection = () => {
   ];
   const getRowId = (row) => row.TagId;
 
-  const TagSlectionrows = [
-    {
-      id: 1,
-      TemplateId: 1,
-      TemplateName: "Blender Speed",
-      SourceName: "T001",
-      Base: "int",
-      Version: "1",
-    },
-    {
-      id: 2,
-      TemplateId: 2,
-      TemplateName: "RMG Speed",
-      SourceName: "T002",
-      Base: "int",
-      Version: "1",
-    },
-    {
-      id: 3,
-      TemplateId: 3,
-      TemplateName: "Blender Current",
-      SourceName: "T003",
-      Base: "int",
-      Version: "3",
-    },
-    {
-      id: 4,
-      TemplateId: 4,
-      TemplateName: "RMG Current",
-      SourceName: "T004",
-      Base: "int",
-      Version: "3",
-    },
-  ];
-
+ 
+  // Dragged data
+  const GroupDragRowData = useSelector(
+    (state) => state.RMS.GroupRowData
+  );
+console.log (JSON.stringify(GroupDragRowData) ,"GroupDragRowData");
   const selectedControlTypes1 = useSelector(
     (state) => state.RMS.RecipeTemplate.controlTypes
   );
@@ -205,29 +171,34 @@ const TagSelection = () => {
 
   const renderControlTypeSelect = (params) => {
     const handleControlTypeChange = (selectedOption) => {
+      values.controlType = selectedOption;
       const updatedData = selectedTagsData.map((row) => {
         if (row.TagId === params.row.TagId) {
+          setAddPropeties(row.TagId);
           // Assuming each row has an 'id' property
           return {
             ...row,
             controlType: selectedOption,
-            values:values
           };
         }
         return row;
       });
+      setValues(prevValues => ({
+        ...prevValues,
+        DecimalPlaces: "",
+        UnitofMeasure: "",
+        Maximumvalue: "",
+        MinimumValue: "",
+        DropText: "",
+        DropValue: "",
+        TrueText: "",
+        TrueValues: "",
+        FalseText: "",
+        FalseValues: ""
+      }));
       setSelectedTagsData(updatedData);
-      // values.controlType = selectedOption;
-      // values.UnitofMeasure=""
-      // values.DecimalPlaces=""
-      // values.Maximumvalue=""
-      // values.MinimumValue=""
-      // values.DropText=""
-      // values.DropValue=""
-      // values.FalseText=""
-      // values.FalseValues=""
-      // values.TrueText=""
-      // values.TrueValues=""
+     
+      dispatch(UpdateSelectedTags(updatedData));
       console.log(selectedTagsData, "selectedTagsData");
       console.log(values.controlType.value, "values.controlType");
     };
@@ -308,15 +279,23 @@ const TagSelection = () => {
     setSelectedTags(selectionModel);
   };
   const Addproperties = () => {
+    console.log(selectedTagsData, "selectedTagsData1");
+    console.log(AddPropeties,"selectedTagsData1"); // Make sure AddPropeties is defined and has the correct value
     const PropertyData = selectedTagsData.map((tag) => {
-      return {
-        ...tag,
-        values,
-      };
+        if (tag.TagId === AddPropeties) {
+            return {
+                ...tag,
+                values,
+            };
+        } else {
+            return tag; // Return the original tag if the condition is not met
+        }
     });
     setSelectedTagsData(PropertyData);
+    dispatch(AddPropertyRowData(PropertyData))
     console.log(selectedTagsData, "selectedTagsData");
-  };
+};
+
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     // Do whatever you want with the selected file, for example, set it to state
@@ -324,22 +303,11 @@ const TagSelection = () => {
     values.UploadPicture = file;
   };
 
-  const groupComponents = [];
-
-  for (let i = 1; i <= AddGroup; i++) {
-    const subtitle = `Group ${i}`;
-    const status = i + 2;
-    groupComponents.push(
-      <React.Fragment key={i}>
-        <Header subtitle={subtitle} />
-        <GroupDetailView tasksStore={tasksStore} status={status} />
-      </React.Fragment>
-    );
-  }
+ 
   // Save Template api
 
   const TemplateBody = {
-    TemplateName:values?.TemplateName,
+    TemplateName: values?.TemplateName,
     Source: values?.Source.label,
     EquipmentName: values?.equipments.label,
     ChangeControlNumber: values?.Ccno,
@@ -363,6 +331,11 @@ const TagSelection = () => {
         // Add more properties if needed
       },
     })),
+    GroupingData:GroupDragRowData.map((Row)=>({
+      GroupingId:Row?.targetStatus,
+      GroupData:Row?.draggedItem
+
+    }))
   };
 
   const { postData, error: Saveerror, data: saveData } = useApiPost();
@@ -381,13 +354,18 @@ const TagSelection = () => {
   };
   const TableWidth = values.controlType.length != 0 ? "70%" : "100%";
   console.log(TableWidth, "TableWidth");
+  console.log(values.controlType, "");
+  console.log(TemplateBody,"TemplateBody");
   return (
     <Box marginLeft="20px">
-      <Form.Group className="mb-2" style={{display:"flex", marginTop:"-6%" ,marginLeft:"22%"}}>
+      <Form.Group
+        className="mb-2"
+        style={{ display: "flex", marginTop: "-6%", marginLeft: "22%" }}
+      >
         <Form.Label className="lblHdrclass required">Template Name</Form.Label>
-        <Col sm="5"   style={{marginTop:"-1%"}}>
+        <Col sm="5" style={{ marginTop: "-1%" }}>
           <Form.Control
-          width="50%"
+            width="50%"
             type="text"
             name="TemplateName"
             placeholder="Template Name"
@@ -745,11 +723,7 @@ const TagSelection = () => {
                     </>
                   ) : (
                     <Box>
-                      <Box
-                        display="flex"
-                        gap="10px"
-                       
-                      >
+                      <Box display="flex" gap="10px">
                         <div style={{ height: 350, width: TableWidth }}>
                           <DataGrid
                             rows={selectedTagsData}
@@ -758,7 +732,6 @@ const TagSelection = () => {
                             getRowId={(row) => row.TagId} // Adjust this to your actual row id property
                             disableSelectionOnClick
                           />
-                          
                         </div>
                         {values.controlType.length != 0 && (
                           <>
@@ -1313,7 +1286,7 @@ const TagSelection = () => {
                         padding="10px"
                         marginTop="30px"
                       >
-                       <GroupRowDrag  AddGroup={AddGroup}/>
+                        <GroupRowDrag AddGroup={AddGroup} />
                       </Box>
 
                       <Box>

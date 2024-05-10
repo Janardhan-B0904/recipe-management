@@ -3,6 +3,8 @@ import { createSlice } from '@reduxjs/toolkit';
 
 const initialState = {
   Templates:[],
+  GroupRowData:[],
+PropertyRowData:[],
   MainMenu: "",
   TableName:"",
   ActionName:"",
@@ -11,7 +13,8 @@ const initialState = {
     CCNumber: "",
     source: "",
     equipment: "",
-    controlTypes:[]
+    controlTypes:[],
+   
   },
   RecipeManager:{
     recipeName:"",
@@ -53,6 +56,13 @@ const RecipeSlice = createSlice({
     AddActionName: (state, action) => {
       state.ActionName = action.payload;
     },
+    AddGroupRowData: (state, action) => {
+      state.GroupRowData = action.payload;
+    },
+    AddPropertyRowData: (state, action) => {
+      state.PropertyRowData = action.payload;
+    },
+    
     UpdateSelectedTags: (state, action) => {
       state.RecipeTemplate.selectedTags = action.payload;
     },
@@ -102,7 +112,7 @@ const RecipeSlice = createSlice({
   },
 });
 
-export const { AddTemplates, AddSubmenu,AddTableName,AddActionName,AddMainMenu,UpdateSelectedTags, 
+export const { AddTemplates, AddSubmenu,AddTableName,AddActionName,AddMainMenu,AddGroupRowData,AddPropertyRowData, UpdateSelectedTags, 
   UpdateCCNumber, UpdateEquipment, UpdateSource,UpdateControlTypes,UpdateProduct,UpdateAMBR } = RecipeSlice.actions;
 
 export default RecipeSlice.reducer;
