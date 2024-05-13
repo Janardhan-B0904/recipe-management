@@ -1,0 +1,230 @@
+import React, { useState } from "react";
+import CreateRecipeForm from "./CreateRecipeForm";
+import ReviewStatusForm from "./ReviewStatusForm";
+import ReviewHistoryForm from "./ReviewHistoryForm";
+import { Box } from "@mui/material";
+import { DataGrid, GridToolbar } from "@mui/x-data-grid";
+import { Button, ButtonToolbar } from "react-bootstrap";
+import PopupState, { bindTrigger, bindMenu } from "material-ui-popup-state";
+import { makeStyles } from "@mui/styles";
+import IconButton from "@mui/material/IconButton";
+import EditIcon from "@mui/icons-material/Edit";
+import { blue } from "@mui/material/colors";
+import { faEllipsisV } from "@fortawesome/free-solid-svg-icons/faEllipsisV";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import Menu from "@mui/material/Menu";
+import MenuItem from "@mui/material/MenuItem";
+import ReviewsIcon from "@mui/icons-material/Reviews";
+import GavelIcon from "@mui/icons-material/Gavel";
+import ArchiveIcon from "@mui/icons-material/Archive";
+import BootstrapTooltip from "../../CustomComponents/BootstrapTooltip";
+import UseApi from "../../CustomComponents/UseApi";
+import EditRecipeForm from "./EditRecipeForm";
+const useStyles = makeStyles({
+  completedIcon: {
+    color: "green !important",
+  },
+});
+
+const RecipeManager1 = ({ handleStepClickone }) => {
+  const [selectedRow, setSelectedRow] = useState(null);
+  const [step, setStep] = useState("main");
+  const [reviewStatus, setReviewStatus] = useState(false);
+  const [reviewHistory, setReviewHistory] = useState(false);
+  const [archiveRecipe, setArchiveRecipe] = useState(null);
+  const [editRecipe, setEditRecipe] = useState(false);
+
+  const handleActions = (selection) => {
+    setSelectedRow(selection[0]);
+  };
+
+  const handleReviewRecipe = () => {
+    setReviewStatus(true);
+    setStep("reviewStatus");
+  }
+  const handleEditRecipe = () => {
+    setEditRecipe(true);
+    setStep("editRecipe");
+  }
+  const handleCreateRecipe = () => {
+    setStep("createRecipe");
+  };
+
+  //Api calls
+  // Recipes
+  const { error: RecipeError, data: RecipeData } = UseApi("Recipes");
+  const RecipeOptions = RecipeData?.ObjectResult.map((item) => ({
+    value: item.RecipeId,
+    label: item.RecipeName,
+  }));
+  const rows = [
+    {
+      id: 1,
+      Status: "Draft",
+      RecipeName: "Ibuprofen",
+      Description: "Tablet",
+      ProductName: "PC001",
+      EquipmentName: "RMG",
+    },
+    {
+      id: 2,
+      Status: "In-Approval",
+      RecipeName: "Iphenac-P",
+      Description: "Tablet",
+      ProductName: "PC002",
+      EquipmentName: "BLENDER",
+    },
+    {
+      id: 3,
+      Status: "Approved",
+      RecipeName: "Paracetamol",
+      Description: "Tablet",
+      ProductName: "PC003",
+      EquipmentName: "FBD",
+    },
+  ];
+
+  const columns = [
+    { field: "Status", headerName: "Status" },
+    {
+      field: "RecipeName",
+      headerName: "Recipe Name",
+      flex: 1,
+      cellClassName: "name-column--cell",
+    },
+    { field: "Description", headerName: "Description", flex: 1 },
+    { field: "ProductName", headerName: "Product Name/Code", flex: 1 },
+    { field: "EquipmentName", headerName: "Equipment Name/Id", flex: 1 },
+    {
+      field: "Action",
+      headerName: "Action",
+      flex: 1,
+      renderCell: (row) => (
+        <PopupState variant="popover" popupId="demo-popup-menu">
+          {(popupState) => (
+            <React.Fragment>
+              <ButtonToolbar>
+                {" "}
+                <BootstrapTooltip title="Menu">
+                  <IconButton {...bindTrigger(popupState)}>
+                    <FontAwesomeIcon
+                      // style={{ color: grey[900]  }}
+                      icon={faEllipsisV}
+                      variant="contained"
+                    />
+                  </IconButton>
+                </BootstrapTooltip>
+              </ButtonToolbar>
+
+              <Menu {...bindMenu(popupState)}>
+                <MenuItem onClick={popupState.close}>
+                  <ButtonToolbar>
+                    <BootstrapTooltip title="Edit Recipe">
+                      <IconButton
+                        onClick={() => {
+                          handleEditRecipe();
+                        }}
+                      >
+                        <EditIcon sx={{ color: blue[500] }} title={"EDIT"} />{" "}
+                      </IconButton>
+                    </BootstrapTooltip>
+                  </ButtonToolbar>
+                </MenuItem>
+                <MenuItem onClick={popupState.close}>
+                  <ButtonToolbar>
+                    <BootstrapTooltip title="Review status">
+                      <IconButton
+                        onClick={() => {
+                          handleReviewRecipe();
+                        }}
+                      >
+                        <ReviewsIcon sx={{ color: blue[500] }} title={"ADD"} />{" "}
+                      </IconButton>
+                    </BootstrapTooltip>
+                  </ButtonToolbar>
+                </MenuItem>
+                <MenuItem onClick={popupState.close}>
+                  <ButtonToolbar>
+                    <BootstrapTooltip title="Review History">
+                      <IconButton
+                        onClick={() => {
+                          setReviewHistory(true);
+                        }}
+                      >
+                        <GavelIcon sx={{ color: blue[500] }} title={"ADD"} />{" "}
+                      </IconButton>
+                    </BootstrapTooltip>
+                  </ButtonToolbar>
+                </MenuItem>
+                <MenuItem onClick={popupState.close}>
+                  <ButtonToolbar>
+                    <BootstrapTooltip title="Archive Recipe">
+                      <IconButton
+                        onClick={() => {
+                          setArchiveRecipe({ RecipeId: selectedRow });
+                        }}
+                      >
+                        <ArchiveIcon
+                          sx={{ color: blue[500] }}
+                          title={"ARCHIVE"}
+                        />{" "}
+                      </IconButton>
+                    </BootstrapTooltip>
+                  </ButtonToolbar>
+                </MenuItem>
+              </Menu>
+            </React.Fragment>
+          )}
+        </PopupState>
+      ),
+    },
+  ];
+  const renderStep = () => {
+    switch (step) {
+      case "createRecipe":
+        return <CreateRecipeForm setStep={setStep} />;
+      case "editRecipe":
+        return <EditRecipeForm setStep={setStep} />;
+      case "reviewStatus":
+        return <ReviewStatusForm selectedRow={selectedRow} setStep={setStep} />;
+      case "reviewHistory":
+        return <ReviewHistoryForm setStep={setStep} />;
+      default:
+        return (
+          <>
+            <Box>
+              <Box
+                display="flex"
+                flexDirection="row-reverse"
+                alignItems="baseline"
+                justifyContent="space-between"
+                gap={10}
+                style={{ paddingBottom: '10px' }}
+              >
+                <Box>
+
+                  <Button
+                    variant="success"
+                    onClick={() => {
+                      handleCreateRecipe();
+                    }}
+                  >
+                    Create
+                  </Button>
+                </Box>
+              </Box>
+
+              <Box height="75vh">
+                <DataGrid rows={rows} columns={columns} slots={{ toolbar: GridToolbar }}
+                  onRowSelectionModelChange={handleActions} />
+              </Box>
+            </Box>
+          </>
+        );
+    }
+  };
+
+  return <Box margin="20px">{renderStep()}</Box>;
+};
+
+export default RecipeManager1;

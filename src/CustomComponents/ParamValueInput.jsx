@@ -3,20 +3,9 @@ import React from "react";
 import { Form, Row } from "react-bootstrap";
 import { useDispatch, useSelector } from "react-redux";
 import DynamicParamValue from "./DynamicParamValue";
-const colourStyles = {
-  option: (styles, { data, isDisabled, isFocused, isSelected }) => {
-    // const color = chroma(data.color);
-    return {
-      ...styles,
-      backgroundColor: isFocused ? "#0096fb" : null,
-      color: isFocused ? "#fff" : null,
-    };
-  },
-};
 
-function ParamValueInput({ BgColor, TagId, data, isReadOnly }) {
+function ParamValueInput({ BgColor, data, isReadOnly,formik }) {
 
-  const dispatch = useDispatch();
   return (
     <Box
       backgroundColor={BgColor}
@@ -50,7 +39,7 @@ function ParamValueInput({ BgColor, TagId, data, isReadOnly }) {
             readOnly
           />
         </Form.Group>
-        <DynamicParamValue data={data} isReadOnly={isReadOnly}/>
+        <DynamicParamValue data={data} isReadOnly={isReadOnly} formik={formik}/>
       </Box>
 
       <Box display="flex" alignItems="baseline" gap={5} marginLeft="2%">
