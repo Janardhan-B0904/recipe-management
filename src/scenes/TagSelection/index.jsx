@@ -85,12 +85,13 @@ const TagSelection = () => {
   const classes = useStyles();
   const [selectedSource, setSelectedSource] = useState([]);
   const [selectedEquipment, setSelectedEquipment] = useState([]);
+  
   const [sources, setSources] = useState([]);
   const [equipments, setEquipments] = useState([]);
   const [apiTagsList, setApiTagsList] = useState([]);
   const [selectedTags, setSelectedTags] = useState([]);
   const [selectedTagsData, setSelectedTagsData] = useState([]);
-  const [CCNumber, setCCNumber] = useState("");
+  const [ControlTypeValue, setControlTypeValue] = useState(0);
   const [selectedControlTypes, setSelectedControlTypes] = useState({});
   const [AddPropeties, setAddPropeties] = useState("");
   console.log(AddPropeties, "AddPropeties");
@@ -112,7 +113,8 @@ const TagSelection = () => {
     },
   });
 
- 
+  const EditGroupingData= useSelector((state)=>state.RMS.GroupRowData)
+  console.log(JSON.stringify(EditGroupingData),"EditGroupingData");
  
   const columns = [
     { field: "TagId", headerName: "Tag Id", flex: 1 },
@@ -125,9 +127,9 @@ const TagSelection = () => {
     { field: "TagAddress", headerName: "Tag Address", flex: 1 },
     { field: "DataType", headerName: "Data Type", flex: 1 },
   ];
-  const getRowId = (row) => row.TagId;
+  const getRowId = (row) => row.TagId; 
 
- 
+
   // Dragged data
   const GroupDragRowData = useSelector(
     (state) => state.RMS.GroupRowData
@@ -171,7 +173,8 @@ console.log (JSON.stringify(GroupDragRowData) ,"GroupDragRowData");
 
   const renderControlTypeSelect = (params) => {
     const handleControlTypeChange = (selectedOption) => {
-      values.controlType = selectedOption;
+      // values.controlType = selectedOption;
+      setControlTypeValue(selectedOption.value)
       const updatedData = selectedTagsData.map((row) => {
         if (row.TagId === params.row.TagId) {
           setAddPropeties(row.TagId);
@@ -275,8 +278,10 @@ console.log (JSON.stringify(GroupDragRowData) ,"GroupDragRowData");
     dispatch(UpdateSelectedTags(selectedRowsData));
   };
 
-  const handleRowSelectionChange = (selectionModel) => {
+  const handleRowSelectionChange = (selectionModel,row) => {
+    console.log(row,"selectionrow");
     setSelectedTags(selectionModel);
+  
   };
   const Addproperties = () => {
     console.log(selectedTagsData, "selectedTagsData1");
@@ -352,7 +357,7 @@ console.log (JSON.stringify(GroupDragRowData) ,"GroupDragRowData");
       buttons: false,
     });
   };
-  const TableWidth = values.controlType.length != 0 ? "70%" : "100%";
+  const TableWidth = ControlTypeValue != 0 ? "70%" : "100%";
   console.log(TableWidth, "TableWidth");
   console.log(values.controlType, "");
   console.log(TemplateBody,"TemplateBody");
@@ -733,7 +738,7 @@ console.log (JSON.stringify(GroupDragRowData) ,"GroupDragRowData");
                             disableSelectionOnClick
                           />
                         </div>
-                        {values.controlType.length != 0 && (
+                        {ControlTypeValue != 0 && (
                           <>
                             <Box
                               display="block"
@@ -748,8 +753,8 @@ console.log (JSON.stringify(GroupDragRowData) ,"GroupDragRowData");
                               >
                                 <Header subtitle="Properties" />
                                 <hr />
-                                {values.controlType &&
-                                  values.controlType.value === 1 && (
+                                {ControlTypeValue &&
+                                  ControlTypeValue === 1 && (
                                     <>
                                       <Form.Group as={Row}>
                                         <Form.Label className="lblHdrclass required">
@@ -858,8 +863,8 @@ console.log (JSON.stringify(GroupDragRowData) ,"GroupDragRowData");
                                     </>
                                   )}
 
-                                {values.controlType &&
-                                  values.controlType.value === 2 && (
+                                {ControlTypeValue &&
+                                  ControlTypeValue === 2 && (
                                     <>
                                       <Box
                                         display="flex"
@@ -935,8 +940,8 @@ console.log (JSON.stringify(GroupDragRowData) ,"GroupDragRowData");
                                       </Box>
                                     </>
                                   )}
-                                {values.controlType &&
-                                  values.controlType.value === 3 && (
+                                {ControlTypeValue &&
+                                  ControlTypeValue === 3 && (
                                     <>
                                       <Box
                                         display="flex"
@@ -1323,7 +1328,7 @@ console.log (JSON.stringify(GroupDragRowData) ,"GroupDragRowData");
                           disableSelectionOnClick
                           columns={controlColumns}
                         />
-                        {values.controlType.length != 0 && (
+                        {ControlTypeValue.length != 0 && (
                           <>
                             <Box
                               display="block"
@@ -1338,8 +1343,8 @@ console.log (JSON.stringify(GroupDragRowData) ,"GroupDragRowData");
                               >
                                 <Header subtitle="Properties" />
                                 <hr />
-                                {values.controlType &&
-                                  values.controlType.value === 1 && (
+                                {ControlTypeValue &&
+                                  ControlTypeValue === 1 && (
                                     <>
                                       <Form.Group as={Row}>
                                         <Form.Label className="lblHdrclass required">
@@ -1448,8 +1453,8 @@ console.log (JSON.stringify(GroupDragRowData) ,"GroupDragRowData");
                                     </>
                                   )}
 
-                                {values.controlType &&
-                                  values.controlType.value === 2 && (
+                                {ControlTypeValue &&
+                                  ControlTypeValue === 2 && (
                                     <>
                                       <Box
                                         display="flex"
@@ -1525,8 +1530,8 @@ console.log (JSON.stringify(GroupDragRowData) ,"GroupDragRowData");
                                       </Box>
                                     </>
                                   )}
-                                {values.controlType &&
-                                  values.controlType.value === 3 && (
+                                {ControlTypeValue &&
+                                  ControlTypeValue === 3 && (
                                     <>
                                       <Box
                                         display="flex"
