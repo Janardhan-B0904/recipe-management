@@ -345,7 +345,7 @@ const EditRecipeTemplate = () => {
           onChange={handleControlTypeChange}
           menuPortalTarget={document.body}
           styles={{ menuPortal: (base) => ({ ...base, zIndex: 9999 }) }}
-          defaultValue={ControlOptions[0]}
+          defaultValue={values.controlType}
         />
       </Form.Group>
     );
@@ -489,7 +489,7 @@ console.log(TemplateId,"TemplateId");
     });
   };
 const EditGroupingData= useSelector((state)=>state.RMS.GroupRowData)
-console.log(EditGroupingData,"EditGroupingData");
+console.log( EditData?.tags.length," EditData?.TemplateProperties");
   useEffect(() => {
     setValues((prevValues) => ({
       ...prevValues,
@@ -497,31 +497,28 @@ console.log(EditGroupingData,"EditGroupingData");
       Source: EditData?.Source,
       equipments: EditData?.EquipmentName,
       Ccno: EditData?.ChangeControlNumber,
-      controlType: EditData?.TemplateProperties.map((item) => item.ControlType),
-      UnitofMeasure: EditData?.TemplateProperties.map(
-        (item) => item.UnitofMeasure
-      ),
-      Maximumvalue: EditData?.TemplateProperties.map(
-        (item) => item.Maximumvalue
-      ),
-      MinimumValue: EditData?.TemplateProperties.map(
-        (item) => item.MinimumValue
-      ),
-      DecimalPlaces: EditData?.TemplateProperties.map(
-        (item) => item.DecimalPlaces
-      ),
-      DropText: EditData?.TemplateProperties.map((item) => item.DropText),
-      DropValue: EditData?.TemplateProperties.map((item) => item.DropValue),
-      TrueText: EditData?.TemplateProperties.map((item) => item.TrueText),
-      TrueValues: EditData?.TemplateProperties.map((item) => item.TrueValues),
-      FalseText: EditData?.TemplateProperties.map((item) => item.FalseText),
-      FalseValues: EditData?.TemplateProperties.map((item) => item.FalseValues),
+      controlType: EditData?.TemplateProperties[0].ControlType,
+      UnitofMeasure: EditData?.TemplateProperties[0].UnitofMeasure,
+      
+      Maximumvalue: EditData?.TemplateProperties[0].Maximumvalue,
+    
+      MinimumValue: EditData?.TemplateProperties[0].MinimumValue,
+      
+      DecimalPlaces: EditData?.TemplateProperties[0].DecimalPlaces,
+     
+      DropText: EditData?.TemplateProperties[0].DropText,
+      DropValue: EditData?.TemplateProperties[0].DropValue,
+      TrueText: EditData?.TemplateProperties[0].TrueText,
+      TrueValues: EditData?.TemplateProperties[0].TrueValues,
+      FalseText: EditData?.TemplateProperties[0].FalseText,
+      FalseValues: EditData?.TemplateProperties[0].FalseValues,
     }));
     dispatch(UpdateSelectedTags(EditData?.EditTemplate));
     setSelectedTagsData(EditData?.EditTemplate);
-    // setAddGroup(3)
+     setAddGroup(EditData?.tags.length)
+     setControlTypeValue(EditData?.TemplateProperties[0].ControlType.value)
     console.log(values, "TemplateBodyvalues");
-  }, [EditData]);
+  }, [TemplateId]);
 
   const TableWidth = ControlTypeValue != 0 ? "70%" : "100%";
   console.log(TableWidth, "TableWidth");
@@ -2037,6 +2034,9 @@ console.log(EditGroupingData,"EditGroupingData");
                     onClick={() => {
                       setActiveStep(5);
                       SaveEditTemplate();
+                      setTimeout(()=>{
+                        setActiveStep(0);
+                      },[200])
                     }}
                   >
                   Update
