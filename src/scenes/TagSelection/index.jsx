@@ -14,8 +14,10 @@ import { makeStyles } from "@mui/styles";
 import Modal from "react-bootstrap/Modal";
 import AddCircleIcon from "@mui/icons-material/AddCircle";
 import DeleteIcon from "@mui/icons-material/Delete";
+import ModeEditOutlineIcon from "@mui/icons-material/ModeEditOutline";
 import swal from "sweetalert";
 import { useDispatch, useSelector } from "react-redux";
+import DeleteForeverIcon from "@mui/icons-material/DeleteForever";
 import {
   AddPropertyRowData,
   UpdateCCNumber,
@@ -85,7 +87,8 @@ const TagSelection = () => {
   const classes = useStyles();
   const [selectedSource, setSelectedSource] = useState([]);
   const [selectedEquipment, setSelectedEquipment] = useState([]);
-  
+  const [TemplateShow, setTemplateShow] = useState(false);
+
   const [sources, setSources] = useState([]);
   const [equipments, setEquipments] = useState([]);
   const [apiTagsList, setApiTagsList] = useState([]);
@@ -102,39 +105,72 @@ const TagSelection = () => {
     handleBlur,
     handleChange,
     handleSubmit,
+    validateForm,
     errors,
     setFieldValue,
-    setValues
+    setValues,
   } = useFormik({
     initialValues: initialValues,
     validationSchema: TagSelectionValidationSchema,
+    // validateOnChange: false,
+    // validate: true,
     onSubmit: (values) => {
       //console.log(values);
     },
   });
+  const validateField = (fieldName) => {
+    validateForm(values).then((fieldErrors) => {
+      console.log();
+      if (fieldErrors[fieldName]) {
+        // Handle errors for the specific field
+      } else {
+        // Clear errors for the specific field if necessary
+      }
+    });
+  };
+  const EditGroupingData = useSelector((state) => state.RMS.GroupRowData);
+  console.log(JSON.stringify(EditGroupingData), "EditGroupingData");
 
-  const EditGroupingData= useSelector((state)=>state.RMS.GroupRowData)
-  console.log(JSON.stringify(EditGroupingData),"EditGroupingData");
- 
-  const columns = [
-    { field: "TagId", headerName: "Tag Id", flex: 1 },
+  const Tagcolumns = [
+    { field: "TagId", headerName: "S.No", flex: 1, width: 100 },
     {
       field: "TagName",
       headerName: "Tag Name",
       flex: 1,
       cellClassName: "name-column--cell",
+      width: 300,
     },
-    { field: "TagAddress", headerName: "Tag Address", flex: 1 },
-    { field: "DataType", headerName: "Data Type", flex: 1 },
+    { field: "TagAddress", headerName: "Tag Address", flex: 1, width: 200 },
+    { field: "DataType", headerName: "Data Type", flex: 1, width: 100 },
+    {
+      field: "delete",
+      headerName: "Delete",
+      flex: 0.5,
+      renderCell: (params) => (
+        <DeleteForeverIcon
+          style={{ cursor: "pointer", color: "red" }}
+          onClick={() => handleDeleteRow(params.row.TagId)}
+        />
+      ),
+    },
   ];
-  const getRowId = (row) => row.TagId; 
-
+  const columns = [
+    { field: "TagId", headerName: "S.No", flex: 1, width: 100 },
+    {
+      field: "TagName",
+      headerName: "Tag Name",
+      flex: 1,
+      width: 300,
+      cellClassName: "name-column--cell",
+    },
+    { field: "TagAddress", headerName: "Tag Address", flex: 1, width: 200 },
+    { field: "DataType", headerName: "Data Type", flex: 1, width: 100 },
+  ];
+  const getRowId = (row) => row.TagId;
 
   // Dragged data
-  const GroupDragRowData = useSelector(
-    (state) => state.RMS.GroupRowData
-  );
-console.log (JSON.stringify(GroupDragRowData) ,"GroupDragRowData");
+  const GroupDragRowData = useSelector((state) => state.RMS.GroupRowData);
+  console.log(JSON.stringify(GroupDragRowData), "GroupDragRowData");
   const selectedControlTypes1 = useSelector(
     (state) => state.RMS.RecipeTemplate.controlTypes
   );
@@ -172,9 +208,10 @@ console.log (JSON.stringify(GroupDragRowData) ,"GroupDragRowData");
   }));
 
   const renderControlTypeSelect = (params) => {
+    console.log();
     const handleControlTypeChange = (selectedOption) => {
       // values.controlType = selectedOption;
-      setControlTypeValue(selectedOption.value)
+      setControlTypeValue(selectedOption.value);
       const updatedData = selectedTagsData.map((row) => {
         if (row.TagId === params.row.TagId) {
           setAddPropeties(row.TagId);
@@ -186,7 +223,7 @@ console.log (JSON.stringify(GroupDragRowData) ,"GroupDragRowData");
         }
         return row;
       });
-      setValues(prevValues => ({
+      setValues((prevValues) => ({
         ...prevValues,
         DecimalPlaces: "",
         UnitofMeasure: "",
@@ -197,10 +234,10 @@ console.log (JSON.stringify(GroupDragRowData) ,"GroupDragRowData");
         TrueText: "",
         TrueValues: "",
         FalseText: "",
-        FalseValues: ""
+        FalseValues: "",
       }));
       setSelectedTagsData(updatedData);
-     
+
       dispatch(UpdateSelectedTags(updatedData));
       console.log(selectedTagsData, "selectedTagsData");
       console.log(values.controlType.value, "values.controlType");
@@ -211,6 +248,7 @@ console.log (JSON.stringify(GroupDragRowData) ,"GroupDragRowData");
         <Select
           options={ControlOptions}
           onChange={handleControlTypeChange}
+          value={params.row.controlType}
           menuPortalTarget={document.body}
           styles={{ menuPortal: (base) => ({ ...base, zIndex: 9999 }) }}
         />
@@ -230,27 +268,30 @@ console.log (JSON.stringify(GroupDragRowData) ,"GroupDragRowData");
   const handleSourceChange = (selectedOption) => {
     setFieldValue("Source", selectedOption);
     dispatch(UpdateSource(selectedOption));
+    validateField("Source");
   };
 
   const handleEquipmentChange = (selectedOption) => {
     setFieldValue("equipments", selectedOption);
-    SettagSelction(true);
+    console.log(values.Source.value, "values.Source.value");
+    if (values.Source && values.Source.value) {
+      SettagSelction(true);
+    }
+
     dispatch({
       type: "RMS/UpdateEquipment",
       payload: selectedOption,
       target: "RecipeTemplate",
     });
+    validateField("equipments");
   };
 
   const handleDetailInputType = (selectedOption) => {
     values.DetailInputType = selectedOption;
-
-    handleSubmit();
   };
 
   const handleInputChange = (selectedOption) => {
     values.InputType = selectedOption;
-    handleSubmit();
   };
   const CheckhandleChange = () => {
     setIsChecked(!isChecked);
@@ -264,42 +305,52 @@ console.log (JSON.stringify(GroupDragRowData) ,"GroupDragRowData");
   };
 
   const handleSelectedTagsSubmit = () => {
-    // const selectedRowsData = selectedTags.map((id) =>
-    //   TagSlectionrows.find((row) => row.id === id)
-    // );
-    // console.log(selectedRowsData, "Tag selected rows data");
-
+    // Get the currently selected rows' data
     const selectedRowsData = selectedTags.map((id) =>
       TagRowData.find((row) => row.TagId === id)
     );
 
-    setSelectedTagsData(selectedRowsData);
+    // Combine the previous and new selected data
+    const combinedData = [...selectedTagsData, ...selectedRowsData];
+
+    // Remove duplicates based on TagId
+    const uniqueData = Array.from(
+      new Set(combinedData.map((row) => row.TagId))
+    ).map((id) => combinedData.find((row) => row.TagId === id));
+
+    // Update the state
+    setSelectedTagsData(uniqueData);
     SettagSelction(false);
-    dispatch(UpdateSelectedTags(selectedRowsData));
+    dispatch(UpdateSelectedTags(uniqueData));
+  };
+  const handleDeleteRow = (tagId) => {
+    const updatedData = selectedTagsData.filter((row) => row.TagId !== tagId);
+    setSelectedTagsData(updatedData);
+    dispatch(UpdateSelectedTags(updatedData));
   };
 
-  const handleRowSelectionChange = (selectionModel,row) => {
-    console.log(row,"selectionrow");
+  const handleRowSelectionChange = (selectionModel, row) => {
+    console.log(row, "selectionrow");
     setSelectedTags(selectionModel);
-  
   };
   const Addproperties = () => {
     console.log(selectedTagsData, "selectedTagsData1");
-    console.log(AddPropeties,"selectedTagsData1"); // Make sure AddPropeties is defined and has the correct value
+    console.log(AddPropeties, "selectedTagsData1"); // Make sure AddPropeties is defined and has the correct value
     const PropertyData = selectedTagsData.map((tag) => {
-        if (tag.TagId === AddPropeties) {
-            return {
-                ...tag,
-                values,
-            };
-        } else {
-            return tag; // Return the original tag if the condition is not met
-        }
+      if (tag.TagId === AddPropeties) {
+        return {
+          ...tag,
+          values,
+          colors: "#70d8bd",
+        };
+      } else {
+        return tag; // Return the original tag if the condition is not met
+      }
     });
     setSelectedTagsData(PropertyData);
-    dispatch(AddPropertyRowData(PropertyData))
+    dispatch(AddPropertyRowData(PropertyData));
     console.log(selectedTagsData, "selectedTagsData");
-};
+  };
 
   const handleFileChange = (e) => {
     const file = e.target.files[0];
@@ -308,7 +359,6 @@ console.log (JSON.stringify(GroupDragRowData) ,"GroupDragRowData");
     values.UploadPicture = file;
   };
 
- 
   // Save Template api
 
   const TemplateBody = {
@@ -336,11 +386,10 @@ console.log (JSON.stringify(GroupDragRowData) ,"GroupDragRowData");
         // Add more properties if needed
       },
     })),
-    GroupingData:GroupDragRowData.map((Row)=>({
-      GroupingId:Row?.targetStatus,
-      GroupData:Row?.draggedItem
-
-    }))
+    GroupingData: GroupDragRowData.map((Row) => ({
+      GroupingId: Row?.targetStatus,
+      GroupData: Row?.draggedItem,
+    })),
   };
 
   const { postData, error: Saveerror, data: saveData } = useApiPost();
@@ -360,10 +409,51 @@ console.log (JSON.stringify(GroupDragRowData) ,"GroupDragRowData");
   const TableWidth = ControlTypeValue != 0 ? "70%" : "100%";
   console.log(TableWidth, "TableWidth");
   console.log(values.controlType, "");
-  console.log(TemplateBody,"TemplateBody");
+  console.log(TemplateBody, "TemplateBody");
+  console.log(JSON.stringify(selectedTagsData), "selectedTagsDataui");
   return (
     <Box marginLeft="20px">
-      <Form.Group
+      {TemplateShow ? (
+        <Box style={{ display: "flex", marginTop: "-6%", marginLeft: "22%" }}>
+          <Header subtitle="Template Name :" />{" "}
+          <Header subtitle={values.TemplateName} />{" "}
+          <ModeEditOutlineIcon onClick={() => setTemplateShow(false)} />
+        </Box>
+      ) : (
+        <Form.Group
+          className="mb-2"
+          style={{ display: "flex", marginTop: "-6%", marginLeft: "22%" }}
+        >
+          <Form.Label className="lblHdrclass required">
+            Template Name
+          </Form.Label>
+          <Col sm="5" style={{ marginTop: "-1%" }}>
+            <Form.Control
+              width="50%"
+              type="text"
+              name="TemplateName"
+              placeholder="Template Name"
+              autoComplete="off"
+              value={values.TemplateName}
+              onChange={handleChange}
+            />
+            {errors.TemplateName ? (
+              <div
+                style={{
+                  color: "red",
+                  paddingBottom: 10,
+                  fontWeight: "500",
+                }}
+              >
+                {errors.TemplateName}
+              </div>
+            ) : (
+              ""
+            )}
+          </Col>
+        </Form.Group>
+      )}
+      {/* <Form.Group
         className="mb-2"
         style={{ display: "flex", marginTop: "-6%", marginLeft: "22%" }}
       >
@@ -392,7 +482,7 @@ console.log (JSON.stringify(GroupDragRowData) ,"GroupDragRowData");
             ""
           )}
         </Col>
-      </Form.Group>
+      </Form.Group> */}
 
       <Box sx={{ width: "100%", marginLeft: "-80px", marginBottom: "-30px" }}>
         <Stepper activeStep={ActiveStep} alternativeLabel>
@@ -601,7 +691,7 @@ console.log (JSON.stringify(GroupDragRowData) ,"GroupDragRowData");
                 <div style={{ height: 350, width: "100%" }}>
                   <DataGrid
                     rows={selectedTagsData}
-                    columns={columns}
+                    columns={Tagcolumns}
                     pageSize={5}
                     getRowId={getRowId}
                   />
@@ -618,7 +708,19 @@ console.log (JSON.stringify(GroupDragRowData) ,"GroupDragRowData");
                     marginRight: "7%",
                   }}
                   onClick={() => {
-                    setActiveStep(1);
+                    if (
+                      values.TemplateName != "" &&
+                      values.equipments.value &&
+                      values.Source.value != 0
+                    ) {
+                      setActiveStep(1);
+
+                      setTemplateShow(true);
+                    }
+                    console.log(
+                      values.equipments.value,
+                      "values.equipments.value"
+                    );
                   }}
                 >
                   Next
@@ -658,43 +760,42 @@ console.log (JSON.stringify(GroupDragRowData) ,"GroupDragRowData");
                 </Box>
 
                 <Box>
-                  <h5 style={{ color: "#70d8bd" }}>Selected Tags</h5>
-                  <Box
-                    display="flex"
-                    justifyContent="space-between"
-                    marginTop="-70px"
-                    marginRight="70px"
-                    position="relative"
-                  ></Box>
+                  <h5 style={{ color: "#70d8bd" }}>Selected Tags </h5>
+                 
 
                   <Box display="flex" justifyContent="end" marginRight="32%">
-                    <Header
-                      subtitle="List View"
-                      style={{ margin: "0 10px 0 10px" }}
-                    />
-                    <Form.Check
-                      type="switch"
-                      style={{ margin: "7px" }}
-                      id="custom-switch"
-                      checked={isChecked}
-                      onChange={CheckhandleChange}
-                    />
+                    <Box display="flex" marginRight="25%" marginTop="-8%">
+                      <Header
+                        subtitle="List View"
+                        style={{ margin: "0 10px 0 10px" }}
+                      />
+                      <Form.Check
+                        type="switch"
+                        style={{ margin: "7px" }}
+                        id="custom-switch"
+                        checked={isChecked}
+                        onChange={CheckhandleChange}
+                      />
 
-                    <Header
-                      subtitle="Detail View"
-                      style={{ margin: "0 10px 0 10px" }}
-                    />
+                      <Header
+                        subtitle="Detail View"
+                        style={{ margin: "0 10px 0 10px" }}
+                      />
+                    </Box>
                   </Box>
                   {isChecked ? (
                     <>
-                      <Box height="50vh" overflow="auto">
-                        {selectedTagsData.map((Row) => (
-                          <DeatilView BgColor="#70d8bd" TagId="1" data={Row} />
-                        ))}
-                        {/* <DeatilView BgColor="#70d8bd" TagId="1" />
-                        <DeatilView BgColor="orange" TagId="2" />
-                        <DeatilView BgColor="Red" TagId="3" />
-                        <DeatilView BgColor="grey" TagId="4" /> */}
+                      <Box height="54vh" overflow="auto">
+                        {selectedTagsData.map((Row) => {
+                          const BgColor = Row.colors ? Row.colors : "red";
+                          return (
+                            <DeatilView
+                              BgColor={BgColor}
+                              TagId={Row.TagId}
+                              data={Row}
+                            />
+                          );
+                        })}
                       </Box>
 
                       <Box>
@@ -707,12 +808,9 @@ console.log (JSON.stringify(GroupDragRowData) ,"GroupDragRowData");
                           <Button
                             style={{ margin: "10px" }}
                             onClick={() => {
-                              setActiveStep(2);
+                              setActiveStep(5);
                             }}
                           >
-                            Validate
-                          </Button>
-                          <Button style={{ margin: "10px" }}>
                             Skip Review{" "}
                           </Button>
                           <Button
@@ -747,147 +845,28 @@ console.log (JSON.stringify(GroupDragRowData) ,"GroupDragRowData");
                               width="30%"
                               className="ScrollContainer3"
                             >
-                              <Form
-                                onSubmit={handleSubmit}
-                                style={{ marginBottom: "20px" }}
-                              >
+                              <Form style={{ marginBottom: "20px" }}>
                                 <Header subtitle="Properties" />
                                 <hr />
-                                {ControlTypeValue &&
-                                  ControlTypeValue === 1 && (
-                                    <>
-                                      <Form.Group as={Row}>
-                                        <Form.Label className="lblHdrclass required">
-                                          Unit of Measure
-                                        </Form.Label>
-                                        <Form.Control
-                                          style={{ marginLeft: "10px" }}
-                                          type="text"
-                                          name="UnitofMeasure"
-                                          placeholder="Enter Unit of Measure"
-                                          value={values.UnitofMeasure}
-                                          autoComplete="off"
-                                          onChange={handleChange}
-                                          maxLength={30}
-                                        />
-                                        {errors.UnitofMeasure && (
-                                          <div
-                                            style={{
-                                              color: "red",
-                                              paddingBottom: 10,
-                                              fontWeight: "500",
-                                            }}
-                                          >
-                                            {errors.UnitofMeasure}
-                                          </div>
-                                        )}
-                                      </Form.Group>
-                                      <Form.Group as={Row}>
-                                        <Form.Label className="lblHdrclass required">
-                                          Number of Decimal Places
-                                        </Form.Label>
-                                        <Form.Control
-                                          style={{ marginLeft: "10px" }}
-                                          type="text"
-                                          name="DecimalPlaces"
-                                          placeholder="Enter Number of Decimal Places"
-                                          value={values.DecimalPlaces}
-                                          autoComplete="off"
-                                          onChange={handleChange}
-                                          maxLength={30}
-                                        />
-                                        {errors.DecimalPlaces && (
-                                          <div
-                                            style={{
-                                              color: "red",
-                                              paddingBottom: 10,
-                                              fontWeight: "500",
-                                            }}
-                                          >
-                                            {errors.DecimalPlaces}
-                                          </div>
-                                        )}
-                                      </Form.Group>
-                                      <Form.Group as={Row}>
-                                        <Form.Label className="lblHdrclass required">
-                                          Minimum Value
-                                        </Form.Label>
-                                        <Form.Control
-                                          style={{ marginLeft: "10px" }}
-                                          type="text"
-                                          name="MinimumValue"
-                                          placeholder="Enter Minimum Value"
-                                          value={values.MinimumValue}
-                                          autoComplete="off"
-                                          onChange={handleChange}
-                                          maxLength={30}
-                                        />
-                                        {errors.MinimumValue && (
-                                          <div
-                                            style={{
-                                              color: "red",
-                                              paddingBottom: 10,
-                                              fontWeight: "500",
-                                            }}
-                                          >
-                                            {errors.MinimumValue}
-                                          </div>
-                                        )}
-                                      </Form.Group>
-                                      <Form.Group as={Row}>
-                                        <Form.Label className="lblHdrclass required">
-                                          Maximum Value
-                                        </Form.Label>
-                                        <Form.Control
-                                          style={{ marginLeft: "10px" }}
-                                          type="text"
-                                          name="Maximumvalue"
-                                          placeholder="Enter Maximum Value"
-                                          value={values.Maximumvalue}
-                                          autoComplete="off"
-                                          onChange={handleChange}
-                                          maxLength={30}
-                                        />
-                                        {errors.Maximumvalue && (
-                                          <div
-                                            style={{
-                                              color: "red",
-                                              paddingBottom: 10,
-                                              fontWeight: "500",
-                                            }}
-                                          >
-                                            {errors.Maximumvalue}
-                                          </div>
-                                        )}
-                                      </Form.Group>
-                                    </>
-                                  )}
-
-                                {ControlTypeValue &&
-                                  ControlTypeValue === 2 && (
-                                    <>
-                                      <Box
-                                        display="flex"
-                                        justifyContent="space-between"
-                                        gap={10}
-                                        marginRight={10}
-                                      >
+                                <Box marginRight={5} marginLeft={2}>
+                                  {ControlTypeValue &&
+                                    ControlTypeValue === 1 && (
+                                      <>
                                         <Form.Group as={Row}>
                                           <Form.Label className="lblHdrclass required">
-                                            Text
+                                            Unit of Measure
                                           </Form.Label>
-
                                           <Form.Control
                                             style={{ marginLeft: "10px" }}
                                             type="text"
-                                            name="DropText"
-                                            placeholder="Enter your description"
-                                            value={values.DropText}
+                                            name="UnitofMeasure"
+                                            placeholder="Enter Unit of Measure"
+                                            value={values.UnitofMeasure}
                                             autoComplete="off"
                                             onChange={handleChange}
                                             maxLength={30}
                                           />
-                                          {errors.DropText && (
+                                          {errors.UnitofMeasure && (
                                             <div
                                               style={{
                                                 color: "red",
@@ -895,76 +874,26 @@ console.log (JSON.stringify(GroupDragRowData) ,"GroupDragRowData");
                                                 fontWeight: "500",
                                               }}
                                             >
-                                              {errors.DropText}
-                                            </div>
-                                          )}
-                                        </Form.Group>{" "}
-                                        <Form.Group as={Row}>
-                                          <Form.Label className="lblHdrclass required">
-                                            Value
-                                          </Form.Label>
-
-                                          <Form.Control
-                                            style={{ marginLeft: "10px" }}
-                                            type="text"
-                                            name="DropValue"
-                                            placeholder="Enter your Value"
-                                            value={values.DropValue}
-                                            autoComplete="off"
-                                            onChange={handleChange}
-                                            maxLength={30}
-                                          />
-                                          {errors.DropValue && (
-                                            <div
-                                              style={{
-                                                color: "red",
-                                                paddingBottom: 10,
-                                                fontWeight: "500",
-                                              }}
-                                            >
-                                              {errors.DropValue}
+                                              {errors.UnitofMeasure}
                                             </div>
                                           )}
                                         </Form.Group>
-                                      </Box>
-                                      <Box
-                                        display="flex"
-                                        justifyContent="end"
-                                        gap={2}
-                                        marginRight="10px"
-                                      >
-                                        <AddCircleIcon
-                                          style={{ color: "green" }}
-                                        />
-                                        <DeleteIcon style={{ color: "red" }} />
-                                      </Box>
-                                    </>
-                                  )}
-                                {ControlTypeValue &&
-                                  ControlTypeValue === 3 && (
-                                    <>
-                                      <Box
-                                        display="flex"
-                                        justifyContent="space-between"
-                                        gap={10}
-                                        marginRight={10}
-                                      >
                                         <Form.Group as={Row}>
                                           <Form.Label className="lblHdrclass required">
-                                            True Text
+                                            Number of Decimal Places
                                           </Form.Label>
-
                                           <Form.Control
                                             style={{ marginLeft: "10px" }}
-                                            type="text"
-                                            name="TrueText"
-                                            placeholder="Enter your description"
-                                            value={values.TrueText}
+                                            type="number"
+                                            name="DecimalPlaces"
+                                            placeholder="Select Number of Decimal Places"
+                                            value={values.DecimalPlaces}
                                             autoComplete="off"
                                             onChange={handleChange}
-                                            maxLength={30}
+                                            min={0}
+                                            max={30}
                                           />
-                                          {errors.TrueText && (
+                                          {errors.DecimalPlaces && (
                                             <div
                                               style={{
                                                 color: "red",
@@ -972,60 +901,25 @@ console.log (JSON.stringify(GroupDragRowData) ,"GroupDragRowData");
                                                 fontWeight: "500",
                                               }}
                                             >
-                                              {errors.TrueText}
-                                            </div>
-                                          )}
-                                        </Form.Group>{" "}
-                                        <Form.Group as={Row}>
-                                          <Form.Label className="lblHdrclass required">
-                                            Value
-                                          </Form.Label>
-
-                                          <Form.Control
-                                            style={{ marginLeft: "10px" }}
-                                            type="text"
-                                            name="TrueValues"
-                                            placeholder="Enter your Value"
-                                            value={values.TrueValues}
-                                            autoComplete="off"
-                                            onChange={handleChange}
-                                            maxLength={30}
-                                          />
-                                          {errors.TrueValues && (
-                                            <div
-                                              style={{
-                                                color: "red",
-                                                paddingBottom: 10,
-                                                fontWeight: "500",
-                                              }}
-                                            >
-                                              {errors.TrueValues}
+                                              {errors.DecimalPlaces}
                                             </div>
                                           )}
                                         </Form.Group>
-                                      </Box>
-                                      <Box
-                                        display="flex"
-                                        justifyContent="space-between"
-                                        gap={10}
-                                        marginRight={10}
-                                      >
                                         <Form.Group as={Row}>
                                           <Form.Label className="lblHdrclass required">
-                                            False Text
+                                            Minimum Value
                                           </Form.Label>
-
                                           <Form.Control
                                             style={{ marginLeft: "10px" }}
                                             type="text"
-                                            name="FalseText"
-                                            placeholder="Enter your description"
-                                            value={values.FalseText}
+                                            name="MinimumValue"
+                                            placeholder="Enter Minimum Value"
+                                            value={values.MinimumValue}
                                             autoComplete="off"
                                             onChange={handleChange}
                                             maxLength={30}
                                           />
-                                          {errors.FalseText && (
+                                          {errors.MinimumValue && (
                                             <div
                                               style={{
                                                 color: "red",
@@ -1033,146 +927,247 @@ console.log (JSON.stringify(GroupDragRowData) ,"GroupDragRowData");
                                                 fontWeight: "500",
                                               }}
                                             >
-                                              {errors.FalseText}
-                                            </div>
-                                          )}
-                                        </Form.Group>{" "}
-                                        <Form.Group as={Row}>
-                                          <Form.Label className="lblHdrclass required">
-                                            Value
-                                          </Form.Label>
-
-                                          <Form.Control
-                                            style={{ marginLeft: "10px" }}
-                                            type="text"
-                                            name="FalseValues"
-                                            placeholder="Enter your Value"
-                                            value={values.FalseValues}
-                                            autoComplete="off"
-                                            onChange={handleChange}
-                                            maxLength={30}
-                                          />
-                                          {errors.FalseValues && (
-                                            <div
-                                              style={{
-                                                color: "red",
-                                                paddingBottom: 10,
-                                                fontWeight: "500",
-                                              }}
-                                            >
-                                              {errors.FalseValues}
+                                              {errors.MinimumValue}
                                             </div>
                                           )}
                                         </Form.Group>
-                                      </Box>
-                                    </>
-                                  )}
+                                        <Form.Group as={Row}>
+                                          <Form.Label className="lblHdrclass required">
+                                            Maximum Value
+                                          </Form.Label>
+                                          <Form.Control
+                                            style={{ marginLeft: "10px" }}
+                                            type="text"
+                                            name="Maximumvalue"
+                                            placeholder="Enter Maximum Value"
+                                            value={values.Maximumvalue}
+                                            autoComplete="off"
+                                            onChange={handleChange}
+                                            maxLength={30}
+                                          />
+                                          {errors.Maximumvalue && (
+                                            <div
+                                              style={{
+                                                color: "red",
+                                                paddingBottom: 10,
+                                                fontWeight: "500",
+                                              }}
+                                            >
+                                              {errors.Maximumvalue}
+                                            </div>
+                                          )}
+                                        </Form.Group>
+                                      </>
+                                    )}
 
-                                {/* <Form.Group as={Row} >
-                              <Form.Label className="lblHdrclass required">
-                                Date of Record
-                              </Form.Label>
+                                  {ControlTypeValue &&
+                                    ControlTypeValue === 2 && (
+                                      <>
+                                        <Box
+                                          display="flex"
+                                          justifyContent="space-between"
+                                          gap={10}
+                                          marginRight={10}
+                                        >
+                                          <Form.Group as={Row}>
+                                            <Form.Label className="lblHdrclass required">
+                                              Text
+                                            </Form.Label>
 
-                              <Form.Control
-                                style={{ marginLeft: "10px" }}
-                                type="date"
-                                name="DateofRecord"
-                                placeholder="Select date of record"
-                                value={values.DateofRecord}
-                                autoComplete="off"
-                                onChange={handleChange}
-                                maxLength={30}
-                              />
-                            </Form.Group>
-                            <Form.Group as={Row} >
-                              <Form.Label className="lblHdrclass required">
-                                Input Type
-                              </Form.Label>
+                                            <Form.Control
+                                              style={{ marginLeft: "10px" }}
+                                              type="text"
+                                              name="DropText"
+                                              placeholder="Enter your description"
+                                              value={values.DropText}
+                                              autoComplete="off"
+                                              onChange={handleChange}
+                                              maxLength={30}
+                                            />
+                                            {errors.DropText && (
+                                              <div
+                                                style={{
+                                                  color: "red",
+                                                  paddingBottom: 10,
+                                                  fontWeight: "500",
+                                                }}
+                                              >
+                                                {errors.DropText}
+                                              </div>
+                                            )}
+                                          </Form.Group>{" "}
+                                          <Form.Group as={Row}>
+                                            <Form.Label className="lblHdrclass required">
+                                              Value
+                                            </Form.Label>
 
-                              <Select
-                                placeholder="Select your input type"
-                                options={ControlOptions}
-                                onChange={handleDetailInputType}
-                                styles={colourStyles}
-                              />
-                            </Form.Group>
-                            <Form.Group as={Row} >
-                              <Form.Label className="lblHdrclass required">
-                                Description
-                              </Form.Label>
+                                            <Form.Control
+                                              style={{ marginLeft: "10px" }}
+                                              type="text"
+                                              name="DropValue"
+                                              placeholder="Enter your Value"
+                                              value={values.DropValue}
+                                              autoComplete="off"
+                                              onChange={handleChange}
+                                              maxLength={30}
+                                            />
+                                            {errors.DropValue && (
+                                              <div
+                                                style={{
+                                                  color: "red",
+                                                  paddingBottom: 10,
+                                                  fontWeight: "500",
+                                                }}
+                                              >
+                                                {errors.DropValue}
+                                              </div>
+                                            )}
+                                          </Form.Group>
+                                        </Box>
+                                        <Box
+                                          display="flex"
+                                          justifyContent="end"
+                                          gap={2}
+                                          marginRight="10px"
+                                        >
+                                          <AddCircleIcon
+                                            style={{ color: "green" }}
+                                          />
+                                          <DeleteIcon
+                                            style={{ color: "red" }}
+                                          />
+                                        </Box>
+                                      </>
+                                    )}
+                                  {ControlTypeValue &&
+                                    ControlTypeValue === 3 && (
+                                      <>
+                                        <Box
+                                          display="flex"
+                                          justifyContent="space-between"
+                                          gap={10}
+                                          marginRight={10}
+                                        >
+                                          <Form.Group as={Row}>
+                                            <Form.Label className="lblHdrclass required">
+                                              True Text
+                                            </Form.Label>
 
-                              <Form.Control
-                                style={{ marginLeft: "10px" }}
-                                type="text"
-                                name="Description"
-                                placeholder="Enter your description"
-                                value={values.Description}
-                                autoComplete="off"
-                                onChange={handleChange}
-                                maxLength={30}
-                              />
-                              {errors.Description ? (
-                                <div
-                                  style={{
-                                    color: "red",
-                                    paddingBottom: 10,
-                                    fontWeight: "500",
-                                  }}
-                                >
-                                  {errors.Description}
-                                </div>
-                              ) : (
-                                ""
-                              )}
-                            </Form.Group>
-                            <Form.Group as={Row} >
-                              <div
-                                className="form-check"
-                                style={{
-                                  marginLeft: "12px",
-                                  fontSize: "14px",
-                                  marginTop: "10px",
-                                }}
-                              >
-                                <input
-                                  type="checkbox"
-                                  className="form-check-input"
-                                  id="exampleCheck1"
-                                  checked={values.AgreetoTerms} // Use checked instead of value for checkbox
-                                  onChange={handleChange} // Use handleChange to update Formik state
-                                  name="AgreetoTerms" // Specify the name of the field
-                                />
-                                <label
-                                  className="form-check-label"
-                                  htmlFor="exampleCheck1" // Use htmlFor instead of for for label
-                                >
-                                  I agree to the terms and conditions
-                                </label>
-                              </div>
-                              {errors.AgreetoTerms && (
-                                <div
-                                  style={{
-                                    color: "red",
-                                    paddingBottom: 10,
-                                    fontWeight: "500",
-                                  }}
-                                >
-                                  {errors.AgreetoTerms}
-                                </div>
-                              )}
-                            </Form.Group>
+                                            <Form.Control
+                                              style={{ marginLeft: "10px" }}
+                                              type="text"
+                                              name="TrueText"
+                                              placeholder="Enter your description"
+                                              value={values.TrueText}
+                                              autoComplete="off"
+                                              onChange={handleChange}
+                                              maxLength={30}
+                                            />
+                                            {errors.TrueText && (
+                                              <div
+                                                style={{
+                                                  color: "red",
+                                                  paddingBottom: 10,
+                                                  fontWeight: "500",
+                                                }}
+                                              >
+                                                {errors.TrueText}
+                                              </div>
+                                            )}
+                                          </Form.Group>{" "}
+                                          <Form.Group as={Row}>
+                                            <Form.Label className="lblHdrclass required">
+                                              Value
+                                            </Form.Label>
 
-                            <Form.Group as={Row} controlId="UploadPicture">
-                              <Form.Label className="lblHdrclass required">
-                                Upload Picture
-                              </Form.Label>
-                              <Form.Control
-                                style={{ marginLeft: "10px" }}
-                                type="file"
-                                name="UploadPicture"
-                                onChange={(e) => handleFileChange(e)}
-                              />
-                            </Form.Group> */}
+                                            <Form.Control
+                                              style={{ marginLeft: "10px" }}
+                                              type="text"
+                                              name="TrueValues"
+                                              placeholder="Enter your Value"
+                                              value={values.TrueValues}
+                                              autoComplete="off"
+                                              onChange={handleChange}
+                                              maxLength={30}
+                                            />
+                                            {errors.TrueValues && (
+                                              <div
+                                                style={{
+                                                  color: "red",
+                                                  paddingBottom: 10,
+                                                  fontWeight: "500",
+                                                }}
+                                              >
+                                                {errors.TrueValues}
+                                              </div>
+                                            )}
+                                          </Form.Group>
+                                        </Box>
+                                        <Box
+                                          display="flex"
+                                          justifyContent="space-between"
+                                          gap={10}
+                                          marginRight={10}
+                                        >
+                                          <Form.Group as={Row}>
+                                            <Form.Label className="lblHdrclass required">
+                                              False Text
+                                            </Form.Label>
+
+                                            <Form.Control
+                                              style={{ marginLeft: "10px" }}
+                                              type="text"
+                                              name="FalseText"
+                                              placeholder="Enter your description"
+                                              value={values.FalseText}
+                                              autoComplete="off"
+                                              onChange={handleChange}
+                                              maxLength={30}
+                                            />
+                                            {errors.FalseText && (
+                                              <div
+                                                style={{
+                                                  color: "red",
+                                                  paddingBottom: 10,
+                                                  fontWeight: "500",
+                                                }}
+                                              >
+                                                {errors.FalseText}
+                                              </div>
+                                            )}
+                                          </Form.Group>{" "}
+                                          <Form.Group as={Row}>
+                                            <Form.Label className="lblHdrclass required">
+                                              Value
+                                            </Form.Label>
+
+                                            <Form.Control
+                                              style={{ marginLeft: "10px" }}
+                                              type="text"
+                                              name="FalseValues"
+                                              placeholder="Enter your Value"
+                                              value={values.FalseValues}
+                                              autoComplete="off"
+                                              onChange={handleChange}
+                                              maxLength={30}
+                                            />
+                                            {errors.FalseValues && (
+                                              <div
+                                                style={{
+                                                  color: "red",
+                                                  paddingBottom: 10,
+                                                  fontWeight: "500",
+                                                }}
+                                              >
+                                                {errors.FalseValues}
+                                              </div>
+                                            )}
+                                          </Form.Group>
+                                        </Box>
+                                      </>
+                                    )}
+                                </Box>
+                               
                               </Form>
                             </Box>
                           </>
@@ -1251,6 +1246,7 @@ console.log (JSON.stringify(GroupDragRowData) ,"GroupDragRowData");
                   ></Box>
 
                   <Box display="flex" justifyContent="end" marginRight="32%">
+                  <Box display="flex" marginRight="13%" marginTop="4%">
                     <Header
                       subtitle="List View"
                       style={{ margin: "0 10px 0 10px" }}
@@ -1267,16 +1263,18 @@ console.log (JSON.stringify(GroupDragRowData) ,"GroupDragRowData");
                       subtitle="Detail View"
                       style={{ margin: "0 10px 0 10px" }}
                     />
+                    </Box>
                     {GroupChecked && (
                       <Button
                         variant="success"
                         onClick={() => setAddGroup(AddGroup + 1)}
                         style={{
                           position: "absolute",
-                          width: "100px",
+                          width: "50px",
                           height: "40px",
                           alignItems: "center",
-                          marginRight: "-20%",
+                          marginRight: "3%",
+                          marginTop:"2%"
                         }}
                       >
                         Add group
@@ -1289,7 +1287,7 @@ console.log (JSON.stringify(GroupDragRowData) ,"GroupDragRowData");
                         className="ScrollContainer3"
                         border="1px dotted"
                         padding="10px"
-                        marginTop="30px"
+                        marginTop="-20px"
                       >
                         <GroupRowDrag AddGroup={AddGroup} />
                       </Box>
@@ -1337,30 +1335,144 @@ console.log (JSON.stringify(GroupDragRowData) ,"GroupDragRowData");
                               width="30%"
                             >
                               <Form
-                                onSubmit={handleSubmit}
                                 style={{ marginBottom: "20px" }}
                                 className="ScrollContainer3"
                               >
                                 <Header subtitle="Properties" />
                                 <hr />
-                                {ControlTypeValue &&
-                                  ControlTypeValue === 1 && (
-                                    <>
+                                {ControlTypeValue && ControlTypeValue === 1 && (
+                                  <>
+                                    <Form.Group as={Row}>
+                                      <Form.Label className="lblHdrclass required">
+                                        Unit of Measure
+                                      </Form.Label>
+                                      <Form.Control
+                                        style={{ marginLeft: "10px" }}
+                                        type="text"
+                                        name="UnitofMeasure"
+                                        placeholder="Enter Unit of Measure"
+                                        value={values.UnitofMeasure}
+                                        autoComplete="off"
+                                        onChange={handleChange}
+                                        maxLength={30}
+                                      />
+                                      {errors.UnitofMeasure && (
+                                        <div
+                                          style={{
+                                            color: "red",
+                                            paddingBottom: 10,
+                                            fontWeight: "500",
+                                          }}
+                                        >
+                                          {errors.UnitofMeasure}
+                                        </div>
+                                      )}
+                                    </Form.Group>
+                                    <Form.Group as={Row}>
+                                      <Form.Label className="lblHdrclass required">
+                                        Number of Decimal Places
+                                      </Form.Label>
+                                      <Form.Control
+                                        style={{ marginLeft: "10px" }}
+                                        type="text"
+                                        name="DecimalPlaces"
+                                        placeholder="Enter Number of Decimal Places"
+                                        value={values.DecimalPlaces}
+                                        autoComplete="off"
+                                        onChange={handleChange}
+                                        maxLength={30}
+                                      />
+                                      {errors.DecimalPlaces && (
+                                        <div
+                                          style={{
+                                            color: "red",
+                                            paddingBottom: 10,
+                                            fontWeight: "500",
+                                          }}
+                                        >
+                                          {errors.DecimalPlaces}
+                                        </div>
+                                      )}
+                                    </Form.Group>
+                                    <Form.Group as={Row}>
+                                      <Form.Label className="lblHdrclass required">
+                                        Minimum Value
+                                      </Form.Label>
+                                      <Form.Control
+                                        style={{ marginLeft: "10px" }}
+                                        type="text"
+                                        name="MinimumValue"
+                                        placeholder="Enter Minimum Value"
+                                        value={values.MinimumValue}
+                                        autoComplete="off"
+                                        onChange={handleChange}
+                                        maxLength={30}
+                                      />
+                                      {errors.MinimumValue && (
+                                        <div
+                                          style={{
+                                            color: "red",
+                                            paddingBottom: 10,
+                                            fontWeight: "500",
+                                          }}
+                                        >
+                                          {errors.MinimumValue}
+                                        </div>
+                                      )}
+                                    </Form.Group>
+                                    <Form.Group as={Row}>
+                                      <Form.Label className="lblHdrclass required">
+                                        Maximum Value
+                                      </Form.Label>
+                                      <Form.Control
+                                        style={{ marginLeft: "10px" }}
+                                        type="text"
+                                        name="Maximumvalue"
+                                        placeholder="Enter Maximum Value"
+                                        value={values.Maximumvalue}
+                                        autoComplete="off"
+                                        onChange={handleChange}
+                                        maxLength={30}
+                                      />
+                                      {errors.Maximumvalue && (
+                                        <div
+                                          style={{
+                                            color: "red",
+                                            paddingBottom: 10,
+                                            fontWeight: "500",
+                                          }}
+                                        >
+                                          {errors.Maximumvalue}
+                                        </div>
+                                      )}
+                                    </Form.Group>
+                                  </>
+                                )}
+
+                                {ControlTypeValue && ControlTypeValue === 2 && (
+                                  <>
+                                    <Box
+                                      display="flex"
+                                      justifyContent="space-between"
+                                      gap={10}
+                                      marginRight={10}
+                                    >
                                       <Form.Group as={Row}>
                                         <Form.Label className="lblHdrclass required">
-                                          Unit of Measure
+                                          Text
                                         </Form.Label>
+
                                         <Form.Control
                                           style={{ marginLeft: "10px" }}
                                           type="text"
-                                          name="UnitofMeasure"
-                                          placeholder="Enter Unit of Measure"
-                                          value={values.UnitofMeasure}
+                                          name="DropText"
+                                          placeholder="Enter your description"
+                                          value={values.DropText}
                                           autoComplete="off"
                                           onChange={handleChange}
                                           maxLength={30}
                                         />
-                                        {errors.UnitofMeasure && (
+                                        {errors.DropText && (
                                           <div
                                             style={{
                                               color: "red",
@@ -1368,25 +1480,26 @@ console.log (JSON.stringify(GroupDragRowData) ,"GroupDragRowData");
                                               fontWeight: "500",
                                             }}
                                           >
-                                            {errors.UnitofMeasure}
+                                            {errors.DropText}
                                           </div>
                                         )}
-                                      </Form.Group>
+                                      </Form.Group>{" "}
                                       <Form.Group as={Row}>
                                         <Form.Label className="lblHdrclass required">
-                                          Number of Decimal Places
+                                          Value
                                         </Form.Label>
+
                                         <Form.Control
                                           style={{ marginLeft: "10px" }}
                                           type="text"
-                                          name="DecimalPlaces"
-                                          placeholder="Enter Number of Decimal Places"
-                                          value={values.DecimalPlaces}
+                                          name="DropValue"
+                                          placeholder="Enter your Value"
+                                          value={values.DropValue}
                                           autoComplete="off"
                                           onChange={handleChange}
                                           maxLength={30}
                                         />
-                                        {errors.DecimalPlaces && (
+                                        {errors.DropValue && (
                                           <div
                                             style={{
                                               color: "red",
@@ -1394,25 +1507,48 @@ console.log (JSON.stringify(GroupDragRowData) ,"GroupDragRowData");
                                               fontWeight: "500",
                                             }}
                                           >
-                                            {errors.DecimalPlaces}
+                                            {errors.DropValue}
                                           </div>
                                         )}
                                       </Form.Group>
+                                    </Box>
+                                    <Box
+                                      display="flex"
+                                      justifyContent="end"
+                                      gap={2}
+                                      marginRight="10px"
+                                    >
+                                      <AddCircleIcon
+                                        style={{ color: "green" }}
+                                      />
+                                      <DeleteIcon style={{ color: "red" }} />
+                                    </Box>
+                                  </>
+                                )}
+                                {ControlTypeValue && ControlTypeValue === 3 && (
+                                  <>
+                                    <Box
+                                      display="flex"
+                                      justifyContent="space-between"
+                                      gap={10}
+                                      marginRight={10}
+                                    >
                                       <Form.Group as={Row}>
                                         <Form.Label className="lblHdrclass required">
-                                          Minimum Value
+                                          True Text
                                         </Form.Label>
+
                                         <Form.Control
                                           style={{ marginLeft: "10px" }}
                                           type="text"
-                                          name="MinimumValue"
-                                          placeholder="Enter Minimum Value"
-                                          value={values.MinimumValue}
+                                          name="TrueText"
+                                          placeholder="Enter your description"
+                                          value={values.TrueText}
                                           autoComplete="off"
                                           onChange={handleChange}
                                           maxLength={30}
                                         />
-                                        {errors.MinimumValue && (
+                                        {errors.TrueText && (
                                           <div
                                             style={{
                                               color: "red",
@@ -1420,25 +1556,26 @@ console.log (JSON.stringify(GroupDragRowData) ,"GroupDragRowData");
                                               fontWeight: "500",
                                             }}
                                           >
-                                            {errors.MinimumValue}
+                                            {errors.TrueText}
                                           </div>
                                         )}
-                                      </Form.Group>
+                                      </Form.Group>{" "}
                                       <Form.Group as={Row}>
                                         <Form.Label className="lblHdrclass required">
-                                          Maximum Value
+                                          Value
                                         </Form.Label>
+
                                         <Form.Control
                                           style={{ marginLeft: "10px" }}
                                           type="text"
-                                          name="Maximumvalue"
-                                          placeholder="Enter Maximum Value"
-                                          value={values.Maximumvalue}
+                                          name="TrueValues"
+                                          placeholder="Enter your Value"
+                                          value={values.TrueValues}
                                           autoComplete="off"
                                           onChange={handleChange}
                                           maxLength={30}
                                         />
-                                        {errors.Maximumvalue && (
+                                        {errors.TrueValues && (
                                           <div
                                             style={{
                                               color: "red",
@@ -1446,217 +1583,74 @@ console.log (JSON.stringify(GroupDragRowData) ,"GroupDragRowData");
                                               fontWeight: "500",
                                             }}
                                           >
-                                            {errors.Maximumvalue}
+                                            {errors.TrueValues}
                                           </div>
                                         )}
                                       </Form.Group>
-                                    </>
-                                  )}
+                                    </Box>
+                                    <Box
+                                      display="flex"
+                                      justifyContent="space-between"
+                                      gap={10}
+                                      marginRight={10}
+                                    >
+                                      <Form.Group as={Row}>
+                                        <Form.Label className="lblHdrclass required">
+                                          False Text
+                                        </Form.Label>
 
-                                {ControlTypeValue &&
-                                  ControlTypeValue === 2 && (
-                                    <>
-                                      <Box
-                                        display="flex"
-                                        justifyContent="space-between"
-                                        gap={10}
-                                        marginRight={10}
-                                      >
-                                        <Form.Group as={Row}>
-                                          <Form.Label className="lblHdrclass required">
-                                            Text
-                                          </Form.Label>
-
-                                          <Form.Control
-                                            style={{ marginLeft: "10px" }}
-                                            type="text"
-                                            name="DropText"
-                                            placeholder="Enter your description"
-                                            value={values.DropText}
-                                            autoComplete="off"
-                                            onChange={handleChange}
-                                            maxLength={30}
-                                          />
-                                          {errors.DropText && (
-                                            <div
-                                              style={{
-                                                color: "red",
-                                                paddingBottom: 10,
-                                                fontWeight: "500",
-                                              }}
-                                            >
-                                              {errors.DropText}
-                                            </div>
-                                          )}
-                                        </Form.Group>{" "}
-                                        <Form.Group as={Row}>
-                                          <Form.Label className="lblHdrclass required">
-                                            Value
-                                          </Form.Label>
-
-                                          <Form.Control
-                                            style={{ marginLeft: "10px" }}
-                                            type="text"
-                                            name="DropValue"
-                                            placeholder="Enter your Value"
-                                            value={values.DropValue}
-                                            autoComplete="off"
-                                            onChange={handleChange}
-                                            maxLength={30}
-                                          />
-                                          {errors.DropValue && (
-                                            <div
-                                              style={{
-                                                color: "red",
-                                                paddingBottom: 10,
-                                                fontWeight: "500",
-                                              }}
-                                            >
-                                              {errors.DropValue}
-                                            </div>
-                                          )}
-                                        </Form.Group>
-                                      </Box>
-                                      <Box
-                                        display="flex"
-                                        justifyContent="end"
-                                        gap={2}
-                                        marginRight="10px"
-                                      >
-                                        <AddCircleIcon
-                                          style={{ color: "green" }}
+                                        <Form.Control
+                                          style={{ marginLeft: "10px" }}
+                                          type="text"
+                                          name="FalseText"
+                                          placeholder="Enter your description"
+                                          value={values.FalseText}
+                                          autoComplete="off"
+                                          onChange={handleChange}
+                                          maxLength={30}
                                         />
-                                        <DeleteIcon style={{ color: "red" }} />
-                                      </Box>
-                                    </>
-                                  )}
-                                {ControlTypeValue &&
-                                  ControlTypeValue === 3 && (
-                                    <>
-                                      <Box
-                                        display="flex"
-                                        justifyContent="space-between"
-                                        gap={10}
-                                        marginRight={10}
-                                      >
-                                        <Form.Group as={Row}>
-                                          <Form.Label className="lblHdrclass required">
-                                            True Text
-                                          </Form.Label>
+                                        {errors.FalseText && (
+                                          <div
+                                            style={{
+                                              color: "red",
+                                              paddingBottom: 10,
+                                              fontWeight: "500",
+                                            }}
+                                          >
+                                            {errors.FalseText}
+                                          </div>
+                                        )}
+                                      </Form.Group>{" "}
+                                      <Form.Group as={Row}>
+                                        <Form.Label className="lblHdrclass required">
+                                          Value
+                                        </Form.Label>
 
-                                          <Form.Control
-                                            style={{ marginLeft: "10px" }}
-                                            type="text"
-                                            name="TrueText"
-                                            placeholder="Enter your description"
-                                            value={values.TrueText}
-                                            autoComplete="off"
-                                            onChange={handleChange}
-                                            maxLength={30}
-                                          />
-                                          {errors.TrueText && (
-                                            <div
-                                              style={{
-                                                color: "red",
-                                                paddingBottom: 10,
-                                                fontWeight: "500",
-                                              }}
-                                            >
-                                              {errors.TrueText}
-                                            </div>
-                                          )}
-                                        </Form.Group>{" "}
-                                        <Form.Group as={Row}>
-                                          <Form.Label className="lblHdrclass required">
-                                            Value
-                                          </Form.Label>
-
-                                          <Form.Control
-                                            style={{ marginLeft: "10px" }}
-                                            type="text"
-                                            name="TrueValues"
-                                            placeholder="Enter your Value"
-                                            value={values.TrueValues}
-                                            autoComplete="off"
-                                            onChange={handleChange}
-                                            maxLength={30}
-                                          />
-                                          {errors.TrueValues && (
-                                            <div
-                                              style={{
-                                                color: "red",
-                                                paddingBottom: 10,
-                                                fontWeight: "500",
-                                              }}
-                                            >
-                                              {errors.TrueValues}
-                                            </div>
-                                          )}
-                                        </Form.Group>
-                                      </Box>
-                                      <Box
-                                        display="flex"
-                                        justifyContent="space-between"
-                                        gap={10}
-                                        marginRight={10}
-                                      >
-                                        <Form.Group as={Row}>
-                                          <Form.Label className="lblHdrclass required">
-                                            False Text
-                                          </Form.Label>
-
-                                          <Form.Control
-                                            style={{ marginLeft: "10px" }}
-                                            type="text"
-                                            name="FalseText"
-                                            placeholder="Enter your description"
-                                            value={values.FalseText}
-                                            autoComplete="off"
-                                            onChange={handleChange}
-                                            maxLength={30}
-                                          />
-                                          {errors.FalseText && (
-                                            <div
-                                              style={{
-                                                color: "red",
-                                                paddingBottom: 10,
-                                                fontWeight: "500",
-                                              }}
-                                            >
-                                              {errors.FalseText}
-                                            </div>
-                                          )}
-                                        </Form.Group>{" "}
-                                        <Form.Group as={Row}>
-                                          <Form.Label className="lblHdrclass required">
-                                            Value
-                                          </Form.Label>
-
-                                          <Form.Control
-                                            style={{ marginLeft: "10px" }}
-                                            type="text"
-                                            name="FalseValues"
-                                            placeholder="Enter your Value"
-                                            value={values.FalseValues}
-                                            autoComplete="off"
-                                            onChange={handleChange}
-                                            maxLength={30}
-                                          />
-                                          {errors.FalseValues && (
-                                            <div
-                                              style={{
-                                                color: "red",
-                                                paddingBottom: 10,
-                                                fontWeight: "500",
-                                              }}
-                                            >
-                                              {errors.FalseValues}
-                                            </div>
-                                          )}
-                                        </Form.Group>
-                                      </Box>
-                                    </>
-                                  )}
+                                        <Form.Control
+                                          style={{ marginLeft: "10px" }}
+                                          type="text"
+                                          name="FalseValues"
+                                          placeholder="Enter your Value"
+                                          value={values.FalseValues}
+                                          autoComplete="off"
+                                          onChange={handleChange}
+                                          maxLength={30}
+                                        />
+                                        {errors.FalseValues && (
+                                          <div
+                                            style={{
+                                              color: "red",
+                                              paddingBottom: 10,
+                                              fontWeight: "500",
+                                            }}
+                                          >
+                                            {errors.FalseValues}
+                                          </div>
+                                        )}
+                                      </Form.Group>
+                                    </Box>
+                                  </>
+                                )}
 
                                 {/* <Form.Group as={Row} >
                               <Form.Label className="lblHdrclass required">
@@ -1850,13 +1844,16 @@ console.log (JSON.stringify(GroupDragRowData) ,"GroupDragRowData");
                 </Box> */}
               </Box>
               <Box className="ScrollContainer3">
-                {selectedTagsData.map((Row) => (
-                  <DeatilView BgColor="#70d8bd" TagId="1" data={Row} />
-                ))}
-                {/* <DeatilView BgColor="#70d8bd" />
-                <DeatilView BgColor="#70d8bd" />
-                <DeatilView BgColor="#70d8bd" />
-                <DeatilView BgColor="#70d8bd" /> */}
+                {selectedTagsData.map((Row) => {
+                  const BgColor = Row.colors ? Row.colors : "red";
+                  return (
+                    <DeatilView
+                      BgColor={BgColor}
+                      TagId={Row.TagId}
+                      data={Row}
+                    />
+                  );
+                })}
               </Box>
               <Box>
                 <ButtonToolbar

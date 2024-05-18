@@ -183,27 +183,36 @@ const RecipeManager = ({ handleStepClickone }) => {
                     </BootstrapTooltip>
                   </ButtonToolbar>
                 </MenuItem>
-                <MenuItem onClick={popupState.close}>
-                  <ButtonToolbar>
-                    <BootstrapTooltip title="Review History">
-                      <IconButton
-                        onClick={() => {
-                          setReviewHisyory(true);
-                          setReviewData(params.row);
-                          console.log(params.row, "ReviewData");
-                          
-                        }}
-                      >
-                        <GavelIcon sx={{ color: blue[500] }} title="ADD" />
-                      </IconButton>
-                    </BootstrapTooltip>
-                  </ButtonToolbar>
-                </MenuItem>
+                {params.row.Status == "Approved" && (
+                  <MenuItem onClick={popupState.close}>
+                    <ButtonToolbar>
+                      <BootstrapTooltip title="Review History">
+                        <IconButton
+                          onClick={() => {
+                            setReviewHisyory(true);
+                            setReviewData(params.row);
+                            console.log(params.row, "ReviewData");
+                          }}
+                        >
+                          <GavelIcon sx={{ color: blue[500] }} title="ADD" />
+                        </IconButton>
+                      </BootstrapTooltip>
+                    </ButtonToolbar>
+                  </MenuItem>
+                )}
+
                 <MenuItem onClick={popupState.close}>
                   <ButtonToolbar>
                     <BootstrapTooltip title="Archive Recipe">
-                      <IconButton onClick={() => setArchiveRecipe({ RecipeId: params.row.User })}>
-                        <ArchiveIcon sx={{ color: blue[500] }} title="ARCHIVE" />
+                      <IconButton
+                        onClick={() =>
+                          setArchiveRecipe({ RecipeId: params.row.User })
+                        }
+                      >
+                        <ArchiveIcon
+                          sx={{ color: blue[500] }}
+                          title="ARCHIVE"
+                        />
                       </IconButton>
                     </BootstrapTooltip>
                   </ButtonToolbar>
@@ -300,7 +309,7 @@ const RecipeManager = ({ handleStepClickone }) => {
   const getRowId = (row) => row.User;
 
   const reviewColumns = [
-    { field: "User", headerName: "UserId", flex: 1 },
+    { field: "User", headerName: "S.No.", flex: 1 },
     { field: "UserFullName", headerName: "User & Role", flex: 1 },
     { field: "Action", headerName: "Activity", flex: 1 },
     { field: "Timestamp", headerName: "Date and Time", flex: 1 },
@@ -310,7 +319,7 @@ const RecipeManager = ({ handleStepClickone }) => {
     "Group 1": [apiData, apiData],
     "Group 2": [apiData, apiData],
   };
-console.log(ReviewData,"ReviewDataasassa");
+  console.log(ReviewData, "ReviewDataasassa");
   return (
     <Box margin="20px">
       {Create ? (
