@@ -69,3 +69,10 @@ body,
   width: 50%;
   padding-left: 15px;
 } */
+.red-row {
+  background-color: #ff0000;
+}
+
+.green-row {
+  background-color: #70d8bd;
+}

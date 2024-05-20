@@ -73,7 +73,7 @@ const initialValues = {
   isChecked: false,
   Description: "",
   AgreetoTerms: false,
-  BgColor:"red"
+  BgColor: "red",
   // UploadPicture: "",
 };
 
@@ -81,6 +81,7 @@ const TagSelection = () => {
   const theme = useTheme();
   const colors = tokens(theme.palette.mode);
   const [ActiveStep, setActiveStep] = useState(0);
+  const [searchTerm, setSearchTerm] = useState("");
   const [isChecked, setIsChecked] = useState(false);
   const [GroupChecked, setGroupChecked] = useState(false);
   const [tagSelection, SettagSelction] = useState(false);
@@ -132,7 +133,6 @@ const TagSelection = () => {
       [name]: value.replace(/  +/g, " "),
     }));
   };
- 
 
   const ValidateTemplateName = () => {
     let errorMsg = "";
@@ -147,8 +147,7 @@ const TagSelection = () => {
 
   const ValidateCcno = () => {
     let errorMsg = "";
-    const textpattern = /^[a-zA-Z0-9\s]+([-_]?[a-zA-Z0-9\s]+)*$/;
-
+    const textpattern = /^[a-zA-Z0-9\s/_-]+$/;
     if (!values.Ccno) {
       errorMsg = "Please enter Change Control Number.";
     } else if (!textpattern.test(values.Ccno)) {
@@ -343,7 +342,7 @@ const TagSelection = () => {
     return errors;
   };
   const handleDecimalValidation = () => {
-    const {UnitofMeasure, DecimalPlaces, Maximumvalue, MinimumValue } = values;
+    const { UnitofMeasure, DecimalPlaces, Maximumvalue, MinimumValue } = values;
     let errors = {};
     errors.UnitofMeasure = ValidateUnitofMeasure();
     errors.DecimalPlaces = ValidateDecimalPlaces();
@@ -353,16 +352,17 @@ const TagSelection = () => {
     return errors;
   };
   const handleIntegerValidation = () => {
-    const {DropText,DropValue, DecimalPlaces, Maximumvalue, MinimumValue } = values;
+    const { DropText, DropValue, DecimalPlaces, Maximumvalue, MinimumValue } =
+      values;
     let errors = {};
     errors.DropText = ValidateDropText();
     errors.DropValue = ValidateDropValue();
-   
+
     setErrors(errors);
     return errors;
   };
   const handleBooleanValidation = () => {
-    const {TrueText, TrueValues, Maximumvalue, MinimumValue } = values;
+    const { TrueText, TrueValues, Maximumvalue, MinimumValue } = values;
     let errors = {};
     errors.TrueText = ValidateTrueText();
     errors.TrueValues = ValidateTrueValues();
@@ -386,75 +386,79 @@ const TagSelection = () => {
   const handleControlSubmit = (event) => {
     event.preventDefault();
     let errors = {};
-  
+
     if (ControlTypeValue === 1) {
-        errors = handleDecimalValidation();
+      errors = handleDecimalValidation();
     } else if (ControlTypeValue === 2) {
-        errors = handleIntegerValidation();
+      errors = handleIntegerValidation();
     } else if (ControlTypeValue === 3) {
-        errors = handleBooleanValidation();
+      errors = handleBooleanValidation();
     }
     console.log(errors, "controlerrors");
-};
-const DecimalValues = {
-  UnitofMeasure: values.UnitofMeasure,
-  DecimalPlaces: values.DecimalPlaces,
-  Maximumvalue:values.Maximumvalue,
-  MinimumValue:values. MinimumValue
-};
+  };
+  const DecimalValues = {
+    UnitofMeasure: values.UnitofMeasure,
+    DecimalPlaces: values.DecimalPlaces,
+    Maximumvalue: values.Maximumvalue,
+    MinimumValue: values.MinimumValue,
+  };
 
-const IntegerValues = {
-  DropText: values.DropText,
-  DropValue: values.DropValue
-};
-const areAllValuesNotEmpty = (obj) => {
-  return Object.values(obj).every(value => value !== undefined && value !== null && value !== '');
-};
-const BooleanValues = {
-  TrueText: values.TrueText,
-  TrueValues: values.TrueValues,
-  FalseText:values.FalseText,
-  FalseValues:values.FalseValues
-};
+  const IntegerValues = {
+    DropText: values.DropText,
+    DropValue: values.DropValue,
+  };
+  const areAllValuesNotEmpty = (obj) => {
+    return Object.values(obj).every(
+      (value) => value !== undefined && value !== null && value !== ""
+    );
+  };
+  const BooleanValues = {
+    TrueText: values.TrueText,
+    TrueValues: values.TrueValues,
+    FalseText: values.FalseText,
+    FalseValues: values.FalseValues,
+  };
 
-const PropertieshandleChange = (e) => {
-  const { name, value } = e.target;
-  setValues((prevValues) => ({
-    ...prevValues,
-    [name]: value.replace(/  +/g, " "),
-  }));
+  const PropertieshandleChange = (e) => {
+    const { name, value } = e.target;
+    setValues((prevValues) => ({
+      ...prevValues,
+      [name]: value.replace(/  +/g, " "),
+    }));
 
-  let updatedTagData;
-  
-  if (ControlTypeValue === 1) {
-    updatedTagData = DecimalValues;
-  } else if (ControlTypeValue === 2) {
-    updatedTagData = IntegerValues;
-  } else if (ControlTypeValue === 3) {
-    updatedTagData = BooleanValues;
-  }
+    let updatedTagData;
 
-  if (updatedTagData) {
-    const color = areAllValuesNotEmpty(updatedTagData) ? "#70d8bd" : "#ff0000"; 
-    const PropertyData = selectedTagsData.map((tag) => {
-      if (tag.TagId === AddPropeties) {
-        return {
-          ...tag,
-          ...updatedTagData,
-          colors: color,
-        };
-      } else {
-        return tag;
-      }
-    });
+    if (ControlTypeValue === 1) {
+      updatedTagData = DecimalValues;
+    } else if (ControlTypeValue === 2) {
+      updatedTagData = IntegerValues;
+    } else if (ControlTypeValue === 3) {
+      updatedTagData = BooleanValues;
+    }
 
-    setSelectedTagsData(PropertyData);
-    dispatch(AddPropertyRowData(PropertyData));
-    console.log(selectedTagsData, "PropertyDataselectedTagsData");
-  }
-};
-const ConstValidateData = areAllValuesNotEmpty(selectedTagsData)  
-console.log(ConstValidateData,"ConstValidateData");
+    if (updatedTagData) {
+      const color = areAllValuesNotEmpty(updatedTagData)
+        ? "#70d8bd"
+        : "#ff0000";
+      const PropertyData = selectedTagsData.map((tag) => {
+        if (tag.TagId === AddPropeties) {
+          return {
+            ...tag,
+            ...updatedTagData,
+            colors: color,
+          };
+        } else {
+          return tag;
+        }
+      });
+
+      setSelectedTagsData(PropertyData);
+      dispatch(AddPropertyRowData(PropertyData));
+      console.log(selectedTagsData, "PropertyDataselectedTagsData");
+    }
+  };
+  const ConstValidateData = areAllValuesNotEmpty(selectedTagsData);
+  console.log(ConstValidateData, "ConstValidateData");
   const Addproperties = () => {
     const PropertyData = selectedTagsData.map((tag) => {
       if (tag.TagId === AddPropeties) {
@@ -475,10 +479,12 @@ console.log(ConstValidateData,"ConstValidateData");
   const [ValaidateRow, setValaidateRow] = useState(false);
 
   useEffect(() => {
-    const checkRedColor = selectedTagsData.some(tag => tag.colors === "#ff0000");
+    const checkRedColor = selectedTagsData.some(
+      (tag) => tag.colors === "#ff0000"
+    );
     setValaidateRow(checkRedColor);
   }, [selectedTagsData]);
-console.log(ValaidateRow,"ValaidateRow");
+  console.log(ValaidateRow, "ValaidateRow");
   const {
     // values,
     handleBlur,
@@ -563,6 +569,14 @@ console.log(ValaidateRow,"ValaidateRow");
   // Tag data
   const { error: Tagerror, data: TagData } = UseApi("SourceMapping/Tags");
   const TagRowData = TagData?.ObjectResult;
+
+  let filteredRows = [];
+  if (TagRowData) {
+    filteredRows = TagRowData.filter((row) =>
+      row.TagName.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  }
+
   // Source
   const { error: Sourceerror, data: SourceData } = UseApi(
     "SourceMapping/Sources"
@@ -602,19 +616,19 @@ console.log(ValaidateRow,"ValaidateRow");
         }
         return row;
       });
-      setValues((prevValues) => ({
-        ...prevValues,
-        DecimalPlaces: "",
-        UnitofMeasure: "",
-        Maximumvalue: "",
-        MinimumValue: "",
-        DropText: "",
-        DropValue: "",
-        TrueText: "",
-        TrueValues: "",
-        FalseText: "",
-        FalseValues: "",
-      }));
+      // setValues((prevValues) => ({
+      //   ...prevValues,
+      //   DecimalPlaces: "",
+      //   UnitofMeasure: "",
+      //   Maximumvalue: "",
+      //   MinimumValue: "",
+      //   DropText: "",
+      //   DropValue: "",
+      //   TrueText: "",
+      //   TrueValues: "",
+      //   FalseText: "",
+      //   FalseValues: "",
+      // }));
       setSelectedTagsData(updatedData);
 
       dispatch(UpdateSelectedTags(updatedData));
@@ -629,7 +643,15 @@ console.log(ValaidateRow,"ValaidateRow");
           onChange={handleControlTypeChange}
           value={params.row.controlType}
           menuPortalTarget={document.body}
-          styles={{ menuPortal: (base) => ({ ...base, zIndex: 9999 }) }}
+          styles={{
+            menuPortal: (base) => ({ ...base, zIndex: 9999 }),
+            control: (base, state) => ({
+              ...base,
+              backgroundColor: state.selectProps.menuIsOpen
+                ? params.row.color // Use row color when menu is open
+                : null, // Use default background color when menu is closed
+            }),
+          }}
         />
       </Form.Group>
     );
@@ -671,11 +693,11 @@ console.log(ValaidateRow,"ValaidateRow");
   };
   const CheckhandleChange = () => {
     setIsChecked(!isChecked);
-    setControlTypeValue(1)
+    setControlTypeValue(1);
   };
   const GroupCheckhandleChange = () => {
     setGroupChecked(!GroupChecked);
-    setControlTypeValue(1)
+    setControlTypeValue(1);
   };
 
   const handleStepClick = (stepIndex) => {
@@ -711,7 +733,6 @@ console.log(ValaidateRow,"ValaidateRow");
     console.log(row, "selectionrow");
     setSelectedTags(selectionModel);
   };
-  
 
   const handleFileChange = (e) => {
     const file = e.target.files[0];
@@ -768,6 +789,50 @@ console.log(ValaidateRow,"ValaidateRow");
     });
   };
   const TableWidth = ControlTypeValue != 0 ? "70%" : "100%";
+
+  const getRowClassName = (params) => {
+    if (params.row.colors === "#ff0000") {
+      return "red-row";
+    } else if (params.row.colors === "#70d8bd") {
+      return "green-row";
+    }
+    return "";
+  };
+
+  const validateRows = () => {
+    const updatedTagsData = selectedTagsData.map((tag) => {
+      // Check if controlType is present and has a value
+      let hasEmptyProperties = false;
+
+      if (!tag.controlType || typeof tag.controlType.value === "undefined") {
+        hasEmptyProperties = true;
+      } else {
+        if (tag.controlType.value === 1) {
+          hasEmptyProperties =
+            !tag.UnitofMeasure ||
+            !tag.DecimalPlaces ||
+            !tag.Maximumvalue ||
+            !tag.MinimumValue;
+        } else if (tag.controlType.value === 2) {
+          hasEmptyProperties = !tag.DropText || !tag.DropValue;
+        } else if (tag.controlType.value === 3) {
+          hasEmptyProperties =
+            !tag.TrueText ||
+            !tag.TrueValues ||
+            !tag.FalseText ||
+            !tag.FalseValues;
+        }
+      }
+
+      return {
+        ...tag,
+        colors: hasEmptyProperties || !tag.colors ? "#ff0000" : tag.colors,
+      };
+    });
+
+    setSelectedTagsData(updatedTagsData);
+  };
+
   console.log(TableWidth, "TableWidth");
   console.log(values.controlType, "");
   console.log(TemplateBody, "TemplateBody");
@@ -883,15 +948,14 @@ console.log(ValaidateRow,"ValaidateRow");
                 placeholder="Search"
                 width="15%"
                 margin="20px"
-                // value={this.state.MaterialName}
-                // onChange={this.handleChange}
-                // onKeyUp={this.handleValidate}
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
               ></Form.Control>
             </Box>
 
             <div style={{ height: 400, width: "100%" }}>
               <DataGrid
-                rows={TagRowData}
+                rows={filteredRows}
                 columns={columns}
                 pageSize={5}
                 getRowId={getRowId}
@@ -1181,6 +1245,7 @@ console.log(ValaidateRow,"ValaidateRow");
                             pageSize={5}
                             getRowId={(row) => row.TagId} // Adjust this to your actual row id property
                             disableSelectionOnClick
+                            getRowClassName={getRowClassName}
                           />
                         </div>
                         {ControlTypeValue != 0 && (
@@ -1531,19 +1596,22 @@ console.log(ValaidateRow,"ValaidateRow");
                       </Box>
                       <Box>
                         <ButtonToolbar style={{ float: "right" }}>
-
                           <Button
                             style={{ margin: "10px" }}
                             onClick={(event) => {
                               handleControlSubmit(event);
                               Addproperties();
                               setActiveStep(2);
-                          }}
+                              validateRows();
+                            }}
                           >
                             Validate
                           </Button>
-                          
-                          <Button disabled={ValaidateRow} style={{ margin: "10px" }}>
+
+                          <Button
+                            disabled={ValaidateRow}
+                            style={{ margin: "10px" }}
+                          >
                             Skip Review{" "}
                           </Button>
                           <Button
