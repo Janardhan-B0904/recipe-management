@@ -252,8 +252,8 @@ const RecipeManager = ({ handleStepClickone }) => {
       apiData,
       apiData,
     ],
-
-  };
+  }
+  
   const reviewApiData = {
     RecipeName: "Recipe 1",
     Description: "Some description",
@@ -332,10 +332,10 @@ const RecipeManager = ({ handleStepClickone }) => {
     { field: "Remarks", headerName: "Remarks", flex: 1 },
   ];
 
-  const apiResponse = {
-    "Group 1": [apiData, apiData],
-    "Group 2": [apiData, apiData],
-  };
+  // const apiResponse = {
+  //   "Group 1": [apiData, apiData],
+  //   "Group 2": [apiData, apiData],
+  // };
   console.log(ReviewData, "ReviewDataasassa");
 
   return (

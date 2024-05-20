@@ -73,6 +73,7 @@ const initialValues = {
   isChecked: false,
   Description: "",
   AgreetoTerms: false,
+  BgColor:"red"
   // UploadPicture: "",
 };
 
@@ -131,6 +132,7 @@ const TagSelection = () => {
       [name]: value.replace(/  +/g, " "),
     }));
   };
+ 
 
   const ValidateTemplateName = () => {
     let errorMsg = "";
@@ -394,6 +396,65 @@ const TagSelection = () => {
     }
     console.log(errors, "controlerrors");
 };
+const DecimalValues = {
+  UnitofMeasure: values.UnitofMeasure,
+  DecimalPlaces: values.DecimalPlaces,
+  Maximumvalue:values.Maximumvalue,
+  MinimumValue:values. MinimumValue
+};
+
+const IntegerValues = {
+  DropText: values.DropText,
+  DropValue: values.DropValue
+};
+const areAllValuesNotEmpty = (obj) => {
+  return Object.values(obj).every(value => value !== undefined && value !== null && value !== '');
+};
+const BooleanValues = {
+  TrueText: values.TrueText,
+  TrueValues: values.TrueValues,
+  FalseText:values.FalseText,
+  FalseValues:values.FalseValues
+};
+
+const PropertieshandleChange = (e) => {
+  const { name, value } = e.target;
+  setValues((prevValues) => ({
+    ...prevValues,
+    [name]: value.replace(/  +/g, " "),
+  }));
+
+  let updatedTagData;
+  
+  if (ControlTypeValue === 1) {
+    updatedTagData = DecimalValues;
+  } else if (ControlTypeValue === 2) {
+    updatedTagData = IntegerValues;
+  } else if (ControlTypeValue === 3) {
+    updatedTagData = BooleanValues;
+  }
+
+  if (updatedTagData) {
+    const color = areAllValuesNotEmpty(updatedTagData) ? "#70d8bd" : "#ff0000"; 
+    const PropertyData = selectedTagsData.map((tag) => {
+      if (tag.TagId === AddPropeties) {
+        return {
+          ...tag,
+          ...updatedTagData,
+          colors: color,
+        };
+      } else {
+        return tag;
+      }
+    });
+
+    setSelectedTagsData(PropertyData);
+    dispatch(AddPropertyRowData(PropertyData));
+    console.log(selectedTagsData, "PropertyDataselectedTagsData");
+  }
+};
+const ConstValidateData = areAllValuesNotEmpty(selectedTagsData)  
+console.log(ConstValidateData,"ConstValidateData");
   const Addproperties = () => {
     const PropertyData = selectedTagsData.map((tag) => {
       if (tag.TagId === AddPropeties) {
@@ -410,6 +471,14 @@ const TagSelection = () => {
     dispatch(AddPropertyRowData(PropertyData));
     console.log(selectedTagsData, "selectedTagsData");
   };
+
+  const [ValaidateRow, setValaidateRow] = useState(false);
+
+  useEffect(() => {
+    const checkRedColor = selectedTagsData.some(tag => tag.colors === "#ff0000");
+    setValaidateRow(checkRedColor);
+  }, [selectedTagsData]);
+console.log(ValaidateRow,"ValaidateRow");
   const {
     // values,
     handleBlur,
@@ -1141,7 +1210,7 @@ const TagSelection = () => {
                                             placeholder="Enter Unit of Measure"
                                             value={values.UnitofMeasure}
                                             autoComplete="off"
-                                            onChange={txthandleChange}
+                                            onChange={PropertieshandleChange}
                                             onKeyUp={handleSourceValidate}
                                             maxLength={30}
                                           />
@@ -1168,7 +1237,7 @@ const TagSelection = () => {
                                             placeholder="Select Number of Decimal Places"
                                             value={values.DecimalPlaces}
                                             autoComplete="off"
-                                            onChange={txthandleChange}
+                                            onChange={PropertieshandleChange}
                                             onKeyUp={handleSourceValidate}
                                             min={0}
                                             max={30}
@@ -1196,7 +1265,7 @@ const TagSelection = () => {
                                             placeholder="Enter Minimum Value"
                                             value={values.MinimumValue}
                                             autoComplete="off"
-                                            onChange={txthandleChange}
+                                            onChange={PropertieshandleChange}
                                             onKeyUp={handleSourceValidate}
                                             maxLength={30}
                                           />
@@ -1223,7 +1292,7 @@ const TagSelection = () => {
                                             placeholder="Enter Maximum Value"
                                             value={values.Maximumvalue}
                                             autoComplete="off"
-                                            onChange={txthandleChange}
+                                            onChange={PropertieshandleChange}
                                             onKeyUp={handleSourceValidate}
                                             maxLength={30}
                                           />
@@ -1263,7 +1332,7 @@ const TagSelection = () => {
                                               placeholder="Enter your description"
                                               value={values.DropText}
                                               autoComplete="off"
-                                              onChange={txthandleChange}
+                                              onChange={PropertieshandleChange}
                                               onKeyUp={handleSourceValidate}
                                               maxLength={30}
                                             />
@@ -1291,7 +1360,7 @@ const TagSelection = () => {
                                               placeholder="Enter your Value"
                                               value={values.DropValue}
                                               autoComplete="off"
-                                              onChange={txthandleChange}
+                                              onChange={PropertieshandleChange}
                                               onKeyUp={handleSourceValidate}
                                               maxLength={30}
                                             />
@@ -1344,7 +1413,7 @@ const TagSelection = () => {
                                               placeholder="Enter your description"
                                               value={values.TrueText}
                                               autoComplete="off"
-                                              onChange={txthandleChange}
+                                              onChange={PropertieshandleChange}
                                               onKeyUp={handleSourceValidate}
                                               maxLength={30}
                                             />
@@ -1372,7 +1441,7 @@ const TagSelection = () => {
                                               placeholder="Enter your Value"
                                               value={values.TrueValues}
                                               autoComplete="off"
-                                              onChange={txthandleChange}
+                                              onChange={PropertieshandleChange}
                                               onKeyUp={handleSourceValidate}
                                               maxLength={30}
                                             />
@@ -1407,7 +1476,7 @@ const TagSelection = () => {
                                               placeholder="Enter your description"
                                               value={values.FalseText}
                                               autoComplete="off"
-                                              onChange={txthandleChange}
+                                              onChange={PropertieshandleChange}
                                               onKeyUp={handleSourceValidate}
                                               maxLength={30}
                                             />
@@ -1435,7 +1504,7 @@ const TagSelection = () => {
                                               placeholder="Enter your Value"
                                               value={values.FalseValues}
                                               autoComplete="off"
-                                              onChange={txthandleChange}
+                                              onChange={PropertieshandleChange}
                                               onKeyUp={handleSourceValidate}
                                               maxLength={30}
                                             />
@@ -1462,6 +1531,7 @@ const TagSelection = () => {
                       </Box>
                       <Box>
                         <ButtonToolbar style={{ float: "right" }}>
+
                           <Button
                             style={{ margin: "10px" }}
                             onClick={(event) => {
@@ -1472,7 +1542,8 @@ const TagSelection = () => {
                           >
                             Validate
                           </Button>
-                          <Button style={{ margin: "10px" }}>
+                          
+                          <Button disabled={ValaidateRow} style={{ margin: "10px" }}>
                             Skip Review{" "}
                           </Button>
                           <Button
@@ -1480,6 +1551,7 @@ const TagSelection = () => {
                             onClick={() => {
                               setActiveStep(3);
                             }}
+                            disabled={ValaidateRow}
                           >
                             Next
                           </Button>

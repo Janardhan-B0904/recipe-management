@@ -99,7 +99,20 @@ function DeatilView({ BgColor, TagId, data }) {
                   name="MaterialName"
                   autoComplete="off"
                   maxLength={30}
-                  value={data?.values?.UnitofMeasure}
+                  value={data?.UnitofMeasure}
+                />
+              </Form.Group>
+              <Form.Group as={Row} controlId="SamplingMethod">
+                <Form.Label className="lblHdrclass required">
+               Decimal Places
+                </Form.Label>
+
+                <Form.Control
+                  type="text"
+                  name="MaterialName"
+                  autoComplete="off"
+                  maxLength={30}
+                  value={data?.DecimalPlaces}
                 />
               </Form.Group>
               <Form.Group as={Row} controlId="SamplingMethod">
@@ -113,7 +126,7 @@ function DeatilView({ BgColor, TagId, data }) {
                   autoComplete="off"
                   maxLength={30}
                   placeholder="Minimum value"
-                  value={data?.values?.MinimumValue}
+                  value={data?.MinimumValue}
                 />
               </Form.Group>
               <Form.Group as={Row} controlId="SamplingMethod">
@@ -127,7 +140,7 @@ function DeatilView({ BgColor, TagId, data }) {
                   autoComplete="off"
                   maxLength={30}
                   placeholder="Maximmum value"
-                  value={data?.values?.Maximumvalue}
+                  value={data?.Maximumvalue}
                 />
               </Form.Group>
             </Box>
@@ -151,7 +164,7 @@ function DeatilView({ BgColor, TagId, data }) {
                       autoComplete="off"
                       maxLength={30}
                       placeholder="Description"
-                      value={data?.values?.DropText}
+                      value={data?.DropText}
                     />
                   </Form.Group>
                   <Form.Group as={Row} controlId="SamplingMethod">
@@ -164,7 +177,7 @@ function DeatilView({ BgColor, TagId, data }) {
                       name="MaterialName"
                       autoComplete="off"
                       maxLength={30}
-                      value={data?.values?.DropValue}
+                      value={data?.DropValue}
                     />
                   </Form.Group>
                 </Box>
@@ -186,7 +199,7 @@ function DeatilView({ BgColor, TagId, data }) {
                       autoComplete="off"
                       maxLength={30}
                       placeholder="Minimum value"
-                      value={data?.values?.TrueText}
+                      value={data?.TrueText}
                     />
                   </Form.Group>
                   <Form.Group as={Row} controlId="SamplingMethod">
@@ -200,7 +213,7 @@ function DeatilView({ BgColor, TagId, data }) {
                       autoComplete="off"
                       maxLength={30}
                       placeholder="Maximmum value"
-                      value={data?.values?.TrueValues}
+                      value={data?.TrueValues}
                     />
                   </Form.Group>
                   <Form.Group as={Row} controlId="SamplingMethod">
@@ -214,7 +227,7 @@ function DeatilView({ BgColor, TagId, data }) {
                       autoComplete="off"
                       maxLength={30}
                       placeholder="Minimum value"
-                      value={data?.values?.FalseText}
+                      value={data?.FalseText}
                     />
                   </Form.Group>
                   <Form.Group as={Row} controlId="SamplingMethod">
@@ -227,7 +240,7 @@ function DeatilView({ BgColor, TagId, data }) {
                       name="MaterialName"
                       autoComplete="off"
                       maxLength={30}
-                      value={data?.values?.FalseValues}
+                      value={data?.FalseValues}
                     />
                   </Form.Group>
                 </Box>
