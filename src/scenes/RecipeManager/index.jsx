@@ -7,6 +7,7 @@ import PopupState, { bindTrigger, bindMenu } from "material-ui-popup-state";
 import AddIcon from "@mui/icons-material/Add";
 import { makeStyles, styled } from "@mui/styles";
 import IconButton from "@mui/material/IconButton";
+import EditIcon from '@mui/icons-material/Edit';
 import { blue, grey } from "@mui/material/colors";
 import { faEllipsisV } from "@fortawesome/free-solid-svg-icons/faEllipsisV";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -53,6 +54,7 @@ const colourStyles = {
 const RecipeManager = ({ handleStepClickone }) => {
   const [isChecked, setIsChecked] = useState(false);
   const [Create, setCreate] = useState(false);
+  const [editRecipe, setEditRecipe] = useState(false);
   const [CreateOne, setCreateOne] = useState(false);
   const [ReviewStatus, setReviewStatus] = useState(false);
   const [ReviewHisyory, setReviewHisyory] = useState(false);
@@ -167,9 +169,11 @@ const RecipeManager = ({ handleStepClickone }) => {
               <Menu {...bindMenu(popupState)}>
                 <MenuItem onClick={popupState.close}>
                   <ButtonToolbar>
-                    <BootstrapTooltip title="Add Recipe">
-                      <IconButton onClick={() => setCreate(true)}>
-                        <AddIcon sx={{ color: blue[500] }} title="ADD" />
+
+                    <BootstrapTooltip title="Edit Recipe">
+                      <IconButton onClick={() => { setEditRecipe(true) }}>
+                        <EditIcon sx={{ color: blue[500] }} title={"EDIT"} />{" "}
+
                       </IconButton>
                     </BootstrapTooltip>
                   </ButtonToolbar>
@@ -235,8 +239,20 @@ const RecipeManager = ({ handleStepClickone }) => {
       Description: "Measure speed",
       UnitofMeasure: "RPM",
       Minimumvalue: "0",
-      Maximumvalue: "20",
-    },
+
+      Maximumvalue: "20"
+    }
+  }
+  const apiResponse = {
+    "Group 1": [
+      apiData,
+      apiData,
+    ],
+    "Group 2": [
+      apiData,
+      apiData,
+    ],
+
   };
   const reviewApiData = {
     RecipeName: "Recipe 1",
@@ -315,11 +331,13 @@ const RecipeManager = ({ handleStepClickone }) => {
     { field: "Timestamp", headerName: "Date and Time", flex: 1 },
     { field: "Remarks", headerName: "Remarks", flex: 1 },
   ];
+
   const apiResponse = {
     "Group 1": [apiData, apiData],
     "Group 2": [apiData, apiData],
   };
   console.log(ReviewData, "ReviewDataasassa");
+
   return (
     <Box margin="20px">
       {Create ? (

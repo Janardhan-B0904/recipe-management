@@ -19,6 +19,7 @@ import GroupSection from "./scenes/RecipeManager";
 import RecipeManager from "./scenes/RecipeManager";
 import RecipeLoad from "./scenes/RecipeLoad";
 import RecipeTest from "./scenes/RecipeTest";
+import RecipeManager1 from "./scenes/RecipeManager/RecipeManager";
 
 
 function App() {
@@ -37,7 +38,7 @@ function App() {
             <Routes>
               <Route path="/" element={<Dashboard />} />
               <Route path="/TagSelection" element={<TagSelection />} />
-              <Route path="/RecipeManagement" element={<RecipeManager />} />
+              <Route path="/RecipeManagement" element={<RecipeManager1 />} />
               <Route path="/RecipeTemplates" element={<RecipeTemplates />} />
               <Route path="/LoadRecipe" element={<RecipeLoad />} />
               <Route path="/TestRecipe" element={<RecipeTest />} />
