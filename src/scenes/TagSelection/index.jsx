@@ -99,16 +99,326 @@ const TagSelection = () => {
   const [AddPropeties, setAddPropeties] = useState("");
   console.log(AddPropeties, "AddPropeties");
   const dispatch = useDispatch();
+  const [values, setValues] = useState({
+    state: "",
+    TemplateName: "",
+    Source: [],
+    equipments: [],
+    controlType: [],
+    UnitofMeasure: "",
+    DecimalPlaces: "",
+    Maximumvalue: "",
+    MinimumValue: "",
+    DropText: "",
+    DropValue: "",
+    TrueText: "",
+    TrueValues: "",
+    FalseText: "",
+    FalseValues: "",
+    DetailInputType: [],
+    Ccno: "",
+    isChecked: false,
+    Description: "",
+    AgreetoTerms: false,
+  });
 
+  const [errors, setErrors] = useState({});
+
+  const txthandleChange = (e) => {
+    const { name, value } = e.target;
+    setValues((prevValues) => ({
+      ...prevValues,
+      [name]: value.replace(/  +/g, " "),
+    }));
+  };
+
+  const ValidateTemplateName = () => {
+    let errorMsg = "";
+    const textpattern = /^[a-zA-Z\s]+([-_0-9a-zA-Z\s]+)*[-_0-9a-zA-Z\s]$/;
+    if (!values.TemplateName) {
+      errorMsg = "Please enter Template Name.";
+    } else if (!textpattern.test(values.TemplateName)) {
+      errorMsg = "Allow only alphanumeric.";
+    }
+    return errorMsg;
+  };
+
+  const ValidateCcno = () => {
+    let errorMsg = "";
+    const textpattern = /^[a-zA-Z0-9\s]+([-_]?[a-zA-Z0-9\s]+)*$/;
+
+    if (!values.Ccno) {
+      errorMsg = "Please enter Change Control Number.";
+    } else if (!textpattern.test(values.Ccno)) {
+      errorMsg = "Allow only alphanumeric.";
+    }
+    return errorMsg;
+  };
+
+  const ValidateSource = () => {
+    let errorMsg = "";
+    if (values.Source.length === 0) {
+      errorMsg = "Please select Source.";
+    }
+    return errorMsg;
+  };
+
+  const ValidateEquipment = () => {
+    let errorMsg = "";
+    if (values.equipments.length === 0) {
+      errorMsg = "Please select Equipment.";
+    }
+    return errorMsg;
+  };
+  const ValidateUnitofMeasure = () => {
+    let errorMsg = "";
+    const textpattern = /^[a-zA-Z\s]+([-_0-9a-zA-Z\s]+)*[-_0-9a-zA-Z\s]$/;
+    if (!values.UnitofMeasure) {
+      errorMsg = "Please enter Unit of Measure.";
+    } else if (!textpattern.test(values.UnitofMeasure)) {
+      errorMsg = "Allow only alphanumeric.";
+    }
+    return errorMsg;
+  };
+
+  const ValidateDecimalPlaces = () => {
+    let errorMsg = "";
+    const textpattern = /^[0-9\s]+([-_0-9\s]+)*[-_0-9\s]$/;
+
+    if (!values.DecimalPlaces) {
+      errorMsg = "Please enter Decimal places.";
+    } else if (!textpattern.test(values.DecimalPlaces)) {
+      errorMsg = "Allow only alphanumeric.";
+    }
+    return errorMsg;
+  };
+  const ValidateMaximumvalue = () => {
+    let errorMsg = "";
+    const textpattern = /^[0-9\s]+([-_0-9\s]+)*[-_0-9\s]$/;
+    if (!values.Maximumvalue) {
+      errorMsg = "Please enter Maximum value.";
+    } else if (!textpattern.test(values.Maximumvalue)) {
+      errorMsg = "Allow only numbers.";
+    }
+    return errorMsg;
+  };
+  const ValidateMinimumValue = () => {
+    let errorMsg = "";
+    const textpattern = /^[0-9\s]+([-_0-9\s]+)*[-_0-9\s]$/;
+    if (!values.MinimumValue) {
+      errorMsg = "Please enter Minimum Valaue.";
+    } else if (!textpattern.test(values.MinimumValue)) {
+      errorMsg = "Allow only numbers.";
+    }
+    return errorMsg;
+  };
+  const ValidateDropText = () => {
+    let errorMsg = "";
+    const textpattern = /^[a-zA-Z\s]+([-_0-9a-zA-Z\s]+)*[-_0-9a-zA-Z\s]$/;
+    if (!values.DropText) {
+      errorMsg = "Please enter Drop text.";
+    } else if (!textpattern.test(values.DropText)) {
+      errorMsg = "Allow only alphanumeric.";
+    }
+    return errorMsg;
+  };
+  const ValidateDropValue = () => {
+    let errorMsg = "";
+    const textpattern = /^[0-9\s]+([-_0-9\s]+)*[-_0-9\s]$/;
+    if (!values.DropValue) {
+      errorMsg = "Please enter Drop value.";
+    } else if (!textpattern.test(values.DropValue)) {
+      errorMsg = "Allow only numbers.";
+    }
+    return errorMsg;
+  };
+  const ValidateTrueText = () => {
+    let errorMsg = "";
+    const textpattern = /^[a-zA-Z\s]+([-_0-9a-zA-Z\s]+)*[-_0-9a-zA-Z\s]$/;
+    if (!values.TrueText) {
+      errorMsg = "Please enter True Text.";
+    } else if (!textpattern.test(values.TrueText)) {
+      errorMsg = "Allow only alphanumeric.";
+    }
+    return errorMsg;
+  };
+  const ValidateTrueValues = () => {
+    let errorMsg = "";
+    const textpattern = /^[0-9\s]+([-_0-9\s]+)*[-_0-9\s]$/;
+    if (!values.TrueValues) {
+      errorMsg = "Please enter True value.";
+    } else if (!textpattern.test(values.TrueValues)) {
+      errorMsg = "Allow only numbers.";
+    }
+    return errorMsg;
+  };
+  const ValidateFalseText = () => {
+    let errorMsg = "";
+    const textpattern = /^[a-zA-Z\s]+([-_0-9a-zA-Z\s]+)*[-_0-9a-zA-Z\s]$/;
+    if (!values.FalseText) {
+      errorMsg = "Please enter False text.";
+    } else if (!textpattern.test(values.FalseText)) {
+      errorMsg = "Allow only alphanumeric.";
+    }
+    return errorMsg;
+  };
+  const ValidateFalseValues = () => {
+    let errorMsg = "";
+    const textpattern = /^[0-9\s]+([-_0-9\s]+)*[-_0-9\s]$/;
+    if (!values.FalseValues) {
+      errorMsg = "Please enter False text.";
+    } else if (!textpattern.test(values.FalseValues)) {
+      errorMsg = "Allow only numbers.";
+    }
+    return errorMsg;
+  };
+
+  const handleSourceValidate = (e) => {
+    const { name } = e.target;
+    let errorMsg = "";
+
+    switch (name) {
+      case "TemplateName":
+        errorMsg = ValidateTemplateName();
+        break;
+      case "Source":
+        errorMsg = ValidateSource();
+        break;
+      case "equipments":
+        errorMsg = ValidateEquipment();
+        break;
+      case "Ccno":
+        errorMsg = ValidateCcno();
+        break;
+      case "UnitofMeasure":
+        errorMsg = ValidateUnitofMeasure();
+        break;
+      case "DecimalPlaces":
+        errorMsg = ValidateDecimalPlaces();
+        break;
+      case "Maximumvalue":
+        errorMsg = ValidateMaximumvalue();
+        break;
+      case "MinimumValue":
+        errorMsg = ValidateMinimumValue();
+        break;
+      case "DropText":
+        errorMsg = ValidateDropText();
+        break;
+      case "DropValue":
+        errorMsg = ValidateDropValue();
+        break;
+      case "TrueText":
+        errorMsg = ValidateTrueText();
+        break;
+      case "TrueValues":
+        errorMsg = ValidateTrueValues();
+        break;
+      case "FalseText":
+        errorMsg = ValidateFalseText();
+        break;
+      case "FalseValues":
+        errorMsg = ValidateFalseValues();
+        break;
+      default:
+        break;
+    }
+
+    setErrors((prevErrors) => ({
+      ...prevErrors,
+      [name]: errorMsg,
+    }));
+  };
+
+  const handleFormSourceValidation = () => {
+    const { TemplateName, equipments, Source, Ccno } = values;
+    let errors = {};
+    errors.TemplateName = ValidateTemplateName();
+    errors.Source = ValidateSource();
+    errors.equipments = ValidateEquipment();
+    errors.Ccno = ValidateCcno();
+    setErrors(errors);
+    return errors;
+  };
+  const handleDecimalValidation = () => {
+    const {UnitofMeasure, DecimalPlaces, Maximumvalue, MinimumValue } = values;
+    let errors = {};
+    errors.UnitofMeasure = ValidateUnitofMeasure();
+    errors.DecimalPlaces = ValidateDecimalPlaces();
+    errors.Maximumvalue = ValidateMaximumvalue();
+    errors.MinimumValue = ValidateMinimumValue();
+    setErrors(errors);
+    return errors;
+  };
+  const handleIntegerValidation = () => {
+    const {DropText,DropValue, DecimalPlaces, Maximumvalue, MinimumValue } = values;
+    let errors = {};
+    errors.DropText = ValidateDropText();
+    errors.DropValue = ValidateDropValue();
+   
+    setErrors(errors);
+    return errors;
+  };
+  const handleBooleanValidation = () => {
+    const {TrueText, TrueValues, Maximumvalue, MinimumValue } = values;
+    let errors = {};
+    errors.TrueText = ValidateTrueText();
+    errors.TrueValues = ValidateTrueValues();
+    errors.FalseText = ValidateFalseText();
+    errors.FalseValues = ValidateFalseValues();
+    setErrors(errors);
+    return errors;
+  };
+  const isValid = (errors) => {
+    return Object.values(errors).every((error) => !error);
+  };
+
+  const handleSourceSubmit = (event) => {
+    event.preventDefault();
+    let errors = handleFormSourceValidation();
+    if (isValid(errors)) {
+      setActiveStep(1);
+      setTemplateShow(true);
+    }
+  };
+  const handleControlSubmit = (event) => {
+    event.preventDefault();
+    let errors = {};
+  
+    if (ControlTypeValue === 1) {
+        errors = handleDecimalValidation();
+    } else if (ControlTypeValue === 2) {
+        errors = handleIntegerValidation();
+    } else if (ControlTypeValue === 3) {
+        errors = handleBooleanValidation();
+    }
+    console.log(errors, "controlerrors");
+};
+  const Addproperties = () => {
+    const PropertyData = selectedTagsData.map((tag) => {
+      if (tag.TagId === AddPropeties) {
+        return {
+          ...tag,
+          values,
+          colors: "#70d8bd",
+        };
+      } else {
+        return tag; // Return the original tag if the condition is not met
+      }
+    });
+    setSelectedTagsData(PropertyData);
+    dispatch(AddPropertyRowData(PropertyData));
+    console.log(selectedTagsData, "selectedTagsData");
+  };
   const {
-    values,
+    // values,
     handleBlur,
     handleChange,
     handleSubmit,
     validateForm,
-    errors,
+    // errors,
     setFieldValue,
-    setValues,
+    // setValues,
   } = useFormik({
     initialValues: initialValues,
     validationSchema: TagSelectionValidationSchema,
@@ -272,8 +582,14 @@ const TagSelection = () => {
   };
 
   const handleEquipmentChange = (selectedOption) => {
-    setFieldValue("equipments", selectedOption);
-    console.log(values.Source.value, "values.Source.value");
+    setValues((prevValues) => ({
+      ...prevValues,
+      equipments: selectedOption,
+    }));
+    setErrors((prevErrors) => ({
+      ...prevErrors,
+      equipments: ValidateEquipment(selectedOption),
+    }));
     if (values.Source && values.Source.value) {
       SettagSelction(true);
     }
@@ -283,21 +599,14 @@ const TagSelection = () => {
       payload: selectedOption,
       target: "RecipeTemplate",
     });
-    validateField("equipments");
-  };
-
-  const handleDetailInputType = (selectedOption) => {
-    values.DetailInputType = selectedOption;
-  };
-
-  const handleInputChange = (selectedOption) => {
-    values.InputType = selectedOption;
   };
   const CheckhandleChange = () => {
     setIsChecked(!isChecked);
+    setControlTypeValue(1)
   };
   const GroupCheckhandleChange = () => {
     setGroupChecked(!GroupChecked);
+    setControlTypeValue(1)
   };
 
   const handleStepClick = (stepIndex) => {
@@ -333,24 +642,7 @@ const TagSelection = () => {
     console.log(row, "selectionrow");
     setSelectedTags(selectionModel);
   };
-  const Addproperties = () => {
-    console.log(selectedTagsData, "selectedTagsData1");
-    console.log(AddPropeties, "selectedTagsData1"); // Make sure AddPropeties is defined and has the correct value
-    const PropertyData = selectedTagsData.map((tag) => {
-      if (tag.TagId === AddPropeties) {
-        return {
-          ...tag,
-          values,
-          colors: "#70d8bd",
-        };
-      } else {
-        return tag; // Return the original tag if the condition is not met
-      }
-    });
-    setSelectedTagsData(PropertyData);
-    dispatch(AddPropertyRowData(PropertyData));
-    console.log(selectedTagsData, "selectedTagsData");
-  };
+  
 
   const handleFileChange = (e) => {
     const file = e.target.files[0];
@@ -363,8 +655,8 @@ const TagSelection = () => {
 
   const TemplateBody = {
     TemplateName: values?.TemplateName,
-    Source: values?.Source.label,
-    EquipmentName: values?.equipments.label,
+    Source: values?.Source?.label,
+    EquipmentName: values?.equipments?.label,
     ChangeControlNumber: values?.Ccno,
     tags: selectedTagsData?.map((Tag) => ({
       tagId: Tag?.TagId,
@@ -414,7 +706,7 @@ const TagSelection = () => {
   return (
     <Box marginLeft="20px">
       {TemplateShow ? (
-        <Box style={{ display: "flex", marginTop: "-6%", marginLeft: "22%" }}>
+        <Box style={{ display: "flex", marginTop: "-7%", marginLeft: "22%" }}>
           <Header subtitle="Template Name :" />{" "}
           <Header subtitle={values.TemplateName} />{" "}
           <ModeEditOutlineIcon onClick={() => setTemplateShow(false)} />
@@ -435,9 +727,10 @@ const TagSelection = () => {
               placeholder="Template Name"
               autoComplete="off"
               value={values.TemplateName}
-              onChange={handleChange}
+              onChange={txthandleChange}
+              onKeyUp={handleSourceValidate}
             />
-            {errors.TemplateName ? (
+            {errors.TemplateName && (
               <div
                 style={{
                   color: "red",
@@ -447,8 +740,6 @@ const TagSelection = () => {
               >
                 {errors.TemplateName}
               </div>
-            ) : (
-              ""
             )}
           </Col>
         </Form.Group>
@@ -585,13 +876,20 @@ const TagSelection = () => {
                   </Form.Label>
                   <Select
                     options={SourceOptions}
-                    onChange={handleSourceChange}
+                    onChange={(selectedOption) =>
+                      setValues((prevValues) => ({
+                        ...prevValues,
+                        Source: selectedOption,
+                      }))
+                    }
                     value={values.Source}
-                    onBlur={handleBlur("Source")}
+                    onBlur={(e) =>
+                      handleSourceValidate({ target: { name: "Source" } })
+                    }
                     placeholder="Select Source"
                     styles={colourStyles}
                   />
-                  {errors.Source ? (
+                  {errors.Source && (
                     <div
                       style={{
                         color: "red",
@@ -601,8 +899,6 @@ const TagSelection = () => {
                     >
                       {errors.Source}
                     </div>
-                  ) : (
-                    ""
                   )}
                 </Form.Group>
                 <Form.Group as={Row}>
@@ -613,11 +909,13 @@ const TagSelection = () => {
                     options={EquipmentOptions}
                     onChange={handleEquipmentChange}
                     value={values.equipments}
-                    onBlur={handleBlur("equipments")}
+                    onBlur={(e) =>
+                      handleSourceValidate({ target: { name: "equipments" } })
+                    }
                     placeholder="Select Equipment"
                     styles={colourStyles}
                   />
-                  {errors.equipments ? (
+                  {errors.equipments && (
                     <div
                       style={{
                         color: "red",
@@ -627,26 +925,23 @@ const TagSelection = () => {
                     >
                       {errors.equipments}
                     </div>
-                  ) : (
-                    ""
                   )}
                 </Form.Group>
                 <Form.Group as={Row}>
                   <Form.Label className="lblHdrclass required">
                     Change Control No
                   </Form.Label>
-
                   <Form.Control
                     style={{ marginLeft: "10px", width: "97%" }}
-                    type="RecipeName"
+                    type="text"
                     name="Ccno"
                     placeholder="Change Control Number"
                     autoComplete="off"
-                    styles={colourStyles}
                     value={values.Ccno}
-                    onChange={handleChange}
+                    onChange={txthandleChange}
+                    onKeyUp={handleSourceValidate}
                   />
-                  {errors.Ccno ? (
+                  {errors.Ccno && (
                     <div
                       style={{
                         color: "red",
@@ -656,8 +951,6 @@ const TagSelection = () => {
                     >
                       {errors.Ccno}
                     </div>
-                  ) : (
-                    ""
                   )}
                 </Form.Group>
               </Box>
@@ -669,7 +962,7 @@ const TagSelection = () => {
                   gap={10}
                 >
                   <h5 style={{ color: "#70d8bd" }}>Selected Tags</h5>
-                  {values.equipments.length != 0 && (
+                  {values?.equipments?.length != 0 && (
                     <Button
                       color="secondary"
                       variant="contained"
@@ -707,21 +1000,7 @@ const TagSelection = () => {
                     margin: "2px",
                     marginRight: "7%",
                   }}
-                  onClick={() => {
-                    if (
-                      values.TemplateName != "" &&
-                      values.equipments.value &&
-                      values.Source.value != 0
-                    ) {
-                      setActiveStep(1);
-
-                      setTemplateShow(true);
-                    }
-                    console.log(
-                      values.equipments.value,
-                      "values.equipments.value"
-                    );
-                  }}
+                  onClick={handleSourceSubmit}
                 >
                   Next
                 </Button>
@@ -761,7 +1040,6 @@ const TagSelection = () => {
 
                 <Box>
                   <h5 style={{ color: "#70d8bd" }}>Selected Tags </h5>
-                 
 
                   <Box display="flex" justifyContent="end" marginRight="32%">
                     <Box display="flex" marginRight="25%" marginTop="-8%">
@@ -863,7 +1141,8 @@ const TagSelection = () => {
                                             placeholder="Enter Unit of Measure"
                                             value={values.UnitofMeasure}
                                             autoComplete="off"
-                                            onChange={handleChange}
+                                            onChange={txthandleChange}
+                                            onKeyUp={handleSourceValidate}
                                             maxLength={30}
                                           />
                                           {errors.UnitofMeasure && (
@@ -889,7 +1168,8 @@ const TagSelection = () => {
                                             placeholder="Select Number of Decimal Places"
                                             value={values.DecimalPlaces}
                                             autoComplete="off"
-                                            onChange={handleChange}
+                                            onChange={txthandleChange}
+                                            onKeyUp={handleSourceValidate}
                                             min={0}
                                             max={30}
                                           />
@@ -916,7 +1196,8 @@ const TagSelection = () => {
                                             placeholder="Enter Minimum Value"
                                             value={values.MinimumValue}
                                             autoComplete="off"
-                                            onChange={handleChange}
+                                            onChange={txthandleChange}
+                                            onKeyUp={handleSourceValidate}
                                             maxLength={30}
                                           />
                                           {errors.MinimumValue && (
@@ -942,7 +1223,8 @@ const TagSelection = () => {
                                             placeholder="Enter Maximum Value"
                                             value={values.Maximumvalue}
                                             autoComplete="off"
-                                            onChange={handleChange}
+                                            onChange={txthandleChange}
+                                            onKeyUp={handleSourceValidate}
                                             maxLength={30}
                                           />
                                           {errors.Maximumvalue && (
@@ -981,7 +1263,8 @@ const TagSelection = () => {
                                               placeholder="Enter your description"
                                               value={values.DropText}
                                               autoComplete="off"
-                                              onChange={handleChange}
+                                              onChange={txthandleChange}
+                                              onKeyUp={handleSourceValidate}
                                               maxLength={30}
                                             />
                                             {errors.DropText && (
@@ -1008,7 +1291,8 @@ const TagSelection = () => {
                                               placeholder="Enter your Value"
                                               value={values.DropValue}
                                               autoComplete="off"
-                                              onChange={handleChange}
+                                              onChange={txthandleChange}
+                                              onKeyUp={handleSourceValidate}
                                               maxLength={30}
                                             />
                                             {errors.DropValue && (
@@ -1060,7 +1344,8 @@ const TagSelection = () => {
                                               placeholder="Enter your description"
                                               value={values.TrueText}
                                               autoComplete="off"
-                                              onChange={handleChange}
+                                              onChange={txthandleChange}
+                                              onKeyUp={handleSourceValidate}
                                               maxLength={30}
                                             />
                                             {errors.TrueText && (
@@ -1087,7 +1372,8 @@ const TagSelection = () => {
                                               placeholder="Enter your Value"
                                               value={values.TrueValues}
                                               autoComplete="off"
-                                              onChange={handleChange}
+                                              onChange={txthandleChange}
+                                              onKeyUp={handleSourceValidate}
                                               maxLength={30}
                                             />
                                             {errors.TrueValues && (
@@ -1121,7 +1407,8 @@ const TagSelection = () => {
                                               placeholder="Enter your description"
                                               value={values.FalseText}
                                               autoComplete="off"
-                                              onChange={handleChange}
+                                              onChange={txthandleChange}
+                                              onKeyUp={handleSourceValidate}
                                               maxLength={30}
                                             />
                                             {errors.FalseText && (
@@ -1148,7 +1435,8 @@ const TagSelection = () => {
                                               placeholder="Enter your Value"
                                               value={values.FalseValues}
                                               autoComplete="off"
-                                              onChange={handleChange}
+                                              onChange={txthandleChange}
+                                              onKeyUp={handleSourceValidate}
                                               maxLength={30}
                                             />
                                             {errors.FalseValues && (
@@ -1167,7 +1455,6 @@ const TagSelection = () => {
                                       </>
                                     )}
                                 </Box>
-                               
                               </Form>
                             </Box>
                           </>
@@ -1177,10 +1464,11 @@ const TagSelection = () => {
                         <ButtonToolbar style={{ float: "right" }}>
                           <Button
                             style={{ margin: "10px" }}
-                            onClick={() => {
+                            onClick={(event) => {
+                              handleControlSubmit(event);
                               Addproperties();
                               setActiveStep(2);
-                            }}
+                          }}
                           >
                             Validate
                           </Button>
@@ -1246,23 +1534,23 @@ const TagSelection = () => {
                   ></Box>
 
                   <Box display="flex" justifyContent="end" marginRight="32%">
-                  <Box display="flex" marginRight="13%" marginTop="4%">
-                    <Header
-                      subtitle="List View"
-                      style={{ margin: "0 10px 0 10px" }}
-                    />
-                    <Form.Check
-                      type="switch"
-                      style={{ margin: "7px" }}
-                      id="custom-switch"
-                      checked={GroupChecked}
-                      onChange={GroupCheckhandleChange}
-                    />
+                    <Box display="flex" marginRight="13%" marginTop="4%">
+                      <Header
+                        subtitle="List View"
+                        style={{ margin: "0 10px 0 10px" }}
+                      />
+                      <Form.Check
+                        type="switch"
+                        style={{ margin: "7px" }}
+                        id="custom-switch"
+                        checked={GroupChecked}
+                        onChange={GroupCheckhandleChange}
+                      />
 
-                    <Header
-                      subtitle="Detail View"
-                      style={{ margin: "0 10px 0 10px" }}
-                    />
+                      <Header
+                        subtitle="Detail View"
+                        style={{ margin: "0 10px 0 10px" }}
+                      />
                     </Box>
                     {GroupChecked && (
                       <Button
@@ -1274,7 +1562,7 @@ const TagSelection = () => {
                           height: "40px",
                           alignItems: "center",
                           marginRight: "3%",
-                          marginTop:"2%"
+                          marginTop: "2%",
                         }}
                       >
                         Add group
