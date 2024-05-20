@@ -40,5 +40,5 @@ export const TagSelectionValidationSchema = Yup.object().shape({
   ),
   Ccno: Yup.string()
     .required("Please Enter Ccno")
-    .matches(/^[a-zA-Z0-9_-]+$/, "Allow Only Alphanumeric with (-_)"),
+    .matches(/^[a-zA-Z0-9_\-/]+$/, "Allow Only Alphanumeric with (-_/)"),
 });

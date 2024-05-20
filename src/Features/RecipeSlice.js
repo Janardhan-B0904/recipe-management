@@ -3,6 +3,10 @@ import { createSlice } from '@reduxjs/toolkit';
 
 const initialState = {
   Templates:[],
+  GroupRowData:[],
+  TemplateId:"",
+  EditRowData:[],
+PropertyRowData:[],
   MainMenu: "",
   TableName:"",
   ActionName:"",
@@ -11,7 +15,8 @@ const initialState = {
     CCNumber: "",
     source: "",
     equipment: "",
-    controlTypes:[]
+    controlTypes:[],
+   
   },
   RecipeManager:{
     recipeName:"",
@@ -47,12 +52,26 @@ const RecipeSlice = createSlice({
     AddMainMenu: (state, action) => {
       state.MainMenu = action.payload;
     },
+    AddTemplateId: (state, action) => {
+      state.TemplateId = action.payload;
+    },
     AddTableName: (state, action) => {
       state.TableName = action.payload;
+    },
+    
+    AddEditRowData: (state, action) => {
+      state.EditRowData = action.payload;
     },
     AddActionName: (state, action) => {
       state.ActionName = action.payload;
     },
+    AddGroupRowData: (state, action) => {
+      state.GroupRowData = action.payload;
+    },
+    AddPropertyRowData: (state, action) => {
+      state.PropertyRowData = action.payload;
+    },
+    
     UpdateSelectedTags: (state, action) => {
       state.RecipeTemplate.selectedTags = action.payload;
     },
@@ -102,7 +121,7 @@ const RecipeSlice = createSlice({
   },
 });
 
-export const { AddTemplates, AddSubmenu,AddTableName,AddActionName,AddMainMenu,UpdateSelectedTags, 
+export const { AddTemplates, AddSubmenu,AddTemplateId,AddTableName,AddEditRowData,AddActionName,AddMainMenu,AddGroupRowData,AddPropertyRowData, UpdateSelectedTags, 
   UpdateCCNumber, UpdateEquipment, UpdateSource,UpdateControlTypes,UpdateProduct,UpdateAMBR } = RecipeSlice.actions;
 
 export default RecipeSlice.reducer;

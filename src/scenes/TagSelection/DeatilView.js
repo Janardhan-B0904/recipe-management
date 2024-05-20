@@ -17,7 +17,7 @@ const colourStyles = {
 
 
 function DeatilView({ BgColor, TagId, data }) {
-  console.log(data, "data");
+  console.log(data, "dataProp");
   const [selectedControlTypes, setSelectedControlTypes] = useState({});
   const dispatch = useDispatch();
   const selectedControlTypes1 = useSelector(
@@ -75,7 +75,7 @@ function DeatilView({ BgColor, TagId, data }) {
         <>
           {data?.controlType.value === 1 ? (
             <Box display="flex" alignItems="baseline" gap={5} marginLeft="2%">
-              <Form.Group as={Row} controlId="SamplingMethod">
+              {/* <Form.Group as={Row} controlId="SamplingMethod">
                 <Form.Label className="lblHdrclass required">
                   Description
                 </Form.Label>
@@ -88,7 +88,7 @@ function DeatilView({ BgColor, TagId, data }) {
                   placeholder="Description"
                   value={data?.values?.Description}
                 />
-              </Form.Group>
+              </Form.Group> */}
               <Form.Group as={Row} controlId="SamplingMethod">
                 <Form.Label className="lblHdrclass required">
                   Unit of measure
