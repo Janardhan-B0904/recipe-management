@@ -25,7 +25,7 @@ const Topbar = () => {
         // backgroundColor={colors.primary[400]}
         borderRadius="3px"
       >
-      <Header subtitle="DASHBOARD   >"/> 
+      <Header subtitle="RMS   >"/> 
       <Header subtitle={MainMenu}/> 
 
       </Box>

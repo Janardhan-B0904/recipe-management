@@ -4,6 +4,7 @@ import { Form, Row } from "react-bootstrap";
 import Select from "react-select";
 import { AddPropertyRowData, AddSelectedRowProperties, UpdateControlTypes } from "../../Features/RecipeSlice";
 import { useDispatch, useSelector } from "react-redux";
+import UseApi from "../../CustomComponents/UseApi";
 const colourStyles = {
   option: (styles, { data, isDisabled, isFocused, isSelected }) => {
     // const color = chroma(data.color);
@@ -20,14 +21,14 @@ function DeatilView({ BgColor, TagId, data }) {
   const SelectedRowProperties = useSelector(
     (state) => state.RMS.SelectedRowProperties
   );
-  const [selectedControlTypes, setSelectedControlTypes] = useState({});
+  const [ControlTypeValue, setControlTypeValue] = useState(data?.controlType?.value);
   const [selectedTagsData, setSelectedTagsData] = useState(
     SelectedRowProperties
   );
   const dispatch = useDispatch();
 
   const [values, setValues] = useState({
-    
+    controlType: [],
     UnitofMeasure: "",
     DecimalPlaces: "",
     Maximumvalue: "",
@@ -271,9 +272,9 @@ function DeatilView({ BgColor, TagId, data }) {
       ...prevValues,
       [name]: value.replace(/  +/g, " "),
     }));
-
+  
     let updatedTagData;
-
+  
     if (ControlTypeValue === 1) {
       updatedTagData = DecimalValues;
     } else if (ControlTypeValue === 2) {
@@ -281,13 +282,11 @@ function DeatilView({ BgColor, TagId, data }) {
     } else if (ControlTypeValue === 3) {
       updatedTagData = BooleanValues;
     }
-
+  
     if (updatedTagData) {
-      const color = areAllValuesNotEmpty(updatedTagData)
-        ? "#70d8bd"
-        : "#ff0000";
+      const color = areAllValuesNotEmpty(updatedTagData) ? "#70d8bd" : "#ff0000";
       const PropertyData = selectedTagsData.map((tag) => {
-        if (tag.TagId === data?.TagId) {
+        if (tag.TagId === TagId) {
           return {
             ...tag,
             ...updatedTagData,
@@ -297,21 +296,70 @@ function DeatilView({ BgColor, TagId, data }) {
           return tag;
         }
       });
-
+  
+      // Update state
       setSelectedTagsData(PropertyData);
-      // dispatch(AddPropertyRowData(PropertyData));
-      console.log(JSON.stringify(selectedTagsData), "PropertyDataselectedTagsData");
-      dispatch(AddSelectedRowProperties(selectedTagsData));
+  
+      // Dispatch action with the updated data
+      dispatch(AddSelectedRowProperties(PropertyData));
+  
+      // Log the updated data if needed
+      console.log(PropertyData, "Updated selectedTagsData");
       
     }
   };
+  
   
   // Sample helper function to check if all values are not empty
 
   
   const ConstValidateData = areAllValuesNotEmpty(selectedTagsData);
-  const ControlTypeValue = data?.controlType?.value;
-  console.log();
+  // const ControlTypeValue = data?.controlType?.value;
+  console.log(JSON.stringify(selectedTagsData),"Updated selectedTagsData");
+  const { error: Controlerror, data: ControlData } = UseApi(
+    "SourceMapping/ControlTypes"
+  );
+  const ControlOptions = ControlData?.ObjectResult?.map((item) => ({
+    value: item.ControlTypeId,
+    label: item.ControlTypeName,
+  }));
+  const handleControlTypeChange = (selectedOption) => {
+    setValues((prevValues) => ({
+      ...prevValues,
+      controlType: selectedOption,
+    }));
+
+
+   setControlTypeValue(selectedOption.value)
+
+   let updatedTagData;
+  
+   if (selectedOption.value === 1) {
+     updatedTagData = DecimalValues;
+   } else if (selectedOption.value === 2) {
+     updatedTagData = IntegerValues;
+   } else if (selectedOption.value === 3) {
+     updatedTagData = BooleanValues;
+   }
+
+   const updatedData = selectedTagsData.map((row) => {
+     if (row.TagId === TagId) {
+       return {
+         ...row,
+         controlType: selectedOption,
+         ...updatedTagData,
+       };
+     }
+     return row;
+   });
+  
+
+  setSelectedTagsData(updatedData);
+  console.log(updatedData, "Updated selectedTagsData");
+
+  };
+
+  console.log(TagId,"ControlTypeValue");
  useEffect(()=>{
   setValues((prevValues) => ({
     ...prevValues,
@@ -327,7 +375,7 @@ function DeatilView({ BgColor, TagId, data }) {
     FalseValues: data?.FalseValues,
   }));
  },[])
-  console.log(selectedTagsData,"selectedTagsData");
+  console.log(SelectedRowProperties,"SelectedRowProperties");
   return (
     <Box
       backgroundColor={BgColor}
@@ -360,14 +408,27 @@ function DeatilView({ BgColor, TagId, data }) {
             value={data?.TagAddress}
           />
         </Form.Group>
-        <Form.Group as={Row} controlId="SamplingMethod">
-          <Form.Label className="lblHdrclass required">Control Type</Form.Label>
-          <Select defaultValue={data?.controlType} />
-        </Form.Group>
+       
+           <Form.Group as={Row}>
+                  <Form.Label className="lblHdrclass required">
+                  Control Type
+                  </Form.Label>
+                  <Select
+                    options={ControlOptions}
+                    onChange={handleControlTypeChange
+                    }
+                    defaultValue={data?.controlType}
+                   
+                    placeholder="Select Source"
+                    styles={colourStyles}
+                  />
+                 
+                </Form.Group>
+       
       </Box>
-      {data?.controlType?.value && (
+      {ControlTypeValue && (
         <>
-          {data?.controlType.value === 1 ? (
+          {ControlTypeValue === 1 ? (
             <Box display="flex" alignItems="baseline" gap={5} marginLeft="2%">
               {/* <Form.Group as={Row} controlId="SamplingMethod">
                 <Form.Label className="lblHdrclass required">
@@ -495,7 +556,7 @@ function DeatilView({ BgColor, TagId, data }) {
             </Box>
           ) : (
             <>
-              {data?.controlType?.value === 2 ? (
+              {ControlTypeValue === 2 ? (
                 <Box
                   display="flex"
                   alignItems="baseline"

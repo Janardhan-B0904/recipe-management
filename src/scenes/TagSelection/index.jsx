@@ -52,7 +52,7 @@ const colourStyles = {
   },
 };
 
-const steps = ["Source", "Control", "Validation", "Group", "Review", "Save"];
+const steps = ["Source", "Assign Controls", "Validation", "Group", "Review", "Save"];
 const initialValues = {
   TemplateName: "",
   Source: [],
@@ -606,38 +606,38 @@ const TagSelection = () => {
   const renderControlTypeSelect = (params) => {
     console.log();
     const handleControlTypeChange = (selectedOption) => {
-      // values.controlType = selectedOption;
       setControlTypeValue(selectedOption.value);
+      
+      let updatedTagData;
+  
+      if (selectedOption.value === 1) {
+        updatedTagData = DecimalValues;
+      } else if (selectedOption.value === 2) {
+        updatedTagData = IntegerValues;
+      } else if (selectedOption.value === 3) {
+        updatedTagData = BooleanValues;
+      }
+  
       const updatedData = selectedTagsData.map((row) => {
         if (row.TagId === params.row.TagId) {
           setAddPropeties(row.TagId);
-          // Assuming each row has an 'id' property
           return {
             ...row,
             controlType: selectedOption,
+            ...updatedTagData,
           };
         }
         return row;
       });
-      setValues((prevValues) => ({
-        ...prevValues,
-        DecimalPlaces: "",
-        UnitofMeasure: "",
-        Maximumvalue: "",
-        MinimumValue: "",
-        DropText: "",
-        DropValue: "",
-        TrueText: "",
-        TrueValues: "",
-        FalseText: "",
-        FalseValues: "",
-      }));
+  
       setSelectedTagsData(updatedData);
-
+  
       dispatch(UpdateSelectedTags(updatedData));
-      console.log(selectedTagsData, "selectedTagsData");
-      console.log(values.controlType.value, "values.controlType");
+  
+      console.log(updatedData, "selectedTagsDatacontroltype");
+      console.log(selectedOption, "selectedOption");
     };
+  
 
     return (
       <Form.Group>
@@ -645,6 +645,7 @@ const TagSelection = () => {
           options={ControlOptions}
           onChange={handleControlTypeChange}
           value={params.row.controlType}
+          isDisabled={ActiveStep == 3}
           menuPortalTarget={document.body}
           styles={{
             menuPortal: (base) => ({ ...base, zIndex: 9999 }),
@@ -697,7 +698,7 @@ const TagSelection = () => {
   const CheckhandleChange = () => {
     setIsChecked(!isChecked);
     setControlTypeValue(1);
-    // setSelectedTagsData(SelectedRowProperties);
+    setSelectedTagsData(SelectedRowProperties);
     console.log(selectedTagsData,"selectedTagsData123");
   };
   const GroupCheckhandleChange = () => {
@@ -1199,7 +1200,7 @@ const TagSelection = () => {
                   <h5 style={{ color: "#70d8bd" }}>Selected Tags23 </h5>
 
                   <Box display="flex" justifyContent="end" marginRight="32%">
-                    <Box display="flex" marginRight="25%" marginTop="-8%">
+                    <Box display="flex" marginRight="12%" marginTop="-8%">
                       <Header
                         subtitle="List View"
                         style={{ margin: "0 10px 0 10px" }}
@@ -1778,6 +1779,7 @@ const TagSelection = () => {
                           getRowId={getRowId}
                           disableSelectionOnClick
                           columns={controlColumns}
+                          
                         />
                         {ControlTypeValue.length != 0 && (
                           <>
@@ -1808,6 +1810,7 @@ const TagSelection = () => {
                                         autoComplete="off"
                                         onChange={handleChange}
                                         maxLength={30}
+                                        readOnly={true}
                                       />
                                       {errors.UnitofMeasure && (
                                         <div
@@ -1834,6 +1837,7 @@ const TagSelection = () => {
                                         autoComplete="off"
                                         onChange={handleChange}
                                         maxLength={30}
+                                        readOnly={true}
                                       />
                                       {errors.DecimalPlaces && (
                                         <div
@@ -1860,6 +1864,7 @@ const TagSelection = () => {
                                         autoComplete="off"
                                         onChange={handleChange}
                                         maxLength={30}
+                                        readOnly={true}
                                       />
                                       {errors.MinimumValue && (
                                         <div
@@ -1886,6 +1891,7 @@ const TagSelection = () => {
                                         autoComplete="off"
                                         onChange={handleChange}
                                         maxLength={30}
+                                        readOnly={true}
                                       />
                                       {errors.Maximumvalue && (
                                         <div
@@ -1924,6 +1930,7 @@ const TagSelection = () => {
                                           autoComplete="off"
                                           onChange={handleChange}
                                           maxLength={30}
+                                          readOnly={true}
                                         />
                                         {errors.DropText && (
                                           <div
@@ -1951,6 +1958,7 @@ const TagSelection = () => {
                                           autoComplete="off"
                                           onChange={handleChange}
                                           maxLength={30}
+                                          readOnly={true}
                                         />
                                         {errors.DropValue && (
                                           <div
@@ -2000,6 +2008,7 @@ const TagSelection = () => {
                                           autoComplete="off"
                                           onChange={handleChange}
                                           maxLength={30}
+                                          readOnly={true}
                                         />
                                         {errors.TrueText && (
                                           <div
@@ -2027,6 +2036,7 @@ const TagSelection = () => {
                                           autoComplete="off"
                                           onChange={handleChange}
                                           maxLength={30}
+                                          readOnly={true}
                                         />
                                         {errors.TrueValues && (
                                           <div
@@ -2061,6 +2071,7 @@ const TagSelection = () => {
                                           autoComplete="off"
                                           onChange={handleChange}
                                           maxLength={30}
+                                          readOnly={true}
                                         />
                                         {errors.FalseText && (
                                           <div
@@ -2088,6 +2099,7 @@ const TagSelection = () => {
                                           autoComplete="off"
                                           onChange={handleChange}
                                           maxLength={30}
+                                          readOnly={true}
                                         />
                                         {errors.FalseValues && (
                                           <div
