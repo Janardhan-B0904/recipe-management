@@ -7,6 +7,7 @@ const initialState = {
   TemplateId:"",
   EditRowData:[],
 PropertyRowData:[],
+SelectedRowProperties:[],
   MainMenu: "",
   TableName:"",
   ActionName:"",
@@ -62,6 +63,10 @@ const RecipeSlice = createSlice({
     AddEditRowData: (state, action) => {
       state.EditRowData = action.payload;
     },
+    AddSelectedRowProperties: (state, action) => {
+      state.SelectedRowProperties = action.payload;
+    },
+    
     AddActionName: (state, action) => {
       state.ActionName = action.payload;
     },
@@ -121,7 +126,7 @@ const RecipeSlice = createSlice({
   },
 });
 
-export const { AddTemplates, AddSubmenu,AddTemplateId,AddTableName,AddEditRowData,AddActionName,AddMainMenu,AddGroupRowData,AddPropertyRowData, UpdateSelectedTags, 
+export const { AddTemplates, AddSubmenu,AddTemplateId,AddTableName,AddEditRowData,AddSelectedRowProperties,AddActionName,AddMainMenu,AddGroupRowData,AddPropertyRowData, UpdateSelectedTags, 
   UpdateCCNumber, UpdateEquipment, UpdateSource,UpdateControlTypes,UpdateProduct,UpdateAMBR } = RecipeSlice.actions;
 
 export default RecipeSlice.reducer;

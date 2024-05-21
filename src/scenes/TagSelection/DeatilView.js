@@ -2,7 +2,7 @@ import { Box } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import { Form, Row } from "react-bootstrap";
 import Select from "react-select";
-import { UpdateControlTypes } from "../../Features/RecipeSlice";
+import { AddPropertyRowData, AddSelectedRowProperties, UpdateControlTypes } from "../../Features/RecipeSlice";
 import { useDispatch, useSelector } from "react-redux";
 const colourStyles = {
   option: (styles, { data, isDisabled, isFocused, isSelected }) => {
@@ -15,24 +15,319 @@ const colourStyles = {
   },
 };
 
-
 function DeatilView({ BgColor, TagId, data }) {
   console.log(data, "dataProp");
-  const [selectedControlTypes, setSelectedControlTypes] = useState({});
-  const dispatch = useDispatch();
-  const selectedControlTypes1 = useSelector(
-    (state) => state.RMS.RecipeTemplate.controlTypes
+  const SelectedRowProperties = useSelector(
+    (state) => state.RMS.SelectedRowProperties
   );
+  const [selectedControlTypes, setSelectedControlTypes] = useState({});
+  const [selectedTagsData, setSelectedTagsData] = useState(
+    SelectedRowProperties
+  );
+  const dispatch = useDispatch();
 
+  const [values, setValues] = useState({
+    
+    UnitofMeasure: "",
+    DecimalPlaces: "",
+    Maximumvalue: "",
+    MinimumValue: "",
+    DropText: "",
+    DropValue: "",
+    TrueText: "",
+    TrueValues: "",
+    FalseText: "",
+    FalseValues: "",
+   
+  });
 
-  useEffect(() => {
-    if (selectedControlTypes1) {
-      setSelectedControlTypes(selectedControlTypes1);
-      console.log("Found change in control type");
-    } else {
-      setSelectedControlTypes({});
+  console.log(SelectedRowProperties, "SelectedRowProperties");
+  const [errors, setErrors] = useState({});
+
+ 
+
+  const ValidateTemplateName = () => {
+    let errorMsg = "";
+    const textpattern = /^[a-zA-Z\s]+([-_0-9a-zA-Z\s]+)*[-_0-9a-zA-Z\s]$/;
+    if (!values.TemplateName) {
+      errorMsg = "Please enter Template Name.";
+    } else if (!textpattern.test(values.TemplateName)) {
+      errorMsg = "Allow only alphanumeric.";
     }
-  }, [selectedControlTypes1]);
+    return errorMsg;
+  };
+
+  const ValidateCcno = () => {
+    let errorMsg = "";
+    const textpattern = /^[a-zA-Z0-9\s/_-]+$/;
+    if (!values.Ccno) {
+      errorMsg = "Please enter Change Control Number.";
+    } else if (!textpattern.test(values.Ccno)) {
+      errorMsg = "Allow only alphanumeric.";
+    }
+    return errorMsg;
+  };
+
+  const ValidateSource = () => {
+    let errorMsg = "";
+    if (values.Source.length === 0) {
+      errorMsg = "Please select Source.";
+    }
+    return errorMsg;
+  };
+
+  const ValidateEquipment = () => {
+    let errorMsg = "";
+    if (values.equipments.length === 0) {
+      errorMsg = "Please select Equipment.";
+    }
+    return errorMsg;
+  };
+  const ValidateUnitofMeasure = () => {
+    let errorMsg = "";
+    const textpattern = /^[a-zA-Z\s]+([-_0-9a-zA-Z\s]+)*[-_0-9a-zA-Z\s]$/;
+    if (!values.UnitofMeasure) {
+      errorMsg = "Please enter Unit of Measure.";
+    } else if (!textpattern.test(values.UnitofMeasure)) {
+      errorMsg = "Allow only alphanumeric.";
+    }
+    return errorMsg;
+  };
+
+  const ValidateDecimalPlaces = () => {
+    let errorMsg = "";
+    const textpattern = /^[0-9]([0-9\s-_]*[0-9])?$/;
+
+    if (!values.DecimalPlaces) {
+      errorMsg = "Please enter Decimal places.";
+    } else if (!textpattern.test(values.DecimalPlaces)) {
+      errorMsg = "Allow only alphanumeric.";
+    }
+    return errorMsg;
+  };
+  const ValidateMaximumvalue = () => {
+    let errorMsg = "";
+    const textpattern = /^[0-9]([0-9\s-_]*[0-9])?$/;
+    if (!values.Maximumvalue) {
+      errorMsg = "Please enter Maximum value.";
+    } else if (!textpattern.test(values.Maximumvalue)) {
+      errorMsg = "Allow only numbers.";
+    }
+    return errorMsg;
+  };
+  const ValidateMinimumValue = () => {
+    let errorMsg = "";
+    const textpattern = /^[0-9]([0-9\s-_]*[0-9])?$/;
+    if (!values.MinimumValue) {
+      errorMsg = "Please enter Minimum Valaue.";
+    } else if (!textpattern.test(values.MinimumValue)) {
+      errorMsg = "Allow only numbers.";
+    }
+    return errorMsg;
+  };
+  const ValidateDropText = () => {
+    let errorMsg = "";
+    const textpattern = /^[a-zA-Z\s]+([-_0-9a-zA-Z\s]+)*[-_0-9a-zA-Z\s]$/;
+    if (!values.DropText) {
+      errorMsg = "Please enter Drop text.";
+    } else if (!textpattern.test(values.DropText)) {
+      errorMsg = "Allow only alphanumeric.";
+    }
+    return errorMsg;
+  };
+  const ValidateDropValue = () => {
+    let errorMsg = "";
+    const textpattern = /^[0-9]([0-9\s-_]*[0-9])?$/;
+    if (!values.DropValue) {
+      errorMsg = "Please enter Drop value.";
+    } else if (!textpattern.test(values.DropValue)) {
+      errorMsg = "Allow only numbers.";
+    }
+    return errorMsg;
+  };
+  const ValidateTrueText = () => {
+    let errorMsg = "";
+    const textpattern = /^[a-zA-Z\s]+([-_0-9a-zA-Z\s]+)*[-_0-9a-zA-Z\s]$/;
+    if (!values.TrueText) {
+      errorMsg = "Please enter True Text.";
+    } else if (!textpattern.test(values.TrueText)) {
+      errorMsg = "Allow only alphanumeric.";
+    }
+    return errorMsg;
+  };
+  const ValidateTrueValues = () => {
+    let errorMsg = "";
+    const textpattern = /^[0-9]([0-9\s-_]*[0-9])?$/;
+    if (!values.TrueValues) {
+      errorMsg = "Please enter True value.";
+    } else if (!textpattern.test(values.TrueValues)) {
+      errorMsg = "Allow only numbers.";
+    }
+    return errorMsg;
+  };
+  const ValidateFalseText = () => {
+    let errorMsg = "";
+    const textpattern = /^[a-zA-Z\s]+([-_0-9a-zA-Z\s]+)*[-_0-9a-zA-Z\s]$/;
+    if (!values.FalseText) {
+      errorMsg = "Please enter False text.";
+    } else if (!textpattern.test(values.FalseText)) {
+      errorMsg = "Allow only alphanumeric.";
+    }
+    return errorMsg;
+  };
+  const ValidateFalseValues = () => {
+    let errorMsg = "";
+    const textpattern = /^[0-9]([0-9\s-_]*[0-9])?$/;
+    if (!values.FalseValues) {
+      errorMsg = "Please enter False text.";
+    } else if (!textpattern.test(values.FalseValues)) {
+      errorMsg = "Allow only numbers.";
+    }
+    return errorMsg;
+  };
+
+  const handleSourceValidate = (e) => {
+    const { name } = e.target;
+    let errorMsg = "";
+
+    switch (name) {
+      case "TemplateName":
+        errorMsg = ValidateTemplateName();
+        break;
+      case "Source":
+        errorMsg = ValidateSource();
+        break;
+      case "equipments":
+        errorMsg = ValidateEquipment();
+        break;
+      case "Ccno":
+        errorMsg = ValidateCcno();
+        break;
+      case "UnitofMeasure":
+        errorMsg = ValidateUnitofMeasure();
+        break;
+      case "DecimalPlaces":
+        errorMsg = ValidateDecimalPlaces();
+        break;
+      case "Maximumvalue":
+        errorMsg = ValidateMaximumvalue();
+        break;
+      case "MinimumValue":
+        errorMsg = ValidateMinimumValue();
+        break;
+      case "DropText":
+        errorMsg = ValidateDropText();
+        break;
+      case "DropValue":
+        errorMsg = ValidateDropValue();
+        break;
+      case "TrueText":
+        errorMsg = ValidateTrueText();
+        break;
+      case "TrueValues":
+        errorMsg = ValidateTrueValues();
+        break;
+      case "FalseText":
+        errorMsg = ValidateFalseText();
+        break;
+      case "FalseValues":
+        errorMsg = ValidateFalseValues();
+        break;
+      default:
+        break;
+    }
+
+    setErrors((prevErrors) => ({
+      ...prevErrors,
+      [name]: errorMsg,
+    }));
+  };
+
+  const DecimalValues = {
+    UnitofMeasure: values.UnitofMeasure,
+    DecimalPlaces: values.DecimalPlaces,
+    Maximumvalue: values.Maximumvalue,
+    MinimumValue: values.MinimumValue,
+  };
+
+  const IntegerValues = {
+    DropText: values.DropText,
+    DropValue: values.DropValue,
+  };
+  const areAllValuesNotEmpty = (obj) => {
+    return Object.values(obj).every(
+      (value) => value !== undefined && value !== null && value !== ""
+    );
+  };
+  const BooleanValues = {
+    TrueText: values.TrueText,
+    TrueValues: values.TrueValues,
+    FalseText: values.FalseText,
+    FalseValues: values.FalseValues,
+  };
+  const PropertieshandleChange = (e) => {
+    const { name, value } = e.target;
+    setValues((prevValues) => ({
+      ...prevValues,
+      [name]: value.replace(/  +/g, " "),
+    }));
+
+    let updatedTagData;
+
+    if (ControlTypeValue === 1) {
+      updatedTagData = DecimalValues;
+    } else if (ControlTypeValue === 2) {
+      updatedTagData = IntegerValues;
+    } else if (ControlTypeValue === 3) {
+      updatedTagData = BooleanValues;
+    }
+
+    if (updatedTagData) {
+      const color = areAllValuesNotEmpty(updatedTagData)
+        ? "#70d8bd"
+        : "#ff0000";
+      const PropertyData = selectedTagsData.map((tag) => {
+        if (tag.TagId === data?.TagId) {
+          return {
+            ...tag,
+            ...updatedTagData,
+            colors: color,
+          };
+        } else {
+          return tag;
+        }
+      });
+
+      setSelectedTagsData(PropertyData);
+      // dispatch(AddPropertyRowData(PropertyData));
+      console.log(JSON.stringify(selectedTagsData), "PropertyDataselectedTagsData");
+      dispatch(AddSelectedRowProperties(selectedTagsData));
+      
+    }
+  };
+  
+  // Sample helper function to check if all values are not empty
+
+  
+  const ConstValidateData = areAllValuesNotEmpty(selectedTagsData);
+  const ControlTypeValue = data?.controlType?.value;
+  console.log();
+ useEffect(()=>{
+  setValues((prevValues) => ({
+    ...prevValues,
+    DecimalPlaces: data?.DecimalPlaces,
+    UnitofMeasure:data?.UnitofMeasure,
+    Maximumvalue: data?.Maximumvalue,
+    MinimumValue: data?.MinimumValue,
+    DropText:data?.DropText,
+    DropValue:data?. DropValue,
+    TrueText: data?.TrueText,
+    TrueValues: data?.TrueValues,
+    FalseText: data?.FalseText,
+    FalseValues: data?.FalseValues,
+  }));
+ },[])
+  console.log(selectedTagsData,"selectedTagsData");
   return (
     <Box
       backgroundColor={BgColor}
@@ -40,7 +335,6 @@ function DeatilView({ BgColor, TagId, data }) {
       padding="20px"
       borderRadius="15px"
     >
-      
       <Box display="flex" alignItems="baseline" gap={5} marginLeft="2%">
         <Form.Group as={Row} controlId="SamplingMethod">
           <Form.Label className="lblHdrclass required">Tag Name</Form.Label>
@@ -89,59 +383,114 @@ function DeatilView({ BgColor, TagId, data }) {
                   value={data?.values?.Description}
                 />
               </Form.Group> */}
-              <Form.Group as={Row} controlId="SamplingMethod">
+              <Form.Group as={Row}>
                 <Form.Label className="lblHdrclass required">
-                  Unit of measure
+                  Unit of Measure
                 </Form.Label>
-
                 <Form.Control
+                  style={{ marginLeft: "10px" }}
                   type="text"
-                  name="MaterialName"
+                  name="UnitofMeasure"
+                  placeholder="Enter Unit of Measure"
+                  value={values.UnitofMeasure}
                   autoComplete="off"
+                  onChange={PropertieshandleChange}
+                  onKeyUp={handleSourceValidate}
                   maxLength={30}
-                  value={data?.UnitofMeasure}
                 />
+                {errors.UnitofMeasure && (
+                  <div
+                    style={{
+                      color: "red",
+                      paddingBottom: 10,
+                      fontWeight: "500",
+                    }}
+                  >
+                    {errors.UnitofMeasure}
+                  </div>
+                )}
               </Form.Group>
-              <Form.Group as={Row} controlId="SamplingMethod">
+              <Form.Group as={Row}>
                 <Form.Label className="lblHdrclass required">
-               Decimal Places
+                  Number of Decimal Places
                 </Form.Label>
-
                 <Form.Control
-                  type="text"
-                  name="MaterialName"
+                  style={{ marginLeft: "10px" }}
+                  type="number"
+                  name="DecimalPlaces"
+                  placeholder="Select Number of Decimal Places"
+                  value={values.DecimalPlaces}
                   autoComplete="off"
-                  maxLength={30}
-                  value={data?.DecimalPlaces}
+                  onChange={PropertieshandleChange}
+                  onKeyUp={handleSourceValidate}
+                  min={0}
+                  max={30}
                 />
+                {errors.DecimalPlaces && (
+                  <div
+                    style={{
+                      color: "red",
+                      paddingBottom: 10,
+                      fontWeight: "500",
+                    }}
+                  >
+                    {errors.DecimalPlaces}
+                  </div>
+                )}
               </Form.Group>
-              <Form.Group as={Row} controlId="SamplingMethod">
+              <Form.Group as={Row}>
                 <Form.Label className="lblHdrclass required">
-                  Minimum value
+                  Minimum Value
                 </Form.Label>
-
                 <Form.Control
+                  style={{ marginLeft: "10px" }}
                   type="text"
-                  name="MaterialName"
+                  name="MinimumValue"
+                  placeholder="Enter Minimum Value"
+                  value={values.MinimumValue}
                   autoComplete="off"
+                  onChange={PropertieshandleChange}
+                  onKeyUp={handleSourceValidate}
                   maxLength={30}
-                  placeholder="Minimum value"
-                  value={data?.MinimumValue}
                 />
+                {errors.MinimumValue && (
+                  <div
+                    style={{
+                      color: "red",
+                      paddingBottom: 10,
+                      fontWeight: "500",
+                    }}
+                  >
+                    {errors.MinimumValue}
+                  </div>
+                )}
               </Form.Group>
-              <Form.Group as={Row} controlId="SamplingMethod">
+              <Form.Group as={Row}>
                 <Form.Label className="lblHdrclass required">
-                  Maximmum value
+                  Maximum Value
                 </Form.Label>
-
                 <Form.Control
+                  style={{ marginLeft: "10px" }}
                   type="text"
-                  name="MaterialName"
+                  name="Maximumvalue"
+                  placeholder="Enter Maximum Value"
+                  value={values.Maximumvalue}
                   autoComplete="off"
+                  onChange={PropertieshandleChange}
+                  onKeyUp={handleSourceValidate}
                   maxLength={30}
-                  placeholder="Maximmum value"
-                  value={data?.Maximumvalue}
                 />
+                {errors.Maximumvalue && (
+                  <div
+                    style={{
+                      color: "red",
+                      paddingBottom: 10,
+                      fontWeight: "500",
+                    }}
+                  >
+                    {errors.Maximumvalue}
+                  </div>
+                )}
               </Form.Group>
             </Box>
           ) : (
@@ -153,32 +502,61 @@ function DeatilView({ BgColor, TagId, data }) {
                   gap={5}
                   marginLeft="2%"
                 >
-                  <Form.Group as={Row} controlId="SamplingMethod">
+                  <Form.Group as={Row}>
                     <Form.Label className="lblHdrclass required">
-                      TexT
+                      Text
                     </Form.Label>
 
                     <Form.Control
+                      style={{ marginLeft: "10px" }}
                       type="text"
-                      name="MaterialName"
+                      name="DropText"
+                      placeholder="Enter your description"
+                      value={values.DropText}
                       autoComplete="off"
+                      onChange={PropertieshandleChange}
+                      onKeyUp={handleSourceValidate}
                       maxLength={30}
-                      placeholder="Description"
-                      value={data?.DropText}
                     />
-                  </Form.Group>
-                  <Form.Group as={Row} controlId="SamplingMethod">
+                    {errors.DropText && (
+                      <div
+                        style={{
+                          color: "red",
+                          paddingBottom: 10,
+                          fontWeight: "500",
+                        }}
+                      >
+                        {errors.DropText}
+                      </div>
+                    )}
+                  </Form.Group>{" "}
+                  <Form.Group as={Row}>
                     <Form.Label className="lblHdrclass required">
                       Value
                     </Form.Label>
 
                     <Form.Control
+                      style={{ marginLeft: "10px" }}
                       type="text"
-                      name="MaterialName"
+                      name="DropValue"
+                      placeholder="Enter your Value"
+                      value={values.DropValue}
                       autoComplete="off"
+                      onChange={PropertieshandleChange}
+                      onKeyUp={handleSourceValidate}
                       maxLength={30}
-                      value={data?.DropValue}
                     />
+                    {errors.DropValue && (
+                      <div
+                        style={{
+                          color: "red",
+                          paddingBottom: 10,
+                          fontWeight: "500",
+                        }}
+                      >
+                        {errors.DropValue}
+                      </div>
+                    )}
                   </Form.Group>
                 </Box>
               ) : (
@@ -188,60 +566,117 @@ function DeatilView({ BgColor, TagId, data }) {
                   gap={5}
                   marginLeft="2%"
                 >
-                  <Form.Group as={Row} controlId="SamplingMethod">
+                  <Form.Group as={Row}>
                     <Form.Label className="lblHdrclass required">
                       True Text
                     </Form.Label>
 
                     <Form.Control
+                      style={{ marginLeft: "10px" }}
                       type="text"
-                      name="MaterialName"
+                      name="TrueText"
+                      placeholder="Enter your description"
+                      value={values.TrueText}
                       autoComplete="off"
+                      onChange={PropertieshandleChange}
+                      onKeyUp={handleSourceValidate}
                       maxLength={30}
-                      placeholder="Minimum value"
-                      value={data?.TrueText}
                     />
-                  </Form.Group>
-                  <Form.Group as={Row} controlId="SamplingMethod">
+                    {errors.TrueText && (
+                      <div
+                        style={{
+                          color: "red",
+                          paddingBottom: 10,
+                          fontWeight: "500",
+                        }}
+                      >
+                        {errors.TrueText}
+                      </div>
+                    )}
+                  </Form.Group>{" "}
+                  <Form.Group as={Row}>
                     <Form.Label className="lblHdrclass required">
-                      True Value
+                      Value
                     </Form.Label>
 
                     <Form.Control
+                      style={{ marginLeft: "10px" }}
                       type="text"
-                      name="MaterialName"
+                      name="TrueValues"
+                      placeholder="Enter your Value"
+                      value={values.TrueValues}
                       autoComplete="off"
+                      onChange={PropertieshandleChange}
+                      onKeyUp={handleSourceValidate}
                       maxLength={30}
-                      placeholder="Maximmum value"
-                      value={data?.TrueValues}
                     />
+                    {errors.TrueValues && (
+                      <div
+                        style={{
+                          color: "red",
+                          paddingBottom: 10,
+                          fontWeight: "500",
+                        }}
+                      >
+                        {errors.TrueValues}
+                      </div>
+                    )}
                   </Form.Group>
-                  <Form.Group as={Row} controlId="SamplingMethod">
+                  <Form.Group as={Row}>
                     <Form.Label className="lblHdrclass required">
                       False Text
                     </Form.Label>
 
                     <Form.Control
+                      style={{ marginLeft: "10px" }}
                       type="text"
-                      name="MaterialName"
+                      name="FalseText"
+                      placeholder="Enter your description"
+                      value={values.FalseText}
                       autoComplete="off"
+                      onChange={PropertieshandleChange}
+                      onKeyUp={handleSourceValidate}
                       maxLength={30}
-                      placeholder="Minimum value"
-                      value={data?.FalseText}
                     />
-                  </Form.Group>
-                  <Form.Group as={Row} controlId="SamplingMethod">
+                    {errors.FalseText && (
+                      <div
+                        style={{
+                          color: "red",
+                          paddingBottom: 10,
+                          fontWeight: "500",
+                        }}
+                      >
+                        {errors.FalseText}
+                      </div>
+                    )}
+                  </Form.Group>{" "}
+                  <Form.Group as={Row}>
                     <Form.Label className="lblHdrclass required">
-                      False Value
+                      Value
                     </Form.Label>
 
                     <Form.Control
+                      style={{ marginLeft: "10px" }}
                       type="text"
-                      name="MaterialName"
+                      name="FalseValues"
+                      placeholder="Enter your Value"
+                      value={values.FalseValues}
                       autoComplete="off"
+                      onChange={PropertieshandleChange}
+                      onKeyUp={handleSourceValidate}
                       maxLength={30}
-                      value={data?.FalseValues}
                     />
+                    {errors.FalseValues && (
+                      <div
+                        style={{
+                          color: "red",
+                          paddingBottom: 10,
+                          fontWeight: "500",
+                        }}
+                      >
+                        {errors.FalseValues}
+                      </div>
+                    )}
                   </Form.Group>
                 </Box>
               )}

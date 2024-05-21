@@ -20,6 +20,7 @@ import { useDispatch, useSelector } from "react-redux";
 import DeleteForeverIcon from "@mui/icons-material/DeleteForever";
 import {
   AddPropertyRowData,
+  AddSelectedRowProperties,
   UpdateCCNumber,
   UpdateControlTypes,
   UpdateEquipment,
@@ -99,7 +100,7 @@ const TagSelection = () => {
   const [ControlTypeValue, setControlTypeValue] = useState(0);
   const [selectedControlTypes, setSelectedControlTypes] = useState({});
   const [AddPropeties, setAddPropeties] = useState("");
-  console.log(AddPropeties, "AddPropeties");
+ 
   const dispatch = useDispatch();
   const [values, setValues] = useState({
     state: "",
@@ -184,7 +185,7 @@ const TagSelection = () => {
 
   const ValidateDecimalPlaces = () => {
     let errorMsg = "";
-    const textpattern = /^[0-9\s]+([-_0-9\s]+)*[-_0-9\s]$/;
+    const textpattern = /^[0-9]([0-9\s-_]*[0-9])?$/;
 
     if (!values.DecimalPlaces) {
       errorMsg = "Please enter Decimal places.";
@@ -195,7 +196,7 @@ const TagSelection = () => {
   };
   const ValidateMaximumvalue = () => {
     let errorMsg = "";
-    const textpattern = /^[0-9\s]+([-_0-9\s]+)*[-_0-9\s]$/;
+    const textpattern = /^[0-9]([0-9\s-_]*[0-9])?$/;
     if (!values.Maximumvalue) {
       errorMsg = "Please enter Maximum value.";
     } else if (!textpattern.test(values.Maximumvalue)) {
@@ -205,7 +206,7 @@ const TagSelection = () => {
   };
   const ValidateMinimumValue = () => {
     let errorMsg = "";
-    const textpattern = /^[0-9\s]+([-_0-9\s]+)*[-_0-9\s]$/;
+    const textpattern = /^[0-9]([0-9\s-_]*[0-9])?$/;
     if (!values.MinimumValue) {
       errorMsg = "Please enter Minimum Valaue.";
     } else if (!textpattern.test(values.MinimumValue)) {
@@ -225,7 +226,7 @@ const TagSelection = () => {
   };
   const ValidateDropValue = () => {
     let errorMsg = "";
-    const textpattern = /^[0-9\s]+([-_0-9\s]+)*[-_0-9\s]$/;
+    const textpattern = /^[0-9]([0-9\s-_]*[0-9])?$/;
     if (!values.DropValue) {
       errorMsg = "Please enter Drop value.";
     } else if (!textpattern.test(values.DropValue)) {
@@ -245,7 +246,7 @@ const TagSelection = () => {
   };
   const ValidateTrueValues = () => {
     let errorMsg = "";
-    const textpattern = /^[0-9\s]+([-_0-9\s]+)*[-_0-9\s]$/;
+    const textpattern = /^[0-9]([0-9\s-_]*[0-9])?$/;
     if (!values.TrueValues) {
       errorMsg = "Please enter True value.";
     } else if (!textpattern.test(values.TrueValues)) {
@@ -265,7 +266,7 @@ const TagSelection = () => {
   };
   const ValidateFalseValues = () => {
     let errorMsg = "";
-    const textpattern = /^[0-9\s]+([-_0-9\s]+)*[-_0-9\s]$/;
+    const textpattern = /^[0-9]([0-9\s-_]*[0-9])?$/;
     if (!values.FalseValues) {
       errorMsg = "Please enter False text.";
     } else if (!textpattern.test(values.FalseValues)) {
@@ -455,6 +456,8 @@ const TagSelection = () => {
       setSelectedTagsData(PropertyData);
       dispatch(AddPropertyRowData(PropertyData));
       console.log(selectedTagsData, "PropertyDataselectedTagsData");
+      dispatch(AddSelectedRowProperties(PropertyData));
+      
     }
   };
   const ConstValidateData = areAllValuesNotEmpty(selectedTagsData);
@@ -694,6 +697,8 @@ const TagSelection = () => {
   const CheckhandleChange = () => {
     setIsChecked(!isChecked);
     setControlTypeValue(1);
+    // setSelectedTagsData(SelectedRowProperties);
+    console.log(selectedTagsData,"selectedTagsData123");
   };
   const GroupCheckhandleChange = () => {
     setGroupChecked(!GroupChecked);
@@ -848,11 +853,14 @@ const TagSelection = () => {
 
     setSelectedTagsData(updatedTagsData);
   };
+  const SelectedRowProperties = useSelector(
+    (state) => state.RMS.SelectedRowProperties
+  );
+ useEffect(()=>{
+  setSelectedTagsData(SelectedRowProperties)
 
-  console.log(TableWidth, "TableWidth");
-  console.log(values.controlType, "");
-  console.log(TemplateBody, "TemplateBody");
-  console.log(JSON.stringify(selectedTagsData), "selectedTagsDataui");
+ },[SelectedRowProperties])
+ console.log(JSON.stringify(selectedTagsData),"SelectedRowProperties12345");
   return (
     <Box marginLeft="20px">
       {TemplateShow ? (
