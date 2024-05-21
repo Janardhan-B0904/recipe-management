@@ -616,19 +616,19 @@ const TagSelection = () => {
         }
         return row;
       });
-      // setValues((prevValues) => ({
-      //   ...prevValues,
-      //   DecimalPlaces: "",
-      //   UnitofMeasure: "",
-      //   Maximumvalue: "",
-      //   MinimumValue: "",
-      //   DropText: "",
-      //   DropValue: "",
-      //   TrueText: "",
-      //   TrueValues: "",
-      //   FalseText: "",
-      //   FalseValues: "",
-      // }));
+      setValues((prevValues) => ({
+        ...prevValues,
+        DecimalPlaces: "",
+        UnitofMeasure: "",
+        Maximumvalue: "",
+        MinimumValue: "",
+        DropText: "",
+        DropValue: "",
+        TrueText: "",
+        TrueValues: "",
+        FalseText: "",
+        FalseValues: "",
+      }));
       setSelectedTagsData(updatedData);
 
       dispatch(UpdateSelectedTags(updatedData));
@@ -733,7 +733,23 @@ const TagSelection = () => {
     console.log(row, "selectionrow");
     setSelectedTags(selectionModel);
   };
-
+  const handleRowClick = (params) => {
+    const rowData = params.row;
+    setValues({
+      DecimalPlaces: rowData.DecimalPlaces,
+      UnitofMeasure: rowData.UnitofMeasure,
+      Maximumvalue: rowData.Maximumvalue,
+      MinimumValue: rowData.MinimumValue,
+      DropText: rowData.DropText,
+      DropValue: rowData.DropValue,
+      TrueText: rowData.TrueText,
+      TrueValues: rowData.TrueValues,
+      FalseText: rowData.FalseText,
+      FalseValues: rowData.FalseValues,
+    });
+      console.log("Row data:", rowData);
+    // Add your logic here to handle the clicked row data
+  };
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     // Do whatever you want with the selected file, for example, set it to state
@@ -939,7 +955,7 @@ const TagSelection = () => {
             </Modal.Title>
           </Modal.Header>
           <Modal.Body style={{ color: "black" }}>
-            <Box margin="10px" width="15%">
+            <Box margin="10px" width="50%" marginLeft="-1px">
               <Form.Control
                 type="text"
                 name="Search"
@@ -1172,7 +1188,7 @@ const TagSelection = () => {
                 </Box>
 
                 <Box>
-                  <h5 style={{ color: "#70d8bd" }}>Selected Tags </h5>
+                  <h5 style={{ color: "#70d8bd" }}>Selected Tags23 </h5>
 
                   <Box display="flex" justifyContent="end" marginRight="32%">
                     <Box display="flex" marginRight="25%" marginTop="-8%">
@@ -1244,8 +1260,9 @@ const TagSelection = () => {
                             columns={controlColumns}
                             pageSize={5}
                             getRowId={(row) => row.TagId} // Adjust this to your actual row id property
-                            disableSelectionOnClick
+                            onRowClick={handleRowClick}
                             getRowClassName={getRowClassName}
+                            
                           />
                         </div>
                         {ControlTypeValue != 0 && (

@@ -217,7 +217,7 @@ const GroupRowDrag = ({ status, AddGroup }) => {
     );
   }
 
-  console.log(values, "groupvales");
+  console.log(JSON.stringify(draggedRows), "draggedRows");
   return (
     <>
       {groupComponents}
