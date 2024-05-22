@@ -59,7 +59,7 @@ const CreateRecipeForm = ({ setStep }) => {
 
   const { recipeError, recipeData } = useApiPost("/Recipes/Save", values);
   const handleNextClick = () => {
-    handleSubmit();
+    //handleSubmit();
     setTimeout(() => {
       console.log(errors, "Errors");
       console.log(Object.keys(errors).length > 0, "Errors pending?");
@@ -124,7 +124,7 @@ const CreateRecipeForm = ({ setStep }) => {
   });
 
   const { archiveRecipeError, archiveRecipeData } = useApiPut(
-    "ArchiveRecipe",
+    "ArchiveRecipe", 
     archiveRecipe
   );
 
@@ -156,8 +156,8 @@ const CreateRecipeForm = ({ setStep }) => {
     });
     handleSubmit();
   };
-  const handleTemplateChange = (selectedOption) => {
-    values.template = selectedOption;
+  const  handleTemplateChange = (selectedOption) => {
+    values.Template = selectedOption;
 
     dispatch({
       type: "RMS/UpdateTemplate",

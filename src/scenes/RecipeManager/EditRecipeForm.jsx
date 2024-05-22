@@ -17,6 +17,8 @@ const EditRecipeForm = ({ setStep }) => {
   const [stepTwo, setStepTwo] = useState(true);
   const [archiveRecipe, setArchiveRecipe] = useState(null);
   const [selectedRow, setSelectedRow] = useState(null);
+  const [productData, setProductData] = useState(null);
+  const [isRecipeVisible, setIsRecipeVisible] = useState(false);
 
   const initialValues = {
     Product: [],
@@ -31,8 +33,9 @@ const EditRecipeForm = ({ setStep }) => {
     RecipeName:"Recipe-1",
     Description:"Some-desc",
     Equipment:{value:"Equip1", label:"Equip 1"},
-    Product:{value:"Prod1", label:"Prod 1"},
+    Product:{value:"Prod1", label:"Prod 1"}, 
     AMBR:{value:"AMBR1", label:"AMBR 1"},
+    Template:{value:"Template2", label:"Template 2"},
     CCNumber:"CC-123",
   }
   const { values, handleBlur, handleChange, handleSubmit, errors, setFieldValue } = useFormik({
@@ -144,6 +147,7 @@ const EditRecipeForm = ({ setStep }) => {
       payload: selectedOption,
       target: "RecipeManager",
     });
+    setIsRecipeVisible(true);
     handleSubmit();
   };
   const handleActions = (selection) => {
@@ -231,12 +235,13 @@ const EditRecipeForm = ({ setStep }) => {
         handleProductChange={handleProductChange}
         handleAMBRChange={handleAMBRChange}
         handleTemplateChange={handleTemplateChange}
-        handleActions={handleActions}
+        handleActions={handleActions} 
         handleNextClick={handleNextClick}
         handleChange={handleChange}
         handleExitCreate={handleExitEdit}
         handleSubmit={handleSubmit}
         setFieldValue={setFieldValue}
+        isRecipeVisible={true}
       />
       ) : stepTwo ? (
         <StepTwoComponent

@@ -6,7 +6,7 @@ import colourStyles from "../../CustomComponents/ColourStyles"
 import GeneralParamValueInput from "../../CustomComponents/GeneralParamValueInput"
 import { Formik, useFormikContext } from "formik";
 
-const StepOneComponent = ({
+const  StepOneComponent = ({
   values,
   errors,
   handleChange,
@@ -144,7 +144,7 @@ const StepOneComponent = ({
 
             <Select
               options={TemplateOptions}
-              value={values.template}
+              value={values.Template}
               onChange={handleTemplateChange}
               placeholder="Select Template"
               styles={colourStyles}
