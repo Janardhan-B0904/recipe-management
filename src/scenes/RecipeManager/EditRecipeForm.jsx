@@ -17,6 +17,8 @@ const EditRecipeForm = ({ setStep }) => {
   const [stepTwo, setStepTwo] = useState(true);
   const [archiveRecipe, setArchiveRecipe] = useState(null);
   const [selectedRow, setSelectedRow] = useState(null);
+  const [productData, setProductData] = useState(null);
+  const [isRecipeVisible, setIsRecipeVisible] = useState(false);
 
   const initialValues = {
     Product: [],
@@ -24,14 +26,16 @@ const EditRecipeForm = ({ setStep }) => {
     RecipeName: "",
     Description: "",
     AMBR: [],
+    Template:[],
     CCNumber: "",
   };
   const formValues ={
     RecipeName:"Recipe-1",
     Description:"Some-desc",
     Equipment:{value:"Equip1", label:"Equip 1"},
-    Product:{value:"Prod1", label:"Prod 1"},
+    Product:{value:"Prod1", label:"Prod 1"}, 
     AMBR:{value:"AMBR1", label:"AMBR 1"},
+    Template:{value:"Template2", label:"Template 2"},
     CCNumber:"CC-123",
   }
   const { values, handleBlur, handleChange, handleSubmit, errors, setFieldValue } = useFormik({
@@ -95,6 +99,13 @@ const EditRecipeForm = ({ setStep }) => {
     value: item.AMBRId,
     label: item.AMBRName,
   }));
+  // Template
+  const { error: TemplateError, data: TemplateData } = UseApi("Templates");
+  
+  const TemplateOptions = TemplateData?.ObjectResult.map((item) => ({
+    value: item.TemplateId,
+    label: item.TemplateName,
+  }));
 
   const { archiveRecipeError, archiveRecipeData } = useApiPut(
     "ArchiveRecipe",
@@ -127,6 +138,16 @@ const EditRecipeForm = ({ setStep }) => {
       payload: selectedOption,
       target: "RecipeManager",
     });
+    handleSubmit();
+  };
+  const handleTemplateChange = (selectedOption) => {
+    values.template = selectedOption;
+    dispatch({
+      type: "RMS/UpdateTemplate",
+      payload: selectedOption,
+      target: "RecipeManager",
+    });
+    setIsRecipeVisible(true);
     handleSubmit();
   };
   const handleActions = (selection) => {
@@ -209,15 +230,18 @@ const EditRecipeForm = ({ setStep }) => {
         EquipmentOptions={EquipmentOptions}
         ProductOptions={ProductOptions}
         AMBROptions={AMBROptions}
+        TemplateOptions={TemplateOptions}
         handleEquipmentChange={handleEquipmentChange}
         handleProductChange={handleProductChange}
         handleAMBRChange={handleAMBRChange}
-        handleActions={handleActions}
+        handleTemplateChange={handleTemplateChange}
+        handleActions={handleActions} 
         handleNextClick={handleNextClick}
         handleChange={handleChange}
         handleExitCreate={handleExitEdit}
         handleSubmit={handleSubmit}
         setFieldValue={setFieldValue}
+        isRecipeVisible={true}
       />
       ) : stepTwo ? (
         <StepTwoComponent

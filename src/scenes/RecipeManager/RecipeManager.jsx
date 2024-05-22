@@ -53,10 +53,11 @@ const RecipeManager1 = ({ handleStepClickone }) => {
   //Api calls
   // Recipes
   const { error: RecipeError, data: RecipeData } = UseApi("Recipes");
-  const RecipeOptions = RecipeData?.ObjectResult.map((item) => ({
+  const RecipeOptions = RecipeData?.ObjectResult.map((item) => {
+    return{
     value: item.RecipeId,
     label: item.RecipeName,
-  }));
+}});
   const rows = [
     {
       id: 1,
