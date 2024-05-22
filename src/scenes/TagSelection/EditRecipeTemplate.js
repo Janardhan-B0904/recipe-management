@@ -20,6 +20,8 @@ import { useDispatch, useSelector } from "react-redux";
 import DeleteForeverIcon from "@mui/icons-material/DeleteForever";
 import {
   AddPropertyRowData,
+  AddSelectedRowProperties,
+  AddTemplateNme,
   UpdateCCNumber,
   UpdateControlTypes,
   UpdateEquipment,
@@ -51,7 +53,14 @@ const colourStyles = {
   },
 };
 
-const steps = ["Source", "Control", "Validation", "Group", "Review", "Save"];
+const steps = [
+  "Source",
+  "Assign Controls",
+  "Validation",
+  "Group",
+  "Review",
+  "Save",
+];
 const initialValues = {
   TemplateName: "",
   Source: [],
@@ -73,6 +82,7 @@ const initialValues = {
   isChecked: false,
   Description: "",
   AgreetoTerms: false,
+  BgColor: "red",
   // UploadPicture: "",
 };
 const EditData = {
@@ -205,14 +215,13 @@ const EditData = {
       },
     },
   ],
-  GroupingData:[
-
-  ]
+  GroupingData: [],
 };
 const EditRecipeTemplate = () => {
   const theme = useTheme();
   const colors = tokens(theme.palette.mode);
   const [ActiveStep, setActiveStep] = useState(0);
+  const [searchTerm, setSearchTerm] = useState("");
   const [isChecked, setIsChecked] = useState(false);
   const [GroupChecked, setGroupChecked] = useState(false);
   const [tagSelection, SettagSelction] = useState(false);
@@ -230,7 +239,7 @@ const EditRecipeTemplate = () => {
   const [ControlTypeValue, setControlTypeValue] = useState(0);
   const [selectedControlTypes, setSelectedControlTypes] = useState({});
   const [AddPropeties, setAddPropeties] = useState("");
-  console.log(AddPropeties, "AddPropeties");
+
   const dispatch = useDispatch();
   const [values, setValues] = useState({
     state: "",
@@ -278,8 +287,7 @@ const EditRecipeTemplate = () => {
 
   const ValidateCcno = () => {
     let errorMsg = "";
-    const textpattern = /^[a-zA-Z0-9\s]+([-_]?[a-zA-Z0-9\s]+)*$/;
-
+    const textpattern = /^[a-zA-Z0-9\s/_-]+$/;
     if (!values.Ccno) {
       errorMsg = "Please enter Change Control Number.";
     } else if (!textpattern.test(values.Ccno)) {
@@ -290,7 +298,7 @@ const EditRecipeTemplate = () => {
 
   const ValidateSource = () => {
     let errorMsg = "";
-    if (values.Source.length === 0) {
+    if (values?.Source?.length === 0) {
       errorMsg = "Please select Source.";
     }
     return errorMsg;
@@ -298,7 +306,7 @@ const EditRecipeTemplate = () => {
 
   const ValidateEquipment = () => {
     let errorMsg = "";
-    if (values.equipments.length === 0) {
+    if (values?.equipments?.length === 0) {
       errorMsg = "Please select Equipment.";
     }
     return errorMsg;
@@ -316,7 +324,7 @@ const EditRecipeTemplate = () => {
 
   const ValidateDecimalPlaces = () => {
     let errorMsg = "";
-    const textpattern = /^[0-9\s]+([-_0-9\s]+)*[-_0-9\s]$/;
+    const textpattern = /^[0-9]([0-9\s-_]*[0-9])?$/;
 
     if (!values.DecimalPlaces) {
       errorMsg = "Please enter Decimal places.";
@@ -327,7 +335,7 @@ const EditRecipeTemplate = () => {
   };
   const ValidateMaximumvalue = () => {
     let errorMsg = "";
-    const textpattern = /^[0-9\s]+([-_0-9\s]+)*[-_0-9\s]$/;
+    const textpattern = /^[0-9]([0-9\s-_]*[0-9])?$/;
     if (!values.Maximumvalue) {
       errorMsg = "Please enter Maximum value.";
     } else if (!textpattern.test(values.Maximumvalue)) {
@@ -337,7 +345,7 @@ const EditRecipeTemplate = () => {
   };
   const ValidateMinimumValue = () => {
     let errorMsg = "";
-    const textpattern = /^[0-9\s]+([-_0-9\s]+)*[-_0-9\s]$/;
+    const textpattern = /^[0-9]([0-9\s-_]*[0-9])?$/;
     if (!values.MinimumValue) {
       errorMsg = "Please enter Minimum Valaue.";
     } else if (!textpattern.test(values.MinimumValue)) {
@@ -357,7 +365,7 @@ const EditRecipeTemplate = () => {
   };
   const ValidateDropValue = () => {
     let errorMsg = "";
-    const textpattern = /^[0-9\s]+([-_0-9\s]+)*[-_0-9\s]$/;
+    const textpattern = /^[0-9]([0-9\s-_]*[0-9])?$/;
     if (!values.DropValue) {
       errorMsg = "Please enter Drop value.";
     } else if (!textpattern.test(values.DropValue)) {
@@ -377,7 +385,7 @@ const EditRecipeTemplate = () => {
   };
   const ValidateTrueValues = () => {
     let errorMsg = "";
-    const textpattern = /^[0-9\s]+([-_0-9\s]+)*[-_0-9\s]$/;
+    const textpattern = /^[0-9]([0-9\s-_]*[0-9])?$/;
     if (!values.TrueValues) {
       errorMsg = "Please enter True value.";
     } else if (!textpattern.test(values.TrueValues)) {
@@ -397,7 +405,7 @@ const EditRecipeTemplate = () => {
   };
   const ValidateFalseValues = () => {
     let errorMsg = "";
-    const textpattern = /^[0-9\s]+([-_0-9\s]+)*[-_0-9\s]$/;
+    const textpattern = /^[0-9]([0-9\s-_]*[0-9])?$/;
     if (!values.FalseValues) {
       errorMsg = "Please enter False text.";
     } else if (!textpattern.test(values.FalseValues)) {
@@ -474,7 +482,7 @@ const EditRecipeTemplate = () => {
     return errors;
   };
   const handleDecimalValidation = () => {
-    const {UnitofMeasure, DecimalPlaces, Maximumvalue, MinimumValue } = values;
+    const { UnitofMeasure, DecimalPlaces, Maximumvalue, MinimumValue } = values;
     let errors = {};
     errors.UnitofMeasure = ValidateUnitofMeasure();
     errors.DecimalPlaces = ValidateDecimalPlaces();
@@ -484,16 +492,17 @@ const EditRecipeTemplate = () => {
     return errors;
   };
   const handleIntegerValidation = () => {
-    const {DropText,DropValue, DecimalPlaces, Maximumvalue, MinimumValue } = values;
+    const { DropText, DropValue, DecimalPlaces, Maximumvalue, MinimumValue } =
+      values;
     let errors = {};
     errors.DropText = ValidateDropText();
     errors.DropValue = ValidateDropValue();
-   
+
     setErrors(errors);
     return errors;
   };
   const handleBooleanValidation = () => {
-    const {TrueText, TrueValues, Maximumvalue, MinimumValue } = values;
+    const { TrueText, TrueValues, Maximumvalue, MinimumValue } = values;
     let errors = {};
     errors.TrueText = ValidateTrueText();
     errors.TrueValues = ValidateTrueValues();
@@ -508,6 +517,7 @@ const EditRecipeTemplate = () => {
 
   const handleSourceSubmit = (event) => {
     event.preventDefault();
+    dispatch(AddTemplateNme(values.TemplateName));
     let errors = handleFormSourceValidation();
     if (isValid(errors)) {
       setActiveStep(1);
@@ -517,16 +527,80 @@ const EditRecipeTemplate = () => {
   const handleControlSubmit = (event) => {
     event.preventDefault();
     let errors = {};
-  
+
     if (ControlTypeValue === 1) {
-        errors = handleDecimalValidation();
+      errors = handleDecimalValidation();
     } else if (ControlTypeValue === 2) {
-        errors = handleIntegerValidation();
+      errors = handleIntegerValidation();
     } else if (ControlTypeValue === 3) {
-        errors = handleBooleanValidation();
+      errors = handleBooleanValidation();
     }
     console.log(errors, "controlerrors");
-};
+  };
+  const DecimalValues = {
+    UnitofMeasure: values.UnitofMeasure,
+    DecimalPlaces: values.DecimalPlaces,
+    Maximumvalue: values.Maximumvalue,
+    MinimumValue: values.MinimumValue,
+  };
+
+  const IntegerValues = {
+    DropText: values.DropText,
+    DropValue: values.DropValue,
+  };
+  const areAllValuesNotEmpty = (obj) => {
+    return Object.values(obj).every(
+      (value) => value !== undefined && value !== null && value !== ""
+    );
+  };
+  const BooleanValues = {
+    TrueText: values.TrueText,
+    TrueValues: values.TrueValues,
+    FalseText: values.FalseText,
+    FalseValues: values.FalseValues,
+  };
+
+  const PropertieshandleChange = (e) => {
+    const { name, value } = e.target;
+    setValues((prevValues) => ({
+      ...prevValues,
+      [name]: value.replace(/  +/g, " "),
+    }));
+
+    let updatedTagData;
+
+    if (ControlTypeValue === 1) {
+      updatedTagData = DecimalValues;
+    } else if (ControlTypeValue === 2) {
+      updatedTagData = IntegerValues;
+    } else if (ControlTypeValue === 3) {
+      updatedTagData = BooleanValues;
+    }
+
+    if (updatedTagData) {
+      const color = areAllValuesNotEmpty(updatedTagData)
+        ? "#70d8bd"
+        : "#ff0000";
+      const PropertyData = selectedTagsData.map((tag) => {
+        if (tag.TagId === AddPropeties) {
+          return {
+            ...tag,
+            ...updatedTagData,
+            colors: color,
+          };
+        } else {
+          return tag;
+        }
+      });
+
+      setSelectedTagsData(PropertyData);
+      dispatch(AddPropertyRowData(PropertyData));
+      console.log(selectedTagsData, "PropertyDataselectedTagsData");
+      dispatch(AddSelectedRowProperties(PropertyData));
+    }
+  };
+  const ConstValidateData = areAllValuesNotEmpty(selectedTagsData);
+  console.log(ConstValidateData, "ConstValidateData");
   const Addproperties = () => {
     const PropertyData = selectedTagsData.map((tag) => {
       if (tag.TagId === AddPropeties) {
@@ -543,6 +617,16 @@ const EditRecipeTemplate = () => {
     dispatch(AddPropertyRowData(PropertyData));
     console.log(selectedTagsData, "selectedTagsData");
   };
+
+  const [ValaidateRow, setValaidateRow] = useState(false);
+
+  useEffect(() => {
+    const checkRedColor = selectedTagsData.some(
+      (tag) => tag.colors === "#ff0000"
+    );
+    setValaidateRow(checkRedColor);
+  }, [selectedTagsData]);
+  console.log(ValaidateRow, "ValaidateRow");
   const {
     // values,
     handleBlur,
@@ -571,7 +655,6 @@ const EditRecipeTemplate = () => {
       }
     });
   };
-  const EditGroupingRowData = useSelector((state) => state.RMS.GroupRowData);
 
   const Tagcolumns = [
     { field: "TagId", headerName: "S.No", flex: 1, width: 100 },
@@ -626,6 +709,14 @@ const EditRecipeTemplate = () => {
   // Tag data
   const { error: Tagerror, data: TagData } = UseApi("SourceMapping/Tags");
   const TagRowData = TagData?.ObjectResult;
+
+  let filteredRows = [];
+  if (TagRowData) {
+    filteredRows = TagRowData.filter((row) =>
+      row.TagName.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  }
+
   // Source
   const { error: Sourceerror, data: SourceData } = UseApi(
     "SourceMapping/Sources"
@@ -652,37 +743,36 @@ const EditRecipeTemplate = () => {
   const renderControlTypeSelect = (params) => {
     console.log();
     const handleControlTypeChange = (selectedOption) => {
-      // values.controlType = selectedOption;
       setControlTypeValue(selectedOption.value);
+
+      let updatedTagData;
+
+      if (selectedOption.value === 1) {
+        updatedTagData = DecimalValues;
+      } else if (selectedOption.value === 2) {
+        updatedTagData = IntegerValues;
+      } else if (selectedOption.value === 3) {
+        updatedTagData = BooleanValues;
+      }
+
       const updatedData = selectedTagsData.map((row) => {
         if (row.TagId === params.row.TagId) {
           setAddPropeties(row.TagId);
-          // Assuming each row has an 'id' property
           return {
             ...row,
             controlType: selectedOption,
+            ...updatedTagData,
           };
         }
         return row;
       });
-      setValues((prevValues) => ({
-        ...prevValues,
-        DecimalPlaces: "",
-        UnitofMeasure: "",
-        Maximumvalue: "",
-        MinimumValue: "",
-        DropText: "",
-        DropValue: "",
-        TrueText: "",
-        TrueValues: "",
-        FalseText: "",
-        FalseValues: "",
-      }));
+
       setSelectedTagsData(updatedData);
 
       dispatch(UpdateSelectedTags(updatedData));
-      console.log(selectedTagsData, "selectedTagsData");
-      console.log(values.controlType.value, "values.controlType");
+      dispatch(AddSelectedRowProperties(updatedData));
+      console.log(updatedData, "selectedTagsDatacontroltype");
+      console.log(selectedOption, "selectedOption");
     };
 
     return (
@@ -691,8 +781,17 @@ const EditRecipeTemplate = () => {
           options={ControlOptions}
           onChange={handleControlTypeChange}
           value={params.row.controlType}
+          isDisabled={ActiveStep == 3}
           menuPortalTarget={document.body}
-          styles={{ menuPortal: (base) => ({ ...base, zIndex: 9999 }) }}
+          styles={{
+            menuPortal: (base) => ({ ...base, zIndex: 9999 }),
+            control: (base, state) => ({
+              ...base,
+              backgroundColor: state.selectProps.menuIsOpen
+                ? params.row.color // Use row color when menu is open
+                : null, // Use default background color when menu is closed
+            }),
+          }}
         />
       </Form.Group>
     );
@@ -734,11 +833,13 @@ const EditRecipeTemplate = () => {
   };
   const CheckhandleChange = () => {
     setIsChecked(!isChecked);
-    setControlTypeValue(1)
+    setControlTypeValue(1);
+    setSelectedTagsData(SelectedRowProperties);
+    console.log(selectedTagsData, "selectedTagsData123");
   };
   const GroupCheckhandleChange = () => {
     setGroupChecked(!GroupChecked);
-    setControlTypeValue(1)
+    setControlTypeValue(1);
   };
 
   const handleStepClick = (stepIndex) => {
@@ -774,8 +875,24 @@ const EditRecipeTemplate = () => {
     console.log(row, "selectionrow");
     setSelectedTags(selectionModel);
   };
-  
-
+  const handleRowClick = (params) => {
+    const rowData = params.row;
+    setValues({
+      DecimalPlaces: rowData.DecimalPlaces,
+      UnitofMeasure: rowData.UnitofMeasure,
+      Maximumvalue: rowData.Maximumvalue,
+      MinimumValue: rowData.MinimumValue,
+      DropText: rowData.DropText,
+      DropValue: rowData.DropValue,
+      TrueText: rowData.TrueText,
+      TrueValues: rowData.TrueValues,
+      FalseText: rowData.FalseText,
+      FalseValues: rowData.FalseValues,
+    });
+    setControlTypeValue(rowData.controlType.value);
+    console.log("Row data:", rowData);
+    // Add your logic here to handle the clicked row data
+  };
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     // Do whatever you want with the selected file, for example, set it to state
@@ -784,9 +901,10 @@ const EditRecipeTemplate = () => {
   };
 
   // Save Template api
-const TemplateId = useSelector((state)=>state.RMS.TemplateId)
+
+  const TemplateId = useSelector((state) => state.RMS.TemplateId);
   const TemplateBody = {
-    TemplateId :TemplateId,
+    TemplateId: TemplateId,
     TemplateName: values?.TemplateName,
     Source: values?.Source?.label,
     EquipmentName: values?.equipments?.label,
@@ -830,12 +948,12 @@ const TemplateId = useSelector((state)=>state.RMS.TemplateId)
       timer: 5000,
       buttons: false,
     });
-    setTimeout(()=>{
-      setActiveStep(0)
-    },5000)
+    setTimeout(() => {
+      setActiveStep(0);
+    }, 5000);
   };
-const EditGroupingData= useSelector((state)=>state.RMS.GroupRowData)
-console.log( EditData?.tags.length," EditData?.TemplateProperties");
+  const EditGroupingData = useSelector((state) => state.RMS.GroupRowData);
+  console.log(EditData?.tags.length, " EditData?.TemplateProperties");
   useEffect(() => {
     setValues((prevValues) => ({
       ...prevValues,
@@ -845,13 +963,13 @@ console.log( EditData?.tags.length," EditData?.TemplateProperties");
       Ccno: EditData?.ChangeControlNumber,
       controlType: EditData?.TemplateProperties[0].ControlType,
       UnitofMeasure: EditData?.TemplateProperties[0].UnitofMeasure,
-      
+
       Maximumvalue: EditData?.TemplateProperties[0].Maximumvalue,
-    
+
       MinimumValue: EditData?.TemplateProperties[0].MinimumValue,
-      
+
       DecimalPlaces: EditData?.TemplateProperties[0].DecimalPlaces,
-     
+
       DropText: EditData?.TemplateProperties[0].DropText,
       DropValue: EditData?.TemplateProperties[0].DropValue,
       TrueText: EditData?.TemplateProperties[0].TrueText,
@@ -861,19 +979,69 @@ console.log( EditData?.tags.length," EditData?.TemplateProperties");
     }));
     dispatch(UpdateSelectedTags(EditData?.EditTemplate));
     setSelectedTagsData(EditData?.EditTemplate);
-     setAddGroup(EditData?.tags.length)
-     setControlTypeValue(EditData?.TemplateProperties[0].ControlType.value)
+    setAddGroup(EditData?.tags.length);
+    setControlTypeValue(EditData?.TemplateProperties[0].ControlType.value);
     console.log(values, "TemplateBodyvalues");
   }, [TemplateId]);
-
-
   const TableWidth = ControlTypeValue != 0 ? "70%" : "100%";
+
+  const getRowClassName = (params) => {
+    if (params.row.colors === "#ff0000") {
+      return "red-row";
+    } else if (params.row.colors === "#70d8bd") {
+      return "green-row";
+    }
+    return "";
+  };
+
+  const validateRows = () => {
+    const updatedTagsData = selectedTagsData.map((tag) => {
+      // Check if controlType is present and has a value
+      let hasEmptyProperties = false;
+
+      if (!tag.controlType || typeof tag.controlType.value === "undefined") {
+        hasEmptyProperties = true;
+      } else {
+        if (tag.controlType.value === 1) {
+          hasEmptyProperties =
+            !tag.UnitofMeasure ||
+            !tag.DecimalPlaces ||
+            !tag.Maximumvalue ||
+            !tag.MinimumValue;
+        } else if (tag.controlType.value === 2) {
+          hasEmptyProperties = !tag.DropText || !tag.DropValue;
+        } else if (tag.controlType.value === 3) {
+          hasEmptyProperties =
+            !tag.TrueText ||
+            !tag.TrueValues ||
+            !tag.FalseText ||
+            !tag.FalseValues;
+        }
+      }
+
+      return {
+        ...tag,
+        colors: hasEmptyProperties || !tag.colors ? "#ff0000" : tag.colors,
+      };
+    });
+
+    setSelectedTagsData(updatedTagsData);
+  };
+
+  const SourceTemplateName = useSelector((state) => state.RMS.TemplateNme);
+  const SelectedRowProperties = useSelector(
+    (state) => state.RMS.SelectedRowProperties
+  );
+  useEffect(() => {
+    setSelectedTagsData(SelectedRowProperties);
+  }, [SelectedRowProperties]);
+  console.log(JSON.stringify(selectedTagsData), "SelectedRowProperties12345");
   return (
     <Box marginLeft="20px">
       {TemplateShow ? (
         <Box style={{ display: "flex", marginTop: "-7%", marginLeft: "22%" }}>
           <Header subtitle="Template Name :" />{" "}
-          <Header subtitle={values.TemplateName} />{" "}
+          <Header subtitle={SourceTemplateName} />{" "}
           <ModeEditOutlineIcon onClick={() => setTemplateShow(false)} />
         </Box>
       ) : (
@@ -970,7 +1138,7 @@ console.log( EditData?.tags.length," EditData?.TemplateProperties");
             </Modal.Title>
           </Modal.Header>
           <Modal.Body style={{ color: "black" }}>
-            <Box margin="10px" width="15%">
+            <Box margin="10px" width="50%" marginLeft="-1px">
               <Form.Control
                 type="text"
                 name="Search"
@@ -979,15 +1147,14 @@ console.log( EditData?.tags.length," EditData?.TemplateProperties");
                 placeholder="Search"
                 width="15%"
                 margin="20px"
-                // value={this.state.MaterialName}
-                // onChange={this.handleChange}
-                // onKeyUp={this.handleValidate}
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
               ></Form.Control>
             </Box>
 
             <div style={{ height: 400, width: "100%" }}>
               <DataGrid
-                rows={TagRowData}
+                rows={filteredRows}
                 columns={columns}
                 pageSize={5}
                 getRowId={getRowId}
@@ -1204,17 +1371,17 @@ console.log( EditData?.tags.length," EditData?.TemplateProperties");
                 </Box>
 
                 <Box>
-                  <h5 style={{ color: "#70d8bd" }}>Selected Tags </h5>
+                  <h5 style={{ color: "#70d8bd" }}>Selected Tags23 </h5>
 
                   <Box display="flex" justifyContent="end" marginRight="32%">
-                    <Box display="flex" marginRight="25%" marginTop="-8%">
+                    <Box display="flex" marginRight="12%" marginTop="-8%">
                       <Header
                         subtitle="List View"
                         style={{ margin: "0 10px 0 10px" }}
                       />
                       <Form.Check
                         type="switch"
-                        style={{ margin: "7px" }}
+                        style={{ margin: "7px", position: "relative" }}
                         id="custom-switch"
                         checked={isChecked}
                         onChange={CheckhandleChange}
@@ -1276,7 +1443,8 @@ console.log( EditData?.tags.length," EditData?.TemplateProperties");
                             columns={controlColumns}
                             pageSize={5}
                             getRowId={(row) => row.TagId} // Adjust this to your actual row id property
-                            disableSelectionOnClick
+                            onRowClick={handleRowClick}
+                            getRowClassName={getRowClassName}
                           />
                         </div>
                         {ControlTypeValue != 0 && (
@@ -1306,7 +1474,7 @@ console.log( EditData?.tags.length," EditData?.TemplateProperties");
                                             placeholder="Enter Unit of Measure"
                                             value={values.UnitofMeasure}
                                             autoComplete="off"
-                                            onChange={txthandleChange}
+                                            onChange={PropertieshandleChange}
                                             onKeyUp={handleSourceValidate}
                                             maxLength={30}
                                           />
@@ -1333,7 +1501,7 @@ console.log( EditData?.tags.length," EditData?.TemplateProperties");
                                             placeholder="Select Number of Decimal Places"
                                             value={values.DecimalPlaces}
                                             autoComplete="off"
-                                            onChange={txthandleChange}
+                                            onChange={PropertieshandleChange}
                                             onKeyUp={handleSourceValidate}
                                             min={0}
                                             max={30}
@@ -1361,7 +1529,7 @@ console.log( EditData?.tags.length," EditData?.TemplateProperties");
                                             placeholder="Enter Minimum Value"
                                             value={values.MinimumValue}
                                             autoComplete="off"
-                                            onChange={txthandleChange}
+                                            onChange={PropertieshandleChange}
                                             onKeyUp={handleSourceValidate}
                                             maxLength={30}
                                           />
@@ -1388,7 +1556,7 @@ console.log( EditData?.tags.length," EditData?.TemplateProperties");
                                             placeholder="Enter Maximum Value"
                                             value={values.Maximumvalue}
                                             autoComplete="off"
-                                            onChange={txthandleChange}
+                                            onChange={PropertieshandleChange}
                                             onKeyUp={handleSourceValidate}
                                             maxLength={30}
                                           />
@@ -1428,7 +1596,7 @@ console.log( EditData?.tags.length," EditData?.TemplateProperties");
                                               placeholder="Enter your description"
                                               value={values.DropText}
                                               autoComplete="off"
-                                              onChange={txthandleChange}
+                                              onChange={PropertieshandleChange}
                                               onKeyUp={handleSourceValidate}
                                               maxLength={30}
                                             />
@@ -1456,7 +1624,7 @@ console.log( EditData?.tags.length," EditData?.TemplateProperties");
                                               placeholder="Enter your Value"
                                               value={values.DropValue}
                                               autoComplete="off"
-                                              onChange={txthandleChange}
+                                              onChange={PropertieshandleChange}
                                               onKeyUp={handleSourceValidate}
                                               maxLength={30}
                                             />
@@ -1509,7 +1677,7 @@ console.log( EditData?.tags.length," EditData?.TemplateProperties");
                                               placeholder="Enter your description"
                                               value={values.TrueText}
                                               autoComplete="off"
-                                              onChange={txthandleChange}
+                                              onChange={PropertieshandleChange}
                                               onKeyUp={handleSourceValidate}
                                               maxLength={30}
                                             />
@@ -1537,7 +1705,7 @@ console.log( EditData?.tags.length," EditData?.TemplateProperties");
                                               placeholder="Enter your Value"
                                               value={values.TrueValues}
                                               autoComplete="off"
-                                              onChange={txthandleChange}
+                                              onChange={PropertieshandleChange}
                                               onKeyUp={handleSourceValidate}
                                               maxLength={30}
                                             />
@@ -1572,7 +1740,7 @@ console.log( EditData?.tags.length," EditData?.TemplateProperties");
                                               placeholder="Enter your description"
                                               value={values.FalseText}
                                               autoComplete="off"
-                                              onChange={txthandleChange}
+                                              onChange={PropertieshandleChange}
                                               onKeyUp={handleSourceValidate}
                                               maxLength={30}
                                             />
@@ -1600,7 +1768,7 @@ console.log( EditData?.tags.length," EditData?.TemplateProperties");
                                               placeholder="Enter your Value"
                                               value={values.FalseValues}
                                               autoComplete="off"
-                                              onChange={txthandleChange}
+                                              onChange={PropertieshandleChange}
                                               onKeyUp={handleSourceValidate}
                                               maxLength={30}
                                             />
@@ -1633,11 +1801,16 @@ console.log( EditData?.tags.length," EditData?.TemplateProperties");
                               handleControlSubmit(event);
                               Addproperties();
                               setActiveStep(2);
-                          }}
+                              validateRows();
+                            }}
                           >
                             Validate
                           </Button>
-                          <Button style={{ margin: "10px" }}>
+
+                          <Button
+                            disabled={ValaidateRow}
+                            style={{ margin: "10px" }}
+                          >
                             Skip Review{" "}
                           </Button>
                           <Button
@@ -1645,6 +1818,7 @@ console.log( EditData?.tags.length," EditData?.TemplateProperties");
                             onClick={() => {
                               setActiveStep(3);
                             }}
+                            disabled={ValaidateRow}
                           >
                             Next
                           </Button>
@@ -1808,6 +1982,7 @@ console.log( EditData?.tags.length," EditData?.TemplateProperties");
                                         autoComplete="off"
                                         onChange={handleChange}
                                         maxLength={30}
+                                        readOnly={true}
                                       />
                                       {errors.UnitofMeasure && (
                                         <div
@@ -1834,6 +2009,7 @@ console.log( EditData?.tags.length," EditData?.TemplateProperties");
                                         autoComplete="off"
                                         onChange={handleChange}
                                         maxLength={30}
+                                        readOnly={true}
                                       />
                                       {errors.DecimalPlaces && (
                                         <div
@@ -1860,6 +2036,7 @@ console.log( EditData?.tags.length," EditData?.TemplateProperties");
                                         autoComplete="off"
                                         onChange={handleChange}
                                         maxLength={30}
+                                        readOnly={true}
                                       />
                                       {errors.MinimumValue && (
                                         <div
@@ -1886,6 +2063,7 @@ console.log( EditData?.tags.length," EditData?.TemplateProperties");
                                         autoComplete="off"
                                         onChange={handleChange}
                                         maxLength={30}
+                                        readOnly={true}
                                       />
                                       {errors.Maximumvalue && (
                                         <div
@@ -1924,6 +2102,7 @@ console.log( EditData?.tags.length," EditData?.TemplateProperties");
                                           autoComplete="off"
                                           onChange={handleChange}
                                           maxLength={30}
+                                          readOnly={true}
                                         />
                                         {errors.DropText && (
                                           <div
@@ -1951,6 +2130,7 @@ console.log( EditData?.tags.length," EditData?.TemplateProperties");
                                           autoComplete="off"
                                           onChange={handleChange}
                                           maxLength={30}
+                                          readOnly={true}
                                         />
                                         {errors.DropValue && (
                                           <div
@@ -2000,6 +2180,7 @@ console.log( EditData?.tags.length," EditData?.TemplateProperties");
                                           autoComplete="off"
                                           onChange={handleChange}
                                           maxLength={30}
+                                          readOnly={true}
                                         />
                                         {errors.TrueText && (
                                           <div
@@ -2027,6 +2208,7 @@ console.log( EditData?.tags.length," EditData?.TemplateProperties");
                                           autoComplete="off"
                                           onChange={handleChange}
                                           maxLength={30}
+                                          readOnly={true}
                                         />
                                         {errors.TrueValues && (
                                           <div
@@ -2061,6 +2243,7 @@ console.log( EditData?.tags.length," EditData?.TemplateProperties");
                                           autoComplete="off"
                                           onChange={handleChange}
                                           maxLength={30}
+                                          readOnly={true}
                                         />
                                         {errors.FalseText && (
                                           <div
@@ -2088,6 +2271,7 @@ console.log( EditData?.tags.length," EditData?.TemplateProperties");
                                           autoComplete="off"
                                           onChange={handleChange}
                                           maxLength={30}
+                                          readOnly={true}
                                         />
                                         {errors.FalseValues && (
                                           <div
@@ -2304,6 +2488,7 @@ console.log( EditData?.tags.length," EditData?.TemplateProperties");
                       BgColor={BgColor}
                       TagId={Row.TagId}
                       data={Row}
+                      Review={true}
                     />
                   );
                 })}
@@ -2329,7 +2514,7 @@ console.log( EditData?.tags.length," EditData?.TemplateProperties");
                       SaveEditTemplate();
                     }}
                   >
-                  Update
+                    Save
                   </Button>
                 </ButtonToolbar>
               </Box>

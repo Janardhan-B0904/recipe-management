@@ -16,7 +16,7 @@ const colourStyles = {
   },
 };
 
-function DeatilView({ BgColor, TagId, data }) {
+function DeatilView({ BgColor, TagId, data ,Review}) {
   console.log(data, "dataProp");
   const SelectedRowProperties = useSelector(
     (state) => state.RMS.SelectedRowProperties
@@ -383,7 +383,7 @@ function DeatilView({ BgColor, TagId, data }) {
       padding="20px"
       borderRadius="15px"
     >
-      <Box display="flex" alignItems="baseline" gap={5} marginLeft="2%">
+      <Box display="grid" gridTemplateColumns="repeat(4, 1fr)" alignItems="baseline" gap={5} marginLeft="2%">
         <Form.Group as={Row} controlId="SamplingMethod">
           <Form.Label className="lblHdrclass required">Tag Name</Form.Label>
 
@@ -406,6 +406,7 @@ function DeatilView({ BgColor, TagId, data }) {
             maxLength={30}
             placeholder="Tag Address"
             value={data?.TagAddress}
+            readOnly
           />
         </Form.Group>
        
@@ -421,6 +422,7 @@ function DeatilView({ BgColor, TagId, data }) {
                    
                     placeholder="Select Source"
                     styles={colourStyles}
+                    isDisabled={Review}
                   />
                  
                 </Form.Group>
@@ -429,7 +431,7 @@ function DeatilView({ BgColor, TagId, data }) {
       {ControlTypeValue && (
         <>
           {ControlTypeValue === 1 ? (
-            <Box display="flex" alignItems="baseline" gap={5} marginLeft="2%">
+            <Box display="grid" gridTemplateColumns="repeat(4, 1fr)" gap={5} marginLeft="1%">
               {/* <Form.Group as={Row} controlId="SamplingMethod">
                 <Form.Label className="lblHdrclass required">
                   Description
@@ -458,6 +460,7 @@ function DeatilView({ BgColor, TagId, data }) {
                   onChange={PropertieshandleChange}
                   onKeyUp={handleSourceValidate}
                   maxLength={30}
+                  readOnly={Review}
                 />
                 {errors.UnitofMeasure && (
                   <div
@@ -484,6 +487,7 @@ function DeatilView({ BgColor, TagId, data }) {
                   autoComplete="off"
                   onChange={PropertieshandleChange}
                   onKeyUp={handleSourceValidate}
+                  readOnly={Review}
                   min={0}
                   max={30}
                 />
@@ -513,6 +517,7 @@ function DeatilView({ BgColor, TagId, data }) {
                   onChange={PropertieshandleChange}
                   onKeyUp={handleSourceValidate}
                   maxLength={30}
+                  readOnly={Review}
                 />
                 {errors.MinimumValue && (
                   <div
@@ -540,6 +545,7 @@ function DeatilView({ BgColor, TagId, data }) {
                   onChange={PropertieshandleChange}
                   onKeyUp={handleSourceValidate}
                   maxLength={30}
+                  readOnly={Review}
                 />
                 {errors.Maximumvalue && (
                   <div
@@ -558,10 +564,9 @@ function DeatilView({ BgColor, TagId, data }) {
             <>
               {ControlTypeValue === 2 ? (
                 <Box
-                  display="flex"
-                  alignItems="baseline"
+                display="grid" gridTemplateColumns="repeat(4, 1fr)"
                   gap={5}
-                  marginLeft="2%"
+                  marginLeft="1%"
                 >
                   <Form.Group as={Row}>
                     <Form.Label className="lblHdrclass required">
@@ -578,6 +583,7 @@ function DeatilView({ BgColor, TagId, data }) {
                       onChange={PropertieshandleChange}
                       onKeyUp={handleSourceValidate}
                       maxLength={30}
+                      readOnly={Review}
                     />
                     {errors.DropText && (
                       <div
@@ -606,6 +612,7 @@ function DeatilView({ BgColor, TagId, data }) {
                       onChange={PropertieshandleChange}
                       onKeyUp={handleSourceValidate}
                       maxLength={30}
+                      readOnly={Review}
                     />
                     {errors.DropValue && (
                       <div
@@ -622,10 +629,9 @@ function DeatilView({ BgColor, TagId, data }) {
                 </Box>
               ) : (
                 <Box
-                  display="flex"
-                  alignItems="baseline"
+                display="grid" gridTemplateColumns="repeat(4, 1fr)"
                   gap={5}
-                  marginLeft="2%"
+                  marginLeft="1%"
                 >
                   <Form.Group as={Row}>
                     <Form.Label className="lblHdrclass required">
@@ -642,6 +648,7 @@ function DeatilView({ BgColor, TagId, data }) {
                       onChange={PropertieshandleChange}
                       onKeyUp={handleSourceValidate}
                       maxLength={30}
+                      readOnly={Review}
                     />
                     {errors.TrueText && (
                       <div
@@ -670,6 +677,7 @@ function DeatilView({ BgColor, TagId, data }) {
                       onChange={PropertieshandleChange}
                       onKeyUp={handleSourceValidate}
                       maxLength={30}
+                      readOnly={Review}
                     />
                     {errors.TrueValues && (
                       <div
@@ -698,6 +706,7 @@ function DeatilView({ BgColor, TagId, data }) {
                       onChange={PropertieshandleChange}
                       onKeyUp={handleSourceValidate}
                       maxLength={30}
+                      readOnly={Review}
                     />
                     {errors.FalseText && (
                       <div
@@ -726,6 +735,7 @@ function DeatilView({ BgColor, TagId, data }) {
                       onChange={PropertieshandleChange}
                       onKeyUp={handleSourceValidate}
                       maxLength={30}
+                      readOnly={Review}
                     />
                     {errors.FalseValues && (
                       <div

@@ -2,6 +2,7 @@ import { Description } from '@mui/icons-material';
 import { createSlice } from '@reduxjs/toolkit';
 
 const initialState = {
+  TemplateNme:"",
   Templates:[],
   GroupRowData:[],
   TemplateId:"",
@@ -50,6 +51,9 @@ const RecipeSlice = createSlice({
     AddTemplates: (state, action) => {
       state.Templates = action.payload;
     },
+    AddTemplateNme: (state, action) => {
+      state.TemplateNme = action.payload;
+    }, 
     AddMainMenu: (state, action) => {
       state.MainMenu = action.payload;
     },
@@ -126,7 +130,7 @@ const RecipeSlice = createSlice({
   },
 });
 
-export const { AddTemplates, AddSubmenu,AddTemplateId,AddTableName,AddEditRowData,AddSelectedRowProperties,AddActionName,AddMainMenu,AddGroupRowData,AddPropertyRowData, UpdateSelectedTags, 
+export const { AddTemplates,AddTemplateNme, AddSubmenu,AddTemplateId,AddTableName,AddEditRowData,AddSelectedRowProperties,AddActionName,AddMainMenu,AddGroupRowData,AddPropertyRowData, UpdateSelectedTags, 
   UpdateCCNumber, UpdateEquipment, UpdateSource,UpdateControlTypes,UpdateProduct,UpdateAMBR } = RecipeSlice.actions;
 
 export default RecipeSlice.reducer;

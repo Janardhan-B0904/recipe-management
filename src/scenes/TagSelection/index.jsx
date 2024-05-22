@@ -21,6 +21,7 @@ import DeleteForeverIcon from "@mui/icons-material/DeleteForever";
 import {
   AddPropertyRowData,
   AddSelectedRowProperties,
+  AddTemplateNme,
   UpdateCCNumber,
   UpdateControlTypes,
   UpdateEquipment,
@@ -159,7 +160,7 @@ const TagSelection = () => {
 
   const ValidateSource = () => {
     let errorMsg = "";
-    if (values.Source.length === 0) {
+    if (values?.Source?.length === 0) {
       errorMsg = "Please select Source.";
     }
     return errorMsg;
@@ -167,7 +168,7 @@ const TagSelection = () => {
 
   const ValidateEquipment = () => {
     let errorMsg = "";
-    if (values.equipments.length === 0) {
+    if (values?.equipments?.length === 0) {
       errorMsg = "Please select Equipment.";
     }
     return errorMsg;
@@ -378,6 +379,7 @@ const TagSelection = () => {
 
   const handleSourceSubmit = (event) => {
     event.preventDefault();
+    dispatch(AddTemplateNme(values.TemplateName))
     let errors = handleFormSourceValidation();
     if (isValid(errors)) {
       setActiveStep(1);
@@ -633,7 +635,7 @@ const TagSelection = () => {
       setSelectedTagsData(updatedData);
   
       dispatch(UpdateSelectedTags(updatedData));
-  
+  dispatch(AddSelectedRowProperties(updatedData))
       console.log(updatedData, "selectedTagsDatacontroltype");
       console.log(selectedOption, "selectedOption");
     };
@@ -753,6 +755,7 @@ const TagSelection = () => {
       FalseText: rowData.FalseText,
       FalseValues: rowData.FalseValues,
     });
+    setControlTypeValue(rowData.controlType.value)
       console.log("Row data:", rowData);
     // Add your logic here to handle the clicked row data
   };
@@ -809,6 +812,9 @@ const TagSelection = () => {
       timer: 5000,
       buttons: false,
     });
+    setTimeout(()=>{
+      setActiveStep(0)
+    },[5001])
   };
   const TableWidth = ControlTypeValue != 0 ? "70%" : "100%";
 
@@ -854,6 +860,10 @@ const TagSelection = () => {
 
     setSelectedTagsData(updatedTagsData);
   };
+
+  const SourceTemplateName = useSelector(
+    (state) => state.RMS.TemplateNme
+  );
   const SelectedRowProperties = useSelector(
     (state) => state.RMS.SelectedRowProperties
   );
@@ -867,7 +877,7 @@ const TagSelection = () => {
       {TemplateShow ? (
         <Box style={{ display: "flex", marginTop: "-7%", marginLeft: "22%" }}>
           <Header subtitle="Template Name :" />{" "}
-          <Header subtitle={values.TemplateName} />{" "}
+          <Header subtitle={SourceTemplateName} />{" "}
           <ModeEditOutlineIcon onClick={() => setTemplateShow(false)} />
         </Box>
       ) : (
@@ -1207,7 +1217,7 @@ const TagSelection = () => {
                       />
                       <Form.Check
                         type="switch"
-                        style={{ margin: "7px" }}
+                        style={{ margin: "7px",  position:"relative"}}
                         id="custom-switch"
                         checked={isChecked}
                         onChange={CheckhandleChange}
@@ -2316,6 +2326,7 @@ const TagSelection = () => {
                       BgColor={BgColor}
                       TagId={Row.TagId}
                       data={Row}
+                      Review ={true}
                     />
                   );
                 })}
