@@ -24,6 +24,7 @@ const EditRecipeForm = ({ setStep }) => {
     RecipeName: "",
     Description: "",
     AMBR: [],
+    Template:[],
     CCNumber: "",
   };
   const formValues ={
@@ -95,6 +96,13 @@ const EditRecipeForm = ({ setStep }) => {
     value: item.AMBRId,
     label: item.AMBRName,
   }));
+  // Template
+  const { error: TemplateError, data: TemplateData } = UseApi("Templates");
+  
+  const TemplateOptions = TemplateData?.ObjectResult.map((item) => ({
+    value: item.TemplateId,
+    label: item.TemplateName,
+  }));
 
   const { archiveRecipeError, archiveRecipeData } = useApiPut(
     "ArchiveRecipe",
@@ -124,6 +132,15 @@ const EditRecipeForm = ({ setStep }) => {
     values.AssociatedMasterBatchRecord = selectedOption;
     dispatch({
       type: "RMS/UpdateAMBR",
+      payload: selectedOption,
+      target: "RecipeManager",
+    });
+    handleSubmit();
+  };
+  const handleTemplateChange = (selectedOption) => {
+    values.template = selectedOption;
+    dispatch({
+      type: "RMS/UpdateTemplate",
       payload: selectedOption,
       target: "RecipeManager",
     });
@@ -209,9 +226,11 @@ const EditRecipeForm = ({ setStep }) => {
         EquipmentOptions={EquipmentOptions}
         ProductOptions={ProductOptions}
         AMBROptions={AMBROptions}
+        TemplateOptions={TemplateOptions}
         handleEquipmentChange={handleEquipmentChange}
         handleProductChange={handleProductChange}
         handleAMBRChange={handleAMBRChange}
+        handleTemplateChange={handleTemplateChange}
         handleActions={handleActions}
         handleNextClick={handleNextClick}
         handleChange={handleChange}

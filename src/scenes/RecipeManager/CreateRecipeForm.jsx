@@ -1,9 +1,9 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Box } from "@mui/material";
 import StepOneComponent from "./StepOneComponent";
 import StepTwoComponent from "./StepTwoComponent";
 import { useFormik, useFormikContext } from "formik";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { RecipeManagerValidationSchema } from "./RecipeManagerValidationSchema";
 import UseApi from "../../CustomComponents/UseApi";
 import useApiPut from "../../CustomComponents/UseApiPut";
@@ -16,37 +16,40 @@ const CreateRecipeForm = ({ setStep }) => {
   const [archiveRecipe, setArchiveRecipe] = useState(null);
   const [selectedRow, setSelectedRow] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [productData, setProductData] = useState(null);
+  const [isRecipeVisible, setIsRecipeVisible] = useState(false);
 
   const initialValues = {
     Product: [],
     Equipment: [],
     RecipeName: "",
     Description: "",
+    Template: [],
     AMBR: [],
     CCNumber: "",
   };
 
-  
+
   const { values, handleBlur, handleChange, handleSubmit, errors, setFieldValue, isValidating, setSubmitting } = useFormik({
     initialValues: initialValues,
     validationSchema: RecipeManagerValidationSchema,
     onSubmit: (values) => {
-      console.log(values,"form values");
-      if(!recipeError){
+      console.log(values, "form values");
+      if (!recipeError) {
         swal({
           title: "Complete !",
           text: "Created Recipe Sucessfully!",
           icon: "success",
-          timer: 5000, 
-          buttons: false, 
+          timer: 5000,
+          buttons: false,
         });
-      }else{
+      } else {
         swal({
           title: "Failed !",
           text: "Something went wrong! Please try again",
           icon: "failure",
-          timer: 5000, 
-          buttons: false, 
+          timer: 5000,
+          buttons: false,
         });
       }
       setStep("main");
@@ -54,7 +57,7 @@ const CreateRecipeForm = ({ setStep }) => {
   });
   const dispatch = useDispatch();
 
-  const {recipeError,recipeData} = useApiPost("/Recipes/Save",values);
+  const { recipeError, recipeData } = useApiPost("/Recipes/Save", values);
   const handleNextClick = () => {
     handleSubmit();
     setTimeout(() => {
@@ -76,7 +79,7 @@ const CreateRecipeForm = ({ setStep }) => {
     // Other logic related to moving back to the previous step
   };
 
-  const handleExitCreate =() =>{
+  const handleExitCreate = () => {
     setStep("main");
   }
 
@@ -88,18 +91,37 @@ const CreateRecipeForm = ({ setStep }) => {
     label: item.EquipmentName,
   }));
   // Product
-  const { error: ProductError, data: ProductData } = UseApi("Products");
-  const ProductOptions = ProductData?.ObjectResult.map((item) => ({
+  const equipmentId = useSelector((state) => state.RMS.RecipeManager.equipment.value);
+  const { error: ProductError, data: ProductData } = UseApi("Products", { equipmentId });
+  console.log(ProductData, "Product data")
+  console.log(equipmentId, "EquipmentId")
+  console.log("Equipment", equipmentId)
+  useEffect(() => {
+    if (ProductData) {
+      setProductData(ProductData);
+    }
+  }, [ProductData]);
+  const ProductOptions = productData?.ObjectResult.map((item) => ({
     value: item.ProductId,
     label: item.ProductName,
   }));
   // AMBR
   const { error: AMBRError, data: AMBRData } = UseApi("AMBR");
-  
+
   const AMBROptions = AMBRData?.ObjectResult.map((item) => ({
     value: item.AMBRId,
     label: item.AMBRName,
   }));
+  // Template
+  const { error: TemplateError, data: TemplateData } = UseApi("Templates");
+
+  const TemplateOptions = TemplateData?.ObjectResult.map((item) => {
+    console.log('Template item:', item.TemplateName);
+    return {
+      value: item.TemplateId,
+      label: item.TemplateName,
+    };
+  });
 
   const { archiveRecipeError, archiveRecipeData } = useApiPut(
     "ArchiveRecipe",
@@ -134,10 +156,21 @@ const CreateRecipeForm = ({ setStep }) => {
     });
     handleSubmit();
   };
+  const handleTemplateChange = (selectedOption) => {
+    values.template = selectedOption;
+
+    dispatch({
+      type: "RMS/UpdateTemplate",
+      payload: selectedOption,
+      target: "RecipeManager",
+    });
+    setIsRecipeVisible(true);
+    handleSubmit();
+  };
   const handleActions = (selection) => {
     setSelectedRow(selection[0]);
   };
-  const handleSaveRecipe = () =>{
+  const handleSaveRecipe = () => {
     handleSubmit();
   }
 
@@ -203,7 +236,7 @@ const CreateRecipeForm = ({ setStep }) => {
       }
     ]
   };
-  
+
 
   return (
     <>
@@ -215,15 +248,18 @@ const CreateRecipeForm = ({ setStep }) => {
           EquipmentOptions={EquipmentOptions}
           ProductOptions={ProductOptions}
           AMBROptions={AMBROptions}
+          TemplateOptions={TemplateOptions}
           handleEquipmentChange={handleEquipmentChange}
           handleProductChange={handleProductChange}
           handleAMBRChange={handleAMBRChange}
+          handleTemplateChange={handleTemplateChange}
           handleActions={handleActions}
           handleNextClick={handleNextClick}
           handleChange={handleChange}
           handleExitCreate={handleExitCreate}
           handleSubmit={handleSubmit}
           setFieldValue={setFieldValue}
+          isRecipeVisible={isRecipeVisible}
         />
       ) : stepTwo ? (
         <StepTwoComponent
