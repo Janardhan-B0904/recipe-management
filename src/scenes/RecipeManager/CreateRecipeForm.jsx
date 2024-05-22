@@ -102,75 +102,9 @@ const CreateRecipeForm = ({ setStep }) => {
       setProductData(ProductData);
     }
   }, [ProductData]);
-  const ProductOptions = productData?.ObjectResult.map((item) => ({
-    value: item.ProductId,
-    label: item.ProductName,
-  }));
-  // AMBR
-  const { error: AMBRError, data: AMBRData } = UseApi("AMBR");
+ 
+  
 
-  const AMBROptions = AMBRData?.ObjectResult.map((item) => ({
-    value: item.AMBRId,
-    label: item.AMBRName,
-  }));
-  // Template
-  const { error: TemplateError, data: TemplateData } = UseApi("Templates");
-
-  const TemplateOptions = TemplateData?.ObjectResult.map((item) => {
-    console.log('Template item:', item.TemplateName);
-    return {
-      value: item.TemplateId,
-      label: item.TemplateName,
-    };
-  });
-
-  const { archiveRecipeError, archiveRecipeData } = useApiPut(
-    "ArchiveRecipe", 
-    archiveRecipe
-  );
-
-  //handleChanges
-  const handleEquipmentChange = (selectedOption) => {
-    values.Equipment = selectedOption;
-    dispatch({
-      type: "RMS/UpdateEquipment",
-      payload: selectedOption,
-      target: "RecipeManager",
-    });
-    handleSubmit();
-  };
-  const handleProductChange = (selectedOption) => {
-    values.Product = selectedOption;
-    dispatch({
-      type: "RMS/UpdateProduct",
-      payload: selectedOption,
-      target: "RecipeManager",
-    });
-    handleSubmit();
-  };
-  const handleAMBRChange = (selectedOption) => {
-    values.AMBR = selectedOption;
-    dispatch({
-      type: "RMS/UpdateAMBR",
-      payload: selectedOption,
-      target: "RecipeManager",
-    });
-    handleSubmit();
-  };
-  const  handleTemplateChange = (selectedOption) => {
-    values.Template = selectedOption;
-
-    dispatch({
-      type: "RMS/UpdateTemplate",
-      payload: selectedOption,
-      target: "RecipeManager",
-    });
-    setIsRecipeVisible(true);
-    handleSubmit();
-  };
-  const handleActions = (selection) => {
-    setSelectedRow(selection[0]);
-  };
   const handleSaveRecipe = () => {
     console.log(errors.length,"isValidDate(errors123)");
     // if (!errors) {

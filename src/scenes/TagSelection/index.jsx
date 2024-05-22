@@ -18,6 +18,7 @@ import ModeEditOutlineIcon from "@mui/icons-material/ModeEditOutline";
 import swal from "sweetalert";
 import { useDispatch, useSelector } from "react-redux";
 import DeleteForeverIcon from "@mui/icons-material/DeleteForever";
+import CloseIcon from '@mui/icons-material/Close';
 import {
   AddPropertyRowData,
   AddSelectedRowProperties,
@@ -92,7 +93,7 @@ const TagSelection = () => {
   const [selectedSource, setSelectedSource] = useState([]);
   const [selectedEquipment, setSelectedEquipment] = useState([]);
   const [TemplateShow, setTemplateShow] = useState(false);
-
+  const [PropertiesShow, setPropertiesShow] = useState(false);
   const [sources, setSources] = useState([]);
   const [equipments, setEquipments] = useState([]);
   const [apiTagsList, setApiTagsList] = useState([]);
@@ -609,7 +610,7 @@ const TagSelection = () => {
     console.log();
     const handleControlTypeChange = (selectedOption) => {
       setControlTypeValue(selectedOption.value);
-      
+      setPropertiesShow(true);
       let updatedTagData;
   
       if (selectedOption.value === 1) {
@@ -700,6 +701,7 @@ const TagSelection = () => {
   const CheckhandleChange = () => {
     setIsChecked(!isChecked);
     setControlTypeValue(1);
+    setPropertiesShow(false)
     setSelectedTagsData(SelectedRowProperties);
     console.log(selectedTagsData,"selectedTagsData123");
   };
@@ -756,6 +758,7 @@ const TagSelection = () => {
       FalseValues: rowData.FalseValues,
     });
     setControlTypeValue(rowData.controlType.value)
+    setPropertiesShow(true);
       console.log("Row data:", rowData);
     // Add your logic here to handle the clicked row data
   };
@@ -816,7 +819,7 @@ const TagSelection = () => {
       setActiveStep(0)
     },[5001])
   };
-  const TableWidth = ControlTypeValue != 0 ? "70%" : "100%";
+  const TableWidth = PropertiesShow ? "70%" : "100%";
 
   const getRowClassName = (params) => {
     if (params.row.colors === "#ff0000") {
@@ -1207,7 +1210,7 @@ const TagSelection = () => {
                 </Box>
 
                 <Box>
-                  <h5 style={{ color: "#70d8bd" }}>Selected Tags23 </h5>
+                  <h5 style={{ color: "#70d8bd" }}>Selected Tags </h5>
 
                   <Box display="flex" justifyContent="end" marginRight="32%">
                     <Box display="flex" marginRight="12%" marginTop="-8%">
@@ -1284,7 +1287,7 @@ const TagSelection = () => {
                             
                           />
                         </div>
-                        {ControlTypeValue != 0 && (
+                        {PropertiesShow && (
                           <>
                             <Box
                               display="block"
@@ -1293,8 +1296,13 @@ const TagSelection = () => {
                               width="30%"
                               className="ScrollContainer3"
                             >
-                              <Form style={{ marginBottom: "20px" }}>
+                              <Form style={{ marginBottom: "20px", }}>
+                                <Box display="flex" justifyContent="space-between"  >
                                 <Header subtitle="Properties" />
+                               <CloseIcon color="red" onClick={()=>setPropertiesShow(false)}/>
+                                </Box>
+                               
+
                                 <hr />
                                 <Box marginRight={5} marginLeft={2}>
                                   {ControlTypeValue &&
