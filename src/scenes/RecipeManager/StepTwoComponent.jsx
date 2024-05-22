@@ -5,6 +5,7 @@ import Select from "react-select";
 import swal from "sweetalert";
 import colourStyles from "../../CustomComponents/ColourStyles"
 import GeneralParamValueInput from "../../CustomComponents/GeneralParamValueInput"
+import { useSelector } from "react-redux";
 
 const StepTwoComponent = ({
   values,
@@ -27,6 +28,7 @@ const formik = {
   handleSubmit,
   setFieldValue
 };
+const StepOneCreation = useSelector((state) => state.RMS.CreateSetone);
 return(
   <Box>
     <Box className="ScrollContainer">
@@ -45,7 +47,7 @@ return(
             type="text"
             name="RecipeName"
             placeholder="Enter Recipe Name"
-            value={values.RecipeName}
+            value={StepOneCreation.RecipeName}
             onChange={handleChange}
           />
           {errors?.RecipeName ? (
@@ -73,7 +75,7 @@ return(
             type="Description"
             name="Description"
             placeholder="Enter Description"
-            value={values.Description}
+            value={StepOneCreation.Description}
             onChange={handleChange}
           />
           {errors?.Description ? (
@@ -95,7 +97,7 @@ return(
 
           <Select
             options={EquipmentOptions}
-            value={values.Equipment}
+            value={StepOneCreation.Equipment}
             onChange={handleEquipmentChange}
             placeholder="Select Equipment"
             styles={colourStyles}
@@ -121,7 +123,7 @@ return(
 
           <Select
             options={ProductOptions}
-            value={values.Product}
+            value={StepOneCreation.Product}
             onChange={handleProductChange}
             placeholder="Select Product"
             styles={colourStyles}

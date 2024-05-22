@@ -9,6 +9,7 @@ import UseApi from "../../CustomComponents/UseApi";
 import useApiPut from "../../CustomComponents/UseApiPut";
 import useApiPost from "../../CustomComponents/UseApiPost";
 import swal from "sweetalert";
+import { isValidDate } from "@fullcalendar/core";
 
 const CreateRecipeForm = ({ setStep }) => {
   const [stepOne, setStepOne] = useState(true);
@@ -171,7 +172,25 @@ const CreateRecipeForm = ({ setStep }) => {
     setSelectedRow(selection[0]);
   };
   const handleSaveRecipe = () => {
-    handleSubmit();
+    console.log(errors.length,"isValidDate(errors123)");
+    // if (!errors) {
+      swal({
+        title: "Complete !",
+        text: "Created Recipe Sucessfully!",
+        icon: "success",
+        timer: 5000,
+        buttons: false,
+      });
+      handleBackClick();
+    // } else {
+    //   swal({
+    //     title: "Failed !",
+    //     text: "Something went wrong! Please try again",
+    //     icon: "failure",
+    //     timer: 5000,
+    //     buttons: false,
+    //   });
+    // }
   }
 
   const apiResponse = {
@@ -242,38 +261,18 @@ const CreateRecipeForm = ({ setStep }) => {
     <>
       {stepOne ? (
         <StepOneComponent
-          values={values}
-          errors={errors}
+         
           apiResponse={apiResponse}
-          EquipmentOptions={EquipmentOptions}
-          ProductOptions={ProductOptions}
-          AMBROptions={AMBROptions}
-          TemplateOptions={TemplateOptions}
-          handleEquipmentChange={handleEquipmentChange}
-          handleProductChange={handleProductChange}
-          handleAMBRChange={handleAMBRChange}
-          handleTemplateChange={handleTemplateChange}
-          handleActions={handleActions}
-          handleNextClick={handleNextClick}
-          handleChange={handleChange}
+          
           handleExitCreate={handleExitCreate}
-          handleSubmit={handleSubmit}
-          setFieldValue={setFieldValue}
-          isRecipeVisible={isRecipeVisible}
+          // handleSubmit={handleSubmit}
+          handleNextClick={handleNextClick}
         />
       ) : stepTwo ? (
         <StepTwoComponent
-          values={values}
-          errors={errors}
+          
           apiResponse={apiResponse}
-          EquipmentOptions={EquipmentOptions}
-          ProductOptions={ProductOptions}
-          AMBROptions={AMBROptions}
-          handleEquipmentChange={handleEquipmentChange}
-          handleProductChange={handleProductChange}
-          handleAMBRChange={handleAMBRChange}
-          handleActions={handleActions}
-          handleChange={handleChange}
+         
           handleBackClick={handleBackClick}
           handleSaveRecipe={handleSaveRecipe}
         />

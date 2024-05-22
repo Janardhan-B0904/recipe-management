@@ -1,45 +1,109 @@
-import React, { useState, useEffect } from 'react';
-import { Form, Row, Col } from 'react-bootstrap';
+import React, { useState, useEffect } from "react";
+import { Form, Row, Col } from "react-bootstrap";
+import { useDispatch, useSelector } from "react-redux";
 import Select from "react-select";
+import { AddRecipeManagerRowData, AddRecipeManagerparamValue } from "../Features/RecipeSlice";
 
-const DynamicParamValue = ({ data, isReadOnly = false, formik }) => {
-  const renderField = () => {
-    const field = data;
-
-    const fieldName = `paramValue_${field.TagAddress}`;
-     const handleValueChange = (event) => {
-    //   const { value } = event.target;
-    //   formik.setFieldValue(fieldName, value);
-    //   console.log(formik?.values, "Formik Values");
-     };
-    
-    //construct fieldName for each data object
-    if (!(fieldName in formik.values)) {
-      //add new fields to the values
-      if (field.type == 'text'){
-        formik.setFieldValue(fieldName, data.ParamValue);
-      }
-      else{
-        console.log(data.ParamValue,"In setting");
-        formik.setFieldValue(fieldName, { value: data.ParamValue, label: data.ParamValue });
+const DynamicParamValue = ({ data, isReadOnly = false }) => {
+  const [fieldValues, setFieldValues] = useState({});
+  const [UpdateRecipeMangerRow ,SetUpdateRecipeMangerRow]= useState([]) 
+  const fieldName = `paramValue_${data.TagAddress}`;
+  const ApiRecipeData = useSelector((state) => state.RMS.RecipeManagerRowData);
+  console.log(ApiRecipeData, "ApiRecipeData");
+  const dispatch = useDispatch();
+  useEffect(() => {
+    if (!(fieldName in fieldValues)) {
+      if (data.type === "text") {
+        setFieldValues((prevValues) => ({
+          ...prevValues,
+          [fieldName]: data.ParamValue,
+        }));
+      } else {
+        setFieldValues((prevValues) => ({
+          ...prevValues,
+          [fieldName]: { value: data.ParamValue, label: data.ParamValue },
+        }));
       }
     }
+  }, [data, fieldName, fieldValues]);
 
-    switch (field.type) {
-      case 'dropdown':
+  const handleValueChange = (event) => {
+    const { value } = event.target;
+    setFieldValues((prevValues) => ({ ...prevValues, [fieldName]: value }));
+  
+    const updatedRecipeData = Object.entries(ApiRecipeData).map(([groupName, rows]) => {
+      const updatedRows = rows.map((row) => {
+        if (row.TagAddress === data.TagAddress) {
+          return {
+            ...row,
+            ParamValue:fieldValues
+          };
+        } else {
+          return row;
+        }
+      });
+      return [groupName, updatedRows];
+    });
+  
+    const updatedRecipeDataObject = Object.fromEntries(updatedRecipeData);
+    SetUpdateRecipeMangerRow(updatedRecipeDataObject)
+  };
+  console.log(JSON.stringify(UpdateRecipeMangerRow),"UpdateRecipeMangerRow");
+
+  const handleSelectChange = (selectedOption) => {
+    setFieldValues((prevValues) => ({
+      ...prevValues,
+      [fieldName]: selectedOption,
+    }));
+
+    const updatedRecipeData = Object.entries(ApiRecipeData).map(([groupName, rows]) => {
+      const updatedRows = rows.map((row) => {
+        if (row.TagAddress === data.TagAddress) {
+          return {
+            ...row,
+            ParamValue: fieldValues
+          };
+        } else {
+          return row;
+        }
+      });
+      return [groupName, updatedRows];
+    });
+  
+    const updatedRecipeDataObject = Object.fromEntries(updatedRecipeData);
+    SetUpdateRecipeMangerRow(updatedRecipeDataObject)
+   
+    console.log(JSON.stringify(UpdateRecipeMangerRow),"UpdateRecipeMangerRow");
+  };
+useEffect(()=>{
+  dispatch(AddRecipeManagerparamValue(UpdateRecipeMangerRow));
+},[UpdateRecipeMangerRow.length!= 0])
+  const renderField = () => {
+    switch (data.type) {
+      case "dropdown":
         return (
           <Form.Group as={Row} controlId={fieldName} key={fieldName}>
-            <Form.Label className="lblHdrclass required">{field.name}</Form.Label>
+            <Form.Label className="lblHdrclass required">
+              {data.name}
+            </Form.Label>
             <Col>
               <Select
-                options={field.options.map(option => ({ value: option, label: option }))}
+                options={data.options.map((option) => ({
+                  value: option,
+                  label: option,
+                }))}
                 isSearchable={true}
                 placeholder="Select an option"
                 isDisabled={isReadOnly}
-                value={formik?.values[fieldName] || { value: data?.ParamValue, label: data?.ParamValue }}
-                onChange={selectedOption => formik.setFieldValue(fieldName, selectedOption)}
+                value={
+                  fieldValues[fieldName] || {
+                    value: data.ParamValue,
+                    label: data.ParamValue,
+                  }
+                }
+                onChange={handleSelectChange}
               />
-              {!(fieldName in formik.values) ? (
+              {!(fieldName in fieldValues) ? (
                 <div
                   style={{
                     color: "red",
@@ -53,31 +117,33 @@ const DynamicParamValue = ({ data, isReadOnly = false, formik }) => {
               <Row>
                 <Col>
                   <Form.Text className="text-muted">
-                    Minimum Value: {field.values.Minimumvalue}
+                    Minimum Value: {data.values.Minimumvalue}
                   </Form.Text>
                 </Col>
                 <Col>
                   <Form.Text className="text-muted">
-                    Maximum Value: {field.values.Maximumvalue}
+                    Maximum Value: {data.values.Maximumvalue}
                   </Form.Text>
                 </Col>
               </Row>
             </Col>
           </Form.Group>
         );
-      case 'text':
+      case "text":
         return (
           <Form.Group as={Row} controlId={fieldName} key={fieldName}>
-            <Form.Label className="lblHdrclass required">{field.name}</Form.Label>
+            <Form.Label className="lblHdrclass required">
+              {data.name}
+            </Form.Label>
             <Col>
               <Form.Control
                 type="text"
                 placeholder="Enter the value"
-                value={formik?.values[fieldName] || data?.ParamValue}
+                value={fieldValues[fieldName] || data.ParamValue}
                 onChange={handleValueChange}
                 readOnly={isReadOnly}
               />
-              {!(fieldName in formik.values) ? (
+              {!(fieldName in fieldValues) ? (
                 <div
                   style={{
                     color: "red",
@@ -87,7 +153,8 @@ const DynamicParamValue = ({ data, isReadOnly = false, formik }) => {
                 >
                   Field is required.
                 </div>
-              ) : (parseInt(formik.values[fieldName]) < data.values.Minimumvalue || parseInt(formik.values[fieldName]) > data.values.Maximumvalue) ? (
+              ) : parseInt(fieldValues[fieldName]) < data.values.Minimumvalue ||
+                parseInt(fieldValues[fieldName]) > data.values.Maximumvalue ? (
                 <div
                   style={{
                     color: "red",
@@ -101,33 +168,47 @@ const DynamicParamValue = ({ data, isReadOnly = false, formik }) => {
               <Row>
                 <Col>
                   <Form.Text className="text-muted">
-                    Minimum Value: {field.values.Minimumvalue}
+                    Minimum Value: {data.values.Minimumvalue}
                   </Form.Text>
                 </Col>
                 <Col>
                   <Form.Text className="text-muted">
-                    Maximum Value: {field.values.Maximumvalue}
+                    Maximum Value: {data.values.Maximumvalue}
                   </Form.Text>
                 </Col>
               </Row>
             </Col>
           </Form.Group>
         );
-      case 'toggle':
+      case "toggle":
         return (
           <Form.Group controlId={fieldName} key={fieldName}>
-            <Form.Label>{field.name}</Form.Label>
+            <Form.Label>{data.name}</Form.Label>
             <div className="d-flex justify-content-between align-items-center">
-              <span className="pr-3">{field.options[0]}</span>
+              <span className="pr-3">{data.options[0]}</span>
               <Form.Check
                 type="switch"
                 id={fieldName}
                 label=""
-                className="pt-1"
                 isDisabled={isReadOnly}
-                checked={field.ParamValue === field.options[0] ? false : true}
+                checked={fieldValues[fieldName]?.value === data.options[1]}
+                onChange={() =>
+                  setFieldValues((prevValues) => ({
+                    ...prevValues,
+                    [fieldName]: {
+                      value:
+                        prevValues[fieldName]?.value === data.options[0]
+                          ? data.options[1]
+                          : data.options[0],
+                      label:
+                        prevValues[fieldName]?.value === data.options[0]
+                          ? data.options[1]
+                          : data.options[0],
+                    },
+                  }))
+                }
               />
-              <span className="pl-2">{field.options[1]}</span>
+              <span className="pl-2">{data.options[1]}</span>
             </div>
           </Form.Group>
         );
@@ -137,6 +218,6 @@ const DynamicParamValue = ({ data, isReadOnly = false, formik }) => {
   };
 
   return renderField();
-}
+};
 
 export default DynamicParamValue;

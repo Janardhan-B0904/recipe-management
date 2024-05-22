@@ -1,10 +1,13 @@
-import { Description } from '@mui/icons-material';
+import { Create, Description } from '@mui/icons-material';
 import { createSlice } from '@reduxjs/toolkit';
 
 const initialState = {
   TemplateNme:"",
   Templates:[],
   GroupRowData:[],
+  RecipeManagerRowData:[],
+  CreateSetone:{},
+  RecipeManagerparamValue:{},
   TemplateId:"",
   EditRowData:[],
 PropertyRowData:[],
@@ -57,13 +60,23 @@ const RecipeSlice = createSlice({
     AddMainMenu: (state, action) => {
       state.MainMenu = action.payload;
     },
+   
     AddTemplateId: (state, action) => {
       state.TemplateId = action.payload;
     },
     AddTableName: (state, action) => {
       state.TableName = action.payload;
     },
+    AddCreateSetone: (state, action) => {
+      state.CreateSetone = action.payload;
+    },
     
+    AddRecipeManagerRowData: (state, action) => {
+      state.RecipeManagerRowData = action.payload;
+    },
+    AddRecipeManagerparamValue: (state, action) => {
+      state.RecipeManagerparamValue = action.payload;
+    },
     AddEditRowData: (state, action) => {
       state.EditRowData = action.payload;
     },
@@ -130,7 +143,7 @@ const RecipeSlice = createSlice({
   },
 });
 
-export const { AddTemplates,AddTemplateNme, AddSubmenu,AddTemplateId,AddTableName,AddEditRowData,AddSelectedRowProperties,AddActionName,AddMainMenu,AddGroupRowData,AddPropertyRowData, UpdateSelectedTags, 
+export const { AddTemplates,AddTemplateNme,AddCreateSetone, AddSubmenu,AddRecipeManagerparamValue,AddRecipeManagerRowData,AddTemplateId,AddTableName,AddEditRowData,AddSelectedRowProperties,AddActionName,AddMainMenu,AddGroupRowData,AddPropertyRowData, UpdateSelectedTags, 
   UpdateCCNumber, UpdateEquipment, UpdateSource,UpdateControlTypes,UpdateProduct,UpdateAMBR } = RecipeSlice.actions;
 
 export default RecipeSlice.reducer;

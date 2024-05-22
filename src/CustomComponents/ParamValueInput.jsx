@@ -39,7 +39,7 @@ function ParamValueInput({ BgColor, data, isReadOnly,formik }) {
             readOnly
           />
         </Form.Group>
-        <DynamicParamValue data={data} isReadOnly={isReadOnly} formik={formik}/>
+        <DynamicParamValue data={data} isReadOnly={isReadOnly} />
       </Box>
 
       <Box display="flex" alignItems="baseline" gap={5} marginLeft="2%">
