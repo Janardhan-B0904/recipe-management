@@ -18,7 +18,7 @@ import ModeEditOutlineIcon from "@mui/icons-material/ModeEditOutline";
 import swal from "sweetalert";
 import { useDispatch, useSelector } from "react-redux";
 import DeleteForeverIcon from "@mui/icons-material/DeleteForever";
-import CloseIcon from '@mui/icons-material/Close';
+import CloseIcon from "@mui/icons-material/Close";
 import {
   AddPropertyRowData,
   AddSelectedRowProperties,
@@ -54,7 +54,14 @@ const colourStyles = {
   },
 };
 
-const steps = ["Source", "Assign Controls", "Validation", "Group", "Review", "Save"];
+const steps = [
+  "Source",
+  "Assign Controls",
+  "Validation",
+  "Group",
+  "Review",
+  "Save",
+];
 const initialValues = {
   TemplateName: "",
   Source: [],
@@ -71,6 +78,7 @@ const initialValues = {
   TrueValues: "",
   FalseText: "",
   FalseValues: "",
+  InteGerDropDown:[],
   DetailInputType: [],
   Ccno: "",
   isChecked: false,
@@ -102,7 +110,27 @@ const TagSelection = () => {
   const [ControlTypeValue, setControlTypeValue] = useState(0);
   const [selectedControlTypes, setSelectedControlTypes] = useState({});
   const [AddPropeties, setAddPropeties] = useState("");
- 
+  const [fields, setFields] = useState([{ text: '', value: '' }]);
+
+  const handleAddField = () => {
+    setFields([...fields, { text: '', value: '' }]);
+  };
+
+  const handleRemoveField = (index) => {
+    const newFields = fields.filter((_, i) => i !== index);
+    setFields(newFields);
+  };
+
+  const FiledhandleChange = (index, event) => {
+    const newFields = fields.map((field, i) => {
+      if (i === index) {
+        return { ...field, [event.target.name]: event.target.value };
+      }
+      return field;
+    });
+    setFields(newFields);
+    console.log(fields,"fields");
+  };
   const dispatch = useDispatch();
   const [values, setValues] = useState({
     state: "",
@@ -380,7 +408,7 @@ const TagSelection = () => {
 
   const handleSourceSubmit = (event) => {
     event.preventDefault();
-    dispatch(AddTemplateNme(values.TemplateName))
+    dispatch(AddTemplateNme(values.TemplateName));
     let errors = handleFormSourceValidation();
     if (isValid(errors)) {
       setActiveStep(1);
@@ -460,7 +488,6 @@ const TagSelection = () => {
       dispatch(AddPropertyRowData(PropertyData));
       console.log(selectedTagsData, "PropertyDataselectedTagsData");
       dispatch(AddSelectedRowProperties(PropertyData));
-      
     }
   };
   const ConstValidateData = areAllValuesNotEmpty(selectedTagsData);
@@ -503,7 +530,7 @@ const TagSelection = () => {
   } = useFormik({
     initialValues: initialValues,
     validationSchema: TagSelectionValidationSchema,
-    // validateOnChange: false,
+    validateOnChange: false,
     // validate: true,
     onSubmit: (values) => {
       //console.log(values);
@@ -612,7 +639,7 @@ const TagSelection = () => {
       setControlTypeValue(selectedOption.value);
       setPropertiesShow(true);
       let updatedTagData;
-  
+
       if (selectedOption.value === 1) {
         updatedTagData = DecimalValues;
       } else if (selectedOption.value === 2) {
@@ -620,7 +647,7 @@ const TagSelection = () => {
       } else if (selectedOption.value === 3) {
         updatedTagData = BooleanValues;
       }
-  
+
       const updatedData = selectedTagsData.map((row) => {
         if (row.TagId === params.row.TagId) {
           setAddPropeties(row.TagId);
@@ -632,15 +659,14 @@ const TagSelection = () => {
         }
         return row;
       });
-  
+
       setSelectedTagsData(updatedData);
-  
+
       dispatch(UpdateSelectedTags(updatedData));
-  dispatch(AddSelectedRowProperties(updatedData))
+      dispatch(AddSelectedRowProperties(updatedData));
       console.log(updatedData, "selectedTagsDatacontroltype");
       console.log(selectedOption, "selectedOption");
     };
-  
 
     return (
       <Form.Group>
@@ -701,9 +727,9 @@ const TagSelection = () => {
   const CheckhandleChange = () => {
     setIsChecked(!isChecked);
     setControlTypeValue(1);
-    setPropertiesShow(false)
+    setPropertiesShow(false);
     setSelectedTagsData(SelectedRowProperties);
-    console.log(selectedTagsData,"selectedTagsData123");
+    console.log(selectedTagsData, "selectedTagsData123");
   };
   const GroupCheckhandleChange = () => {
     setGroupChecked(!GroupChecked);
@@ -757,9 +783,9 @@ const TagSelection = () => {
       FalseText: rowData.FalseText,
       FalseValues: rowData.FalseValues,
     });
-    setControlTypeValue(rowData.controlType.value)
+    setControlTypeValue(rowData.controlType.value);
     setPropertiesShow(true);
-      console.log("Row data:", rowData);
+    console.log("Row data:", rowData);
     // Add your logic here to handle the clicked row data
   };
   const handleFileChange = (e) => {
@@ -815,9 +841,9 @@ const TagSelection = () => {
       timer: 5000,
       buttons: false,
     });
-    setTimeout(()=>{
-      setActiveStep(0)
-    },[5001])
+    setTimeout(() => {
+      setActiveStep(0);
+    }, [5001]);
   };
   const TableWidth = PropertiesShow ? "70%" : "100%";
 
@@ -864,17 +890,14 @@ const TagSelection = () => {
     setSelectedTagsData(updatedTagsData);
   };
 
-  const SourceTemplateName = useSelector(
-    (state) => state.RMS.TemplateNme
-  );
+  const SourceTemplateName = useSelector((state) => state.RMS.TemplateNme);
   const SelectedRowProperties = useSelector(
     (state) => state.RMS.SelectedRowProperties
   );
- useEffect(()=>{
-  setSelectedTagsData(SelectedRowProperties)
-
- },[SelectedRowProperties])
- console.log(JSON.stringify(selectedTagsData),"SelectedRowProperties12345");
+  useEffect(() => {
+    setSelectedTagsData(SelectedRowProperties);
+  }, [SelectedRowProperties]);
+  console.log(JSON.stringify(selectedTagsData), "SelectedRowProperties12345");
   return (
     <Box marginLeft="20px">
       {TemplateShow ? (
@@ -1220,7 +1243,7 @@ const TagSelection = () => {
                       />
                       <Form.Check
                         type="switch"
-                        style={{ margin: "7px",  position:"relative"}}
+                        style={{ margin: "7px", position: "relative" }}
                         id="custom-switch"
                         checked={isChecked}
                         onChange={CheckhandleChange}
@@ -1284,7 +1307,6 @@ const TagSelection = () => {
                             getRowId={(row) => row.TagId} // Adjust this to your actual row id property
                             onRowClick={handleRowClick}
                             getRowClassName={getRowClassName}
-                            
                           />
                         </div>
                         {PropertiesShow && (
@@ -1296,12 +1318,18 @@ const TagSelection = () => {
                               width="30%"
                               className="ScrollContainer3"
                             >
-                              <Form style={{ marginBottom: "20px", }}>
-                                <Box display="flex" justifyContent="space-between"  >
-                                <Header subtitle="Properties" />
-                               <CloseIcon color="red" onClick={()=>setPropertiesShow(false)}/>
+                              <Form style={{ marginBottom: "20px" }}>
+                                <Box
+                                  display="flex"
+                                  justifyContent="space-between"
+                                  marginBottom="-40px"
+                                >
+                                  <Header subtitle="Properties" />
+                                  <CloseIcon
+                                    color="red"
+                                    onClick={() => setPropertiesShow(false)}
+                                  />
                                 </Box>
-                               
 
                                 <hr />
                                 <Box marginRight={5} marginLeft={2}>
@@ -1422,84 +1450,64 @@ const TagSelection = () => {
 
                                   {ControlTypeValue &&
                                     ControlTypeValue === 2 && (
-                                      <>
+                                      <div>
+                                      {fields.map((field, index) => (
                                         <Box
                                           display="flex"
                                           justifyContent="space-between"
-                                          gap={10}
-                                          marginRight={10}
+                                          gap={5}
+                                          marginRight={3}
+                                          key={index}
                                         >
                                           <Form.Group as={Row}>
                                             <Form.Label className="lblHdrclass required">
                                               Text
                                             </Form.Label>
-
                                             <Form.Control
-                                              style={{ marginLeft: "10px" }}
+                                              style={{ marginLeft: '10px' }}
                                               type="text"
                                               name="DropText"
                                               placeholder="Enter your description"
-                                              value={values.DropText}
+                                              value={field.text}
                                               autoComplete="off"
-                                              onChange={PropertieshandleChange}
-                                              onKeyUp={handleSourceValidate}
+                                              onChange={(event) => FiledhandleChange(index, event)}
                                               maxLength={30}
                                             />
-                                            {errors.DropText && (
-                                              <div
-                                                style={{
-                                                  color: "red",
-                                                  paddingBottom: 10,
-                                                  fontWeight: "500",
-                                                }}
-                                              >
-                                                {errors.DropText}
-                                              </div>
-                                            )}
-                                          </Form.Group>{" "}
+                                          </Form.Group>
                                           <Form.Group as={Row}>
                                             <Form.Label className="lblHdrclass required">
                                               Value
                                             </Form.Label>
-
                                             <Form.Control
-                                              style={{ marginLeft: "10px" }}
+                                              style={{ marginLeft: '10px' }}
                                               type="text"
-                                              name="DropValue"
+                                              name="value"
                                               placeholder="Enter your Value"
-                                              value={values.DropValue}
+                                              value={field.value}
                                               autoComplete="off"
-                                              onChange={PropertieshandleChange}
-                                              onKeyUp={handleSourceValidate}
+                                              onChange={(event) => FiledhandleChange(index, event)}
                                               maxLength={30}
                                             />
-                                            {errors.DropValue && (
-                                              <div
-                                                style={{
-                                                  color: "red",
-                                                  paddingBottom: 10,
-                                                  fontWeight: "500",
-                                                }}
-                                              >
-                                                {errors.DropValue}
-                                              </div>
-                                            )}
                                           </Form.Group>
+                                          <Box
+                                            display="flex"
+                                            justifyContent="end"
+                                            gap={2}
+                                            marginRight="10px"
+                                            marginTop="35px"
+                                          >
+                                            <AddCircleIcon
+                                              style={{ color: 'green' }}
+                                              onClick={handleAddField}
+                                            />
+                                            <DeleteIcon
+                                              style={{ color: 'red' }}
+                                              onClick={() => handleRemoveField(index)}
+                                            />
+                                          </Box>
                                         </Box>
-                                        <Box
-                                          display="flex"
-                                          justifyContent="end"
-                                          gap={2}
-                                          marginRight="10px"
-                                        >
-                                          <AddCircleIcon
-                                            style={{ color: "green" }}
-                                          />
-                                          <DeleteIcon
-                                            style={{ color: "red" }}
-                                          />
-                                        </Box>
-                                      </>
+                                      ))}
+                                    </div>
                                     )}
                                   {ControlTypeValue &&
                                     ControlTypeValue === 3 && (
@@ -1640,6 +1648,18 @@ const TagSelection = () => {
                       </Box>
                       <Box>
                         <ButtonToolbar style={{ float: "right" }}>
+                          <Button
+                            color="secondary"
+                            variant="contained"
+                            style={{
+                              backgroundColor: "Red",
+                              margin:"10px"
+                             
+                            }}
+                            onClick={() => setActiveStep(0)}
+                          >
+                            Back
+                          </Button>
                           <Button
                             style={{ margin: "10px" }}
                             onClick={(event) => {
@@ -1797,7 +1817,6 @@ const TagSelection = () => {
                           getRowId={getRowId}
                           disableSelectionOnClick
                           columns={controlColumns}
-                          
                         />
                         {ControlTypeValue.length != 0 && (
                           <>
@@ -2334,7 +2353,7 @@ const TagSelection = () => {
                       BgColor={BgColor}
                       TagId={Row.TagId}
                       data={Row}
-                      Review ={true}
+                      Review={true}
                     />
                   );
                 })}
