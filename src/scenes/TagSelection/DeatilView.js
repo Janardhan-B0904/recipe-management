@@ -2,9 +2,15 @@ import { Box } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import { Form, Row } from "react-bootstrap";
 import Select from "react-select";
-import { AddPropertyRowData, AddSelectedRowProperties, UpdateControlTypes } from "../../Features/RecipeSlice";
+import {
+  AddPropertyRowData,
+  AddSelectedRowProperties,
+  UpdateControlTypes,
+} from "../../Features/RecipeSlice";
 import { useDispatch, useSelector } from "react-redux";
 import UseApi from "../../CustomComponents/UseApi";
+import AddCircleIcon from "@mui/icons-material/AddCircle";
+import DeleteIcon from "@mui/icons-material/Delete";
 const colourStyles = {
   option: (styles, { data, isDisabled, isFocused, isSelected }) => {
     // const color = chroma(data.color);
@@ -16,12 +22,14 @@ const colourStyles = {
   },
 };
 
-function DeatilView({ BgColor, TagId, data ,Review}) {
-  console.log(data, "dataProp");
+function DeatilView({ field,BgColor, TagId, data, Review }) {
+  console.log(field, "dataProp");
   const SelectedRowProperties = useSelector(
     (state) => state.RMS.SelectedRowProperties
   );
-  const [ControlTypeValue, setControlTypeValue] = useState(data?.controlType?.value);
+  const [ControlTypeValue, setControlTypeValue] = useState(
+    data?.controlType?.value
+  );
   const [selectedTagsData, setSelectedTagsData] = useState(
     SelectedRowProperties
   );
@@ -39,13 +47,98 @@ function DeatilView({ BgColor, TagId, data ,Review}) {
     TrueValues: "",
     FalseText: "",
     FalseValues: "",
-   
   });
 
   console.log(SelectedRowProperties, "SelectedRowProperties");
   const [errors, setErrors] = useState({});
+  const [fields, setFields] = useState(field ||[{ DropText: '', Dropvalue: '' }] );
 
- 
+  const handleAddField = () => {
+    setFields([...fields, { DropText: "", Dropvalue: "" }]);
+  };
+
+  const handleRemoveField = (index) => {
+    // Check if there is only one field remaining, if so, don't remove it
+    if (fields.length === 1) {
+      return;
+    }
+  
+    // Update the fields state by removing the field at the specified index
+    const newFields = fields.filter((_, i) => i !== index);
+    setFields(newFields);
+  
+    // Assign the updated fields to updatedTagData
+    const updatedTagData = newFields;
+  
+    // Check if all field values are not empty
+    const areAllValuesNotEmpty = (data) => {
+      return data.every(
+        (field) => field.DropText.trim() !== "" && field.Dropvalue.trim() !== ""
+      );
+    };
+  
+    // Determine the color based on whether all field values are non-empty
+    const color = areAllValuesNotEmpty(updatedTagData) ? "#70d8bd" : "#ff0000";
+  
+    // Update selectedTagsData with the updatedTagData and color
+    const updatedPropertyData = selectedTagsData.map((tag) => {
+      if (tag.TagId === TagId) {
+        return {
+          ...tag,
+          fields: updatedTagData, // Include the updated fields
+          colors: color,
+        };
+      } else {
+        return tag;
+      }
+    });
+  
+    // Update the selectedTagsData state and dispatch the updated data
+    setSelectedTagsData(updatedPropertyData);
+    dispatch(AddPropertyRowData(updatedPropertyData));
+    dispatch(AddSelectedRowProperties(updatedPropertyData));
+  };
+  
+
+  const FiledhandleChange = (index, event) => {
+    // Update the fields state with the new value
+    const newFields = fields.map((field, i) => {
+      if (i === index) {
+        return { ...field, [event.target.name]: event.target.value };
+      }
+      return field;
+    });
+    setFields(newFields);
+
+    // Check if all field values are not empty
+    const areAllValuesNotEmpty = (data) => {
+      return data.every(
+        (field) => field.DropText.trim() !== "" && field.Dropvalue.trim() !== ""
+      );
+    };
+
+    // Determine the color based on whether all field values are non-empty
+    const color = areAllValuesNotEmpty(newFields) ? "#70d8bd" : "#ff0000";
+
+    // Update selectedTagsData with the updated fields and color
+    const updatedPropertyData = selectedTagsData.map((tag) => {
+      if (tag.TagId === TagId) {
+        return {
+          ...tag,
+          fields: newFields, // Include the updated fields
+          colors: color,
+        };
+      } else {
+        return tag;
+      }
+    });
+
+    // Update the selectedTagsData state and dispatch the updated data
+    setSelectedTagsData(updatedPropertyData);
+    dispatch(AddPropertyRowData(updatedPropertyData));
+    dispatch(AddSelectedRowProperties(updatedPropertyData));
+    console.log(updatedPropertyData, "updatedPropertyData");
+  };
 
   const ValidateTemplateName = () => {
     let errorMsg = "";
@@ -272,9 +365,9 @@ function DeatilView({ BgColor, TagId, data ,Review}) {
       ...prevValues,
       [name]: value.replace(/  +/g, " "),
     }));
-  
+
     let updatedTagData;
-  
+
     if (ControlTypeValue === 1) {
       updatedTagData = DecimalValues;
     } else if (ControlTypeValue === 2) {
@@ -282,9 +375,11 @@ function DeatilView({ BgColor, TagId, data ,Review}) {
     } else if (ControlTypeValue === 3) {
       updatedTagData = BooleanValues;
     }
-  
+
     if (updatedTagData) {
-      const color = areAllValuesNotEmpty(updatedTagData) ? "#70d8bd" : "#ff0000";
+      const color = areAllValuesNotEmpty(updatedTagData)
+        ? "#70d8bd"
+        : "#ff0000";
       const PropertyData = selectedTagsData.map((tag) => {
         if (tag.TagId === TagId) {
           return {
@@ -296,26 +391,23 @@ function DeatilView({ BgColor, TagId, data ,Review}) {
           return tag;
         }
       });
-  
+
       // Update state
       setSelectedTagsData(PropertyData);
-  
+
       // Dispatch action with the updated data
       dispatch(AddSelectedRowProperties(PropertyData));
-  
+
       // Log the updated data if needed
       console.log(PropertyData, "Updated selectedTagsData");
-      
     }
   };
-  
-  
+
   // Sample helper function to check if all values are not empty
 
-  
   const ConstValidateData = areAllValuesNotEmpty(selectedTagsData);
   // const ControlTypeValue = data?.controlType?.value;
-  console.log(JSON.stringify(selectedTagsData),"Updated selectedTagsData");
+  console.log(JSON.stringify(selectedTagsData), "Updated selectedTagsData");
   const { error: Controlerror, data: ControlData } = UseApi(
     "SourceMapping/ControlTypes"
   );
@@ -329,53 +421,50 @@ function DeatilView({ BgColor, TagId, data ,Review}) {
       controlType: selectedOption,
     }));
 
+    setControlTypeValue(selectedOption.value);
 
-   setControlTypeValue(selectedOption.value)
+    let updatedTagData;
 
-   let updatedTagData;
-  
-   if (selectedOption.value === 1) {
-     updatedTagData = DecimalValues;
-   } else if (selectedOption.value === 2) {
-     updatedTagData = IntegerValues;
-   } else if (selectedOption.value === 3) {
-     updatedTagData = BooleanValues;
-   }
+    if (selectedOption.value === 1) {
+      updatedTagData = DecimalValues;
+    } else if (selectedOption.value === 2) {
+      updatedTagData = IntegerValues;
+    } else if (selectedOption.value === 3) {
+      updatedTagData = BooleanValues;
+    }
 
-   const updatedData = selectedTagsData.map((row) => {
-     if (row.TagId === TagId) {
-       return {
-         ...row,
-         controlType: selectedOption,
-         ...updatedTagData,
-       };
-     }
-     return row;
-   });
-  
+    const updatedData = selectedTagsData.map((row) => {
+      if (row.TagId === TagId) {
+        return {
+          ...row,
+          controlType: selectedOption,
+          ...updatedTagData,
+        };
+      }
+      return row;
+    });
 
-  setSelectedTagsData(updatedData);
-  console.log(updatedData, "Updated selectedTagsData");
-
+    setSelectedTagsData(updatedData);
+    console.log(updatedData, "Updated selectedTagsData");
   };
 
-  console.log(TagId,"ControlTypeValue");
- useEffect(()=>{
-  setValues((prevValues) => ({
-    ...prevValues,
-    DecimalPlaces: data?.DecimalPlaces,
-    UnitofMeasure:data?.UnitofMeasure,
-    Maximumvalue: data?.Maximumvalue,
-    MinimumValue: data?.MinimumValue,
-    DropText:data?.DropText,
-    DropValue:data?. DropValue,
-    TrueText: data?.TrueText,
-    TrueValues: data?.TrueValues,
-    FalseText: data?.FalseText,
-    FalseValues: data?.FalseValues,
-  }));
- },[])
-  console.log(SelectedRowProperties,"SelectedRowProperties");
+  console.log(TagId, "ControlTypeValue");
+  useEffect(() => {
+    setValues((prevValues) => ({
+      ...prevValues,
+      DecimalPlaces: data?.DecimalPlaces,
+      UnitofMeasure: data?.UnitofMeasure,
+      Maximumvalue: data?.Maximumvalue,
+      MinimumValue: data?.MinimumValue,
+      DropText: data?.DropText,
+      DropValue: data?.DropValue,
+      TrueText: data?.TrueText,
+      TrueValues: data?.TrueValues,
+      FalseText: data?.FalseText,
+      FalseValues: data?.FalseValues,
+    }));
+  }, []);
+  console.log(SelectedRowProperties, "SelectedRowProperties");
   return (
     <Box
       backgroundColor={BgColor}
@@ -383,7 +472,13 @@ function DeatilView({ BgColor, TagId, data ,Review}) {
       padding="20px"
       borderRadius="15px"
     >
-      <Box display="grid" gridTemplateColumns="repeat(4, 1fr)" alignItems="baseline" gap={5} marginLeft="2%">
+      <Box
+        display="grid"
+        gridTemplateColumns="repeat(4, 1fr)"
+        alignItems="baseline"
+        gap={5}
+        marginLeft="2%"
+      >
         <Form.Group as={Row} controlId="SamplingMethod">
           <Form.Label className="lblHdrclass required">Tag Name</Form.Label>
 
@@ -409,29 +504,28 @@ function DeatilView({ BgColor, TagId, data ,Review}) {
             readOnly
           />
         </Form.Group>
-       
-           <Form.Group as={Row}>
-                  <Form.Label className="lblHdrclass required">
-                  Control Type
-                  </Form.Label>
-                  <Select
-                    options={ControlOptions}
-                    onChange={handleControlTypeChange
-                    }
-                    defaultValue={data?.controlType}
-                   
-                    placeholder="Select Source"
-                    styles={colourStyles}
-                    isDisabled={Review}
-                  />
-                 
-                </Form.Group>
-       
+
+        <Form.Group as={Row}>
+          <Form.Label className="lblHdrclass required">Control Type</Form.Label>
+          <Select
+            options={ControlOptions}
+            onChange={handleControlTypeChange}
+            defaultValue={data?.controlType}
+            placeholder="Select Source"
+            styles={colourStyles}
+            isDisabled={Review}
+          />
+        </Form.Group>
       </Box>
       {ControlTypeValue && (
         <>
           {ControlTypeValue === 1 ? (
-            <Box display="grid" gridTemplateColumns="repeat(4, 1fr)" gap={5} marginLeft="1%">
+            <Box
+              display="grid"
+              gridTemplateColumns="repeat(4, 1fr)"
+              gap={5}
+              marginLeft="1%"
+            >
               {/* <Form.Group as={Row} controlId="SamplingMethod">
                 <Form.Label className="lblHdrclass required">
                   Description
@@ -563,73 +657,68 @@ function DeatilView({ BgColor, TagId, data ,Review}) {
           ) : (
             <>
               {ControlTypeValue === 2 ? (
-                <Box
-                display="grid" gridTemplateColumns="repeat(4, 1fr)"
-                  gap={5}
-                  marginLeft="1%"
-                >
-                  <Form.Group as={Row}>
-                    <Form.Label className="lblHdrclass required">
-                      Text
-                    </Form.Label>
-
-                    <Form.Control
-                      style={{ marginLeft: "10px" }}
-                      type="text"
-                      name="DropText"
-                      placeholder="Enter your description"
-                      value={values.DropText}
-                      autoComplete="off"
-                      onChange={PropertieshandleChange}
-                      onKeyUp={handleSourceValidate}
-                      maxLength={30}
-                      readOnly={Review}
-                    />
-                    {errors.DropText && (
-                      <div
-                        style={{
-                          color: "red",
-                          paddingBottom: 10,
-                          fontWeight: "500",
-                        }}
+                <div>
+                  {fields.map((field, index) => (
+                    <Box
+                    display="grid"
+                    gridTemplateColumns="repeat(4, 1fr)"
+                    gap={5}
+                    marginLeft="1%"
+                      key={index}
+                    >
+                      <Form.Group as={Row}>
+                        <Form.Label className="lblHdrclass required">
+                          Text
+                        </Form.Label>
+                        <Form.Control
+                          style={{ marginLeft: "10px" }}
+                          type="text"
+                          name="DropText"
+                          placeholder="Enter your description"
+                          value={field.DropText}
+                          autoComplete="off"
+                          onChange={(event) => FiledhandleChange(index, event)}
+                          maxLength={30}
+                        />
+                      </Form.Group>
+                      <Form.Group as={Row}>
+                        <Form.Label className="lblHdrclass required">
+                          Value
+                        </Form.Label>
+                        <Form.Control
+                          style={{ marginLeft: "10px" }}
+                          type="text"
+                          name="Dropvalue"
+                          placeholder="Enter your Value"
+                          value={field.Dropvalue}
+                          autoComplete="off"
+                          onChange={(event) => FiledhandleChange(index, event)}
+                          maxLength={30}
+                        />
+                      </Form.Group>
+                      <Box
+                        display="flex"
+                        justifyContent="end"
+                        gap={2}
+                        marginRight="10px"
+                        marginTop="35px"
                       >
-                        {errors.DropText}
-                      </div>
-                    )}
-                  </Form.Group>{" "}
-                  <Form.Group as={Row}>
-                    <Form.Label className="lblHdrclass required">
-                      Value
-                    </Form.Label>
-
-                    <Form.Control
-                      style={{ marginLeft: "10px" }}
-                      type="text"
-                      name="DropValue"
-                      placeholder="Enter your Value"
-                      value={values.DropValue}
-                      autoComplete="off"
-                      onChange={PropertieshandleChange}
-                      onKeyUp={handleSourceValidate}
-                      maxLength={30}
-                      readOnly={Review}
-                    />
-                    {errors.DropValue && (
-                      <div
-                        style={{
-                          color: "red",
-                          paddingBottom: 10,
-                          fontWeight: "500",
-                        }}
-                      >
-                        {errors.DropValue}
-                      </div>
-                    )}
-                  </Form.Group>
-                </Box>
+                        <AddCircleIcon
+                          style={{ color: "green" }}
+                          onClick={handleAddField}
+                        />
+                        <DeleteIcon
+                          style={{ color: "red" }}
+                          onClick={() => handleRemoveField(index)}
+                        />
+                      </Box>
+                    </Box>
+                  ))}
+                </div>
               ) : (
                 <Box
-                display="grid" gridTemplateColumns="repeat(4, 1fr)"
+                  display="grid"
+                  gridTemplateColumns="repeat(4, 1fr)"
                   gap={5}
                   marginLeft="1%"
                 >
