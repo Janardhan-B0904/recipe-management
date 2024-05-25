@@ -149,7 +149,6 @@ const RecipeSlice = createSlice({
         recipe: "",
       };
     },
-  },
     ResetAddRecipeTemplate: (state) => {
       state.TemplateNme = initialState.TemplateNme;
       state.Templates = initialState.Templates;
@@ -166,10 +165,12 @@ const RecipeSlice = createSlice({
       state.ActionName = initialState.ActionName;
       state.RecipeTemplate = initialState.RecipeTemplate;
     },
-
   },
+   
+
+  
 });
-});
+
 
 export const {
   AddTemplates,
