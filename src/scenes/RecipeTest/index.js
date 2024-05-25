@@ -1,14 +1,17 @@
 import { Box, FormControl, Typography, useTheme } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
 import Tooltip, { tooltipClasses } from "@mui/material/Tooltip";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Form, Row, Col, Button, ButtonToolbar } from "react-bootstrap";
 import PopupState, { bindTrigger, bindMenu } from "material-ui-popup-state";
 import AddIcon from "@mui/icons-material/Add";
 import { makeStyles, styled } from "@mui/styles";
 import IconButton from "@mui/material/IconButton";
 import { blue, grey } from "@mui/material/colors";
-import { faEllipsisV, width } from "@fortawesome/free-solid-svg-icons/faEllipsisV";
+import {
+  faEllipsisV,
+  width,
+} from "@fortawesome/free-solid-svg-icons/faEllipsisV";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
@@ -18,7 +21,11 @@ import { useFormik } from "formik";
 import { RecipeTestValidationSchema } from "./RecipeTestValidationSchema";
 import UseApi from "../../CustomComponents/UseApi";
 import { useDispatch, useSelector } from "react-redux";
-import { UpdateEquipment, UpdateProduct } from "../../Features/RecipeSlice";
+import {
+  ResetRecipeTest,
+  UpdateEquipment,
+  UpdateProduct,
+} from "../../Features/RecipeSlice";
 import GeneralDataGrid from "../../CustomComponents/GeneralDataGrid";
 import useApiPost from "../../CustomComponents/UseApiPost";
 const useStyles = makeStyles({
@@ -43,7 +50,7 @@ const colourStyles = {
       ...styles,
       backgroundColor: isFocused ? "#0096fb" : null,
       color: isFocused ? "#fff" : null,
-      width:"auto"
+      width: "auto",
     };
   },
 };
@@ -51,6 +58,11 @@ const RecipeTest = ({ handleStepClickone }) => {
   const [isChecked, setIsChecked] = useState(false);
   const [Create, setCreate] = useState(false);
   const [communicationStatus, setCommunicationStatus] = useState("");
+  const [isRecipeVisible, setIsRecipeVisible] = useState(false);
+  const [productData, setProductData] = useState(null);
+  const [recipeData, setRecipeData] = useState(null);
+  const [isProductOptionsLoading, setIsProductOptionsLoading] = useState(false);
+  const [connectionTest, setConnectionTest] = useState(false);
   const classes = useStyles();
 
   const initialValues = {
@@ -60,7 +72,15 @@ const RecipeTest = ({ handleStepClickone }) => {
     LotNumber: "",
     Recipe: [],
   };
-  const { values, handleBlur, handleChange, handleSubmit, errors } = useFormik({
+  const {
+    values,
+    handleBlur,
+    handleChange,
+    handleSubmit,
+    errors,
+    touched,
+    setFieldTouched,
+  } = useFormik({
     initialValues: initialValues,
     validationSchema: RecipeTestValidationSchema,
     onSubmit: (values) => {
@@ -68,23 +88,63 @@ const RecipeTest = ({ handleStepClickone }) => {
     },
   });
   const dispatch = useDispatch();
+  useEffect(() => {
+    // Reset the state on component mount
+    dispatch(ResetRecipeTest());
 
+    // Cleanup function to reset state on unmount
+    return () => {
+      dispatch(ResetRecipeTest());
+    };
+  }, [dispatch]);
   //Api calls
   // Equipment
-  const { error: EquipmentError, data: EquipmentData } = UseApi("Equipments");
+  const { error: EquipmentError, data: EquipmentData } = UseApi("Equipments",{},true);
   const EquipmentOptions = EquipmentData?.ObjectResult.map((item) => ({
     value: item.EquipmentId,
     label: item.EquipmentName,
   }));
   // Product
-  const { error: ProductError, data: ProductData } = UseApi("Products");
-  const ProductOptions = ProductData?.ObjectResult.map((item) => ({
+  const equipmentId = useSelector(
+    (state) => state.RMS.RecipeTest.equipment.value
+  );
+  const { error: ProductError, data: ProductData } = UseApi("Products", {
+    equipmentId,
+  }, !!equipmentId);
+  useEffect(() => {
+    // Fetch products only if equipmentId is available
+    console.log("Equipment ID updated:", equipmentId);
+    if (equipmentId) {
+      if (ProductData) {
+        setProductData(ProductData);
+      }
+      //setIsProductOptionsLoading(false);
+    } else {
+      // Reset product data if equipmentId is not available
+      setProductData(null);
+    }
+  }, [equipmentId,ProductData]);
+
+  const ProductOptions = productData?.ObjectResult.map((item) => ({
     value: item.ProductId,
     label: item.ProductName,
   }));
   // Recipe
-  const { error: RecipeError, data: RecipeData } = UseApi("Recipes");
-  const RecipeOptions = RecipeData?.ObjectResult.map((item) => ({
+  const productId = useSelector((state) => state.RMS.RecipeTest.product.value);
+  const { error: RecipeError, data: RecipeData } = UseApi("Recipes", {
+    equipmentId,
+    productId,
+  },!!(equipmentId && productId));
+  useEffect(() => {
+    if (equipmentId && productId) {
+      if (RecipeData) {
+        setRecipeData(RecipeData);
+      }
+    } else {
+      setRecipeData(null);
+    }
+  }, [productId, RecipeData]);
+  const RecipeOptions = recipeData?.ObjectResult.map((item) => ({
     value: item.RecipeId,
     label: item.RecipeName,
   }));
@@ -92,14 +152,12 @@ const RecipeTest = ({ handleStepClickone }) => {
   //handleChanges
   const handleEquipmentChange = (selectedOption) => {
     values.Equipment = selectedOption;
+    //setIsProductOptionsLoading(true);
     dispatch({
       type: "RMS/UpdateEquipment",
       payload: selectedOption,
       target: "RecipeTest",
     });
-    handleSubmit();
-    console.log(values,"Values");
-    console.log(errors,"Errors Equipment");
   };
   const handleProductChange = (selectedOption) => {
     values.Product = selectedOption;
@@ -108,7 +166,6 @@ const RecipeTest = ({ handleStepClickone }) => {
       payload: selectedOption,
       target: "RecipeTest",
     });
-    handleSubmit();
   };
   const handleRecipeChange = (selectedOption) => {
     values.Recipe = selectedOption;
@@ -117,38 +174,50 @@ const RecipeTest = ({ handleStepClickone }) => {
       payload: selectedOption,
       target: "RecipeTest",
     });
-    handleSubmit();
+    if (selectedOption != null) {
+      setIsRecipeVisible(true);
+    }
   };
 
+  const handleBlurForSelect = (field) => () => {
+    setFieldTouched(field, true);
+  };
 
   //onClicks
-//TestConnection
-const testConnection = () => {
-  const { error: TestConnError, data: TestConnData } = UseApi("TestRecipe/Connection");
-  if(TestConnData?.StatusCode ==1){
-    setCommunicationStatus("Pass");
-    swal({
-      title: "Complete !",
-      text: "Connection Sucessfull!",
-      icon: "success",
-      timer: 3000,
-      buttons: false,
-    });
-  }else{
-    setCommunicationStatus("Fail");
-  }
-}
+  //TestConnection
+  const { error: TestConnError, data: TestConnData } = UseApi(
+    "TestRecipe/Connection",{},!!connectionTest
+  );
+  const testConnection = () => {
+    handleSubmit();
+    console.log("Test conn clicked");
+    setConnectionTest(true);
+    // const { error: TestConnError, data: TestConnData } = UseApi(
+    //   "TestRecipe/Connection"
+    // );
+    if (TestConnData?.StatusCode == 1) {
+      setCommunicationStatus("Pass");
+      swal({
+        title: "Complete !",
+        text: "Connection Sucessfull!",
+        icon: "success",
+        timer: 3000,
+        buttons: false,
+      });
+    } else {
+      setCommunicationStatus("Fail");
+    }
+  };
 
-const displayStatus =() =>{
-  if(communicationStatus == "Pass") {
-    return <span style={{ color: 'green', marginLeft: '10px' }}>Pass</span>
-  }else if(communicationStatus == "Fail"){
-    return <span style={{ color: 'red', marginLeft: '10px' }}>Fail</span>
-  }else{
-    return <span>To be tested</span>
-  }
-  
-}
+  const displayStatus = () => {
+    if (communicationStatus == "Pass") {
+      return <span style={{ color: "green", marginLeft: "10px" }}>Pass</span>;
+    } else if (communicationStatus == "Fail") {
+      return <span style={{ color: "red", marginLeft: "10px" }}>Fail</span>;
+    } else {
+      return <span>To be tested</span>;
+    }
+  };
 
   const columns = [
     { field: "ParameterName", headerName: "Parameter Name" },
@@ -175,30 +244,59 @@ const displayStatus =() =>{
       white: "",
     },
   ];
-  
-    const recipeData = useSelector((state) => state.RMS.RecipeTest.recipe);
-    const recipeId = recipeData.value;
-    const {testError,testData} = useApiPost("/RecipeTest/Test",{"RecipeID":recipeId});
-    const sendLoadRequest=()=>{
-      if(testData.ObjectResult.StatusCode==1){
-        swal({
-              title: "Testing!",
-              text: "Sent Test Request Sucessfully!",
-              icon: "success",
-              timer: 2000,
-              buttons: false,
-            });
-      }
+
+  const recipeId = useSelector((state) => state.RMS.RecipeTest.recipe.value);
+  const { testError, testData } = useApiPost("/RecipeTest/Test", {
+    RecipeID: recipeId,
+  });
+  const sendLoadRequest = () => {
+    if (testData.ObjectResult.StatusCode == 1) {
+      swal({
+        title: "Testing!",
+        text: "Sent Test Request Sucessfully!",
+        icon: "success",
+        timer: 2000,
+        buttons: false,
+      });
     }
-  
+  };
+
   const apiResponse = {
     "Group 1": [
-      { id: 1, parameter: "Parameter 1", value: 100, unit: "kg", liveValue: 95, status: "OK" },
-      { id: 2, parameter: "Parameter 2", value: 200, unit: "m", liveValue: 195, status: "Warning" },
+      {
+        id: 1,
+        parameter: "Parameter 1",
+        value: 100,
+        unit: "kg",
+        liveValue: 95,
+        status: "OK",
+      },
+      {
+        id: 2,
+        parameter: "Parameter 2",
+        value: 200,
+        unit: "m",
+        liveValue: 195,
+        status: "Warning",
+      },
     ],
     "Group 2": [
-      { id: 3, parameter: "Parameter 3", value: 50, unit: "L", liveValue: 48, status: "OK" },
-      { id: 4, parameter: "Parameter 4", value: 150, unit: "g", liveValue: 155, status: "Error" },
+      {
+        id: 3,
+        parameter: "Parameter 3",
+        value: 50,
+        unit: "L",
+        liveValue: 48,
+        status: "OK",
+      },
+      {
+        id: 4,
+        parameter: "Parameter 4",
+        value: 150,
+        unit: "g",
+        liveValue: 155,
+        status: "Error",
+      },
     ],
   };
 
@@ -214,8 +312,9 @@ const displayStatus =() =>{
               onChange={handleEquipmentChange}
               placeholder="Select Equipment"
               styles={colourStyles}
+              onBlur={handleBlurForSelect("Equipment")}
             />
-            {errors.Equipment ? (
+            {touched.Equipment && errors.Equipment && (
               <div
                 style={{
                   color: "red",
@@ -225,8 +324,6 @@ const displayStatus =() =>{
               >
                 {errors.Equipment}
               </div>
-            ) : (
-              ""
             )}
           </Form.Group>
           <Form.Group as={Row} controlId="SamplingMethod">
@@ -237,24 +334,29 @@ const displayStatus =() =>{
             <Select
               options={ProductOptions}
               onChange={handleProductChange}
-              placeholder="Select Product"
+              placeholder={isProductOptionsLoading ? "Loading Products" : "Select Product"}
               styles={colourStyles}
+              onBlur={handleBlurForSelect("Product")}
             />
-            {errors.Product ? (
+            {touched.Product &&
+            (ProductOptions === undefined || ProductOptions.length === 0) ? (
               <div
-                style={{
-                  color: "red",
-                  paddingBottom: 10,
-                  fontWeight: "500",
-                }}
+                style={{ color: "red", paddingBottom: 10, fontWeight: "500" }}
               >
-                {errors.Product}
+                Please select equipment first
               </div>
             ) : (
-              ""
+              touched.Product &&
+              errors.Product && (
+                <div
+                  style={{ color: "red", paddingBottom: 10, fontWeight: "500" }}
+                >
+                  {errors.Product}
+                </div>
+              )
             )}
           </Form.Group>
-          
+
           <Form.Group as={Row} controlId="SamplingMethod">
             <Form.Label className="lblHdrclass required">
               Recipe Name/Code
@@ -265,25 +367,32 @@ const displayStatus =() =>{
               onChange={handleRecipeChange}
               placeholder="Select Recipe"
               styles={colourStyles}
+              onBlur={handleBlurForSelect("Recipe")}
             />
-            {errors.Recipe ? (
+            {touched.Recipe &&
+            (RecipeOptions === undefined || RecipeOptions.length === 0) ? (
               <div
-                style={{
-                  color: "red",
-                  paddingBottom: 10,
-                  fontWeight: "500",
-                }}
+                style={{ color: "red", paddingBottom: 10, fontWeight: "500" }}
               >
-                {errors.Recipe}
+                Please select equipment and product first
               </div>
             ) : (
-              ""
+              touched.Recipe &&
+              errors.Recipe && (
+                <div
+                  style={{ color: "red", paddingBottom: 10, fontWeight: "500" }}
+                >
+                  {errors.Recipe}
+                </div>
+              )
             )}
           </Form.Group>
 
           <Form.Group as={Row} controlId="SamplingMethod">
             <Form.Label className="lblHdrclass required"></Form.Label>
-            <p style={{ marginTop: "25px" }}>Communication Status: {displayStatus()}</p>
+            <p style={{ marginTop: "25px" }}>
+              Communication Status: {displayStatus()}
+            </p>
           </Form.Group>
         </Box>
         <Button
@@ -292,31 +401,36 @@ const displayStatus =() =>{
           style={{
             float: "right",
             marginTop: "-53px",
+            position: "relative",
           }}
         >
           Test
         </Button>
-        <GeneralDataGrid apiResponse={apiResponse} />
-        <Button
-          variant="success"
-          onClick={() => {
-            handleSubmit();
-            console.log(errors,"Errors");
-            sendLoadRequest();
-            // swal({
-            //   title: "Complete !",
-            //   text: "Tested Recipe Sucessfully!",
-            //   icon: "success",
-            //   timer: 5000,
-            //   buttons: false,
-            // });
-          }}
-          style={{
-            float: "right",
-          }}
-        >
-          Test
-        </Button>
+        {isRecipeVisible && (
+          <Box>
+            <GeneralDataGrid apiResponse={apiResponse} />
+            <Button
+              variant="success"
+              onClick={() => {
+                handleSubmit();
+                console.log(errors, "Errors");
+                sendLoadRequest();
+                // swal({
+                //   title: "Complete !",
+                //   text: "Tested Recipe Sucessfully!",
+                //   icon: "success",
+                //   timer: 5000,
+                //   buttons: false,
+                // });
+              }}
+              style={{
+                float: "right",
+              }}
+            >
+              Test
+            </Button>
+          </Box>
+        )}
       </Box>
     </Box>
   );

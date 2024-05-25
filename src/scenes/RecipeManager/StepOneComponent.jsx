@@ -76,7 +76,7 @@ const apiResponse = {
 const EditData ={
 
 }
-const  StepOneComponent = ({handleNextClick,handleExitCreate}) => {
+const  StepOneComponent = ({handleNextClick,handleExitCreate, recipeData}) => {
  
   const [values, setValues] = useState({
     Product: [],

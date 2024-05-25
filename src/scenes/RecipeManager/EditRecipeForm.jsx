@@ -12,7 +12,7 @@ import useApiPut from "../../CustomComponents/UseApiPut";
 import useApiPost from "../../CustomComponents/UseApiPost";
 import swal from "sweetalert";
 
-const EditRecipeForm = ({ setStep }) => {
+const EditRecipeForm = ({ setStep, recipeId }) => {
   const [stepOne, setStepOne] = useState(true);
   const [stepTwo, setStepTwo] = useState(true);
   const [archiveRecipe, setArchiveRecipe] = useState(null);
@@ -26,44 +26,44 @@ const EditRecipeForm = ({ setStep }) => {
     RecipeName: "",
     Description: "",
     AMBR: [],
-    Template:[],
+    Template: [],
     CCNumber: "",
   };
-  const formValues ={
-    RecipeName:"Recipe-1",
-    Description:"Some-desc",
-    Equipment:{value:"Equip1", label:"Equip 1"},
-    Product:{value:"Prod1", label:"Prod 1"}, 
-    AMBR:{value:"AMBR1", label:"AMBR 1"},
-    Template:{value:"Template2", label:"Template 2"},
-    CCNumber:"CC-123",
+  const formValues = {
+    RecipeName: "Recipe-1",
+    Description: "Some-desc",
+    Equipment: { value: "Equip1", label: "Equip 1" },
+    Product: { value: "Prod1", label: "Prod 1" },
+    AMBR: { value: "AMBR1", label: "AMBR 1" },
+    Template: { value: "Template2", label: "Template 2" },
+    CCNumber: "CC-123",
   }
   const { values, handleBlur, handleChange, handleSubmit, errors, setFieldValue } = useFormik({
     initialValues: formValues,
     validationSchema: RecipeManagerValidationSchema,
     onSubmit: (values) => {
-      if(!recipeError){
+      if (!recipeError) {
         swal({
           title: "Complete !",
           text: "Created Recipe Sucessfully!",
           icon: "success",
-          timer: 5000, 
-          buttons: false, 
+          timer: 5000,
+          buttons: false,
         });
-      }else{
+      } else {
         swal({
           title: "Failed !",
           text: "Something went wrong! Please try again",
           icon: "failure",
-          timer: 5000, 
-          buttons: false, 
+          timer: 5000,
+          buttons: false,
         });
       }
       setStep("main");
     },
   });
   const dispatch = useDispatch();
-  const {recipeError,recipeData} = useApiPost("/Recipes/Edit",values);
+  const { recipeError, recipeData } = UseApi(`Recipes/${recipeId}`);
   const handleNextClick = () => {
     setStepOne(false);
     setStepTwo(true);
@@ -76,7 +76,7 @@ const EditRecipeForm = ({ setStep }) => {
     // Other logic related to moving back to the previous step
   };
 
-  const handleExitEdit =() =>{
+  const handleExitEdit = () => {
     setStep("main");
   }
 
@@ -101,7 +101,7 @@ const EditRecipeForm = ({ setStep }) => {
   }));
   // Template
   const { error: TemplateError, data: TemplateData } = UseApi("Templates");
-  
+
   const TemplateOptions = TemplateData?.ObjectResult.map((item) => ({
     value: item.TemplateId,
     label: item.TemplateName,
@@ -153,7 +153,7 @@ const EditRecipeForm = ({ setStep }) => {
   const handleActions = (selection) => {
     setSelectedRow(selection[0]);
   };
-  const handleSaveRecipe = () =>{
+  const handleSaveRecipe = () => {
     handleSubmit();
   }
 
@@ -224,38 +224,15 @@ const EditRecipeForm = ({ setStep }) => {
     <>
       {stepOne ? (
         <StepOneComponent
-        values={values}
-        errors={errors}
-        apiResponse={apiResponse}
-        EquipmentOptions={EquipmentOptions}
-        ProductOptions={ProductOptions}
-        AMBROptions={AMBROptions}
-        TemplateOptions={TemplateOptions}
-        handleEquipmentChange={handleEquipmentChange}
-        handleProductChange={handleProductChange}
-        handleAMBRChange={handleAMBRChange}
-        handleTemplateChange={handleTemplateChange}
-        handleActions={handleActions} 
-        handleNextClick={handleNextClick}
-        handleChange={handleChange}
-        handleExitCreate={handleExitEdit}
-        handleSubmit={handleSubmit}
-        setFieldValue={setFieldValue}
-        isRecipeVisible={true}
-      />
+          apiResponse={apiResponse}
+          handleExitCreate={handleExitEdit}
+          editRecipeData={recipeData}
+          // handleSubmit={handleSubmit}
+          handleNextClick={handleNextClick}
+        />
       ) : stepTwo ? (
         <StepTwoComponent
-          values={values}
-          errors={errors}
           apiResponse={apiResponse}
-          EquipmentOptions={EquipmentOptions}
-          ProductOptions={ProductOptions}
-          AMBROptions={AMBROptions}
-          handleEquipmentChange={handleEquipmentChange}
-          handleProductChange={handleProductChange}
-          handleAMBRChange={handleAMBRChange}
-          handleActions={handleActions}
-          handleChange={handleChange}
           handleBackClick={handleBackClick}
           handleSaveRecipe={handleSaveRecipe}
         />
