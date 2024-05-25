@@ -29,6 +29,8 @@ const formik = {
   setFieldValue
 };
 const StepOneCreation = useSelector((state) => state.RMS.CreateSetone);
+const ApiRecipeData = useSelector((state) => state.RMS.RecipeManagerRowData);
+console.log(JSON.stringify(ApiRecipeData),"ApiRecipeDataTwo");
 return(
   <Box>
     <Box className="ScrollContainer">
@@ -143,7 +145,7 @@ return(
           )}
         </Form.Group>
       </Box>
-      <GeneralParamValueInput apiResponse={apiResponse} isReadOnly={true} formik={formik}/>
+      <GeneralParamValueInput apiResponse={ApiRecipeData} isReadOnly={true} Edit={true} formik={formik}/>
       <Button
         color="danger"
         variant="contained"

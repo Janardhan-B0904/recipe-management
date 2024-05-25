@@ -473,6 +473,7 @@ console.log(JSON.stringify(values),"errors");
               value={CCNumber}
               onChange={txthandleChange}
               onKeyUp={handleRecipeManager}
+              
             />
             {errors.CCNumber ? (
               <div
