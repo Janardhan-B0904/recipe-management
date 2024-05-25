@@ -136,6 +136,7 @@ const RecipeSlice = createSlice({
     UpdateAMBR: (state, action) => {
       state.RecipeManager.AMBR = action.payload;
     },
+
     UpdateRecipe: (state, action) => {
       state.RecipeTest.recipe = action.payload;
     },
@@ -149,6 +150,25 @@ const RecipeSlice = createSlice({
       };
     },
   },
+    ResetAddRecipeTemplate: (state) => {
+      state.TemplateNme = initialState.TemplateNme;
+      state.Templates = initialState.Templates;
+      state.GroupRowData = initialState.GroupRowData;
+      state.RecipeManagerRowData = initialState.RecipeManagerRowData;
+      state.CreateSetone = initialState.CreateSetone;
+      state.RecipeManagerparamValue = initialState.RecipeManagerparamValue;
+      state.TemplateId = initialState.TemplateId;
+      state.EditRowData = initialState.EditRowData;
+      state.PropertyRowData = initialState.PropertyRowData;
+      state.SelectedRowProperties = initialState.SelectedRowProperties;
+      state.MainMenu = initialState.MainMenu;
+      state.TableName = initialState.TableName;
+      state.ActionName = initialState.ActionName;
+      state.RecipeTemplate = initialState.RecipeTemplate;
+    },
+
+  },
+});
 });
 
 export const {
@@ -174,6 +194,11 @@ export const {
   UpdateProduct,
   UpdateAMBR,
   ResetRecipeTest,
+  ResetAddRecipeTemplate
 } = RecipeSlice.actions;
+
+  
+
+
 
 export default RecipeSlice.reducer;

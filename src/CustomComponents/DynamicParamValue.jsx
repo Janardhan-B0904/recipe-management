@@ -2,222 +2,133 @@ import React, { useState, useEffect } from "react";
 import { Form, Row, Col } from "react-bootstrap";
 import { useDispatch, useSelector } from "react-redux";
 import Select from "react-select";
-import { AddRecipeManagerRowData, AddRecipeManagerparamValue } from "../Features/RecipeSlice";
+import { AddRecipeManagerRowData } from "../Features/RecipeSlice";
 
-const DynamicParamValue = ({ data, isReadOnly = false }) => {
-  const [fieldValues, setFieldValues] = useState({});
-  const [UpdateRecipeMangerRow ,SetUpdateRecipeMangerRow]= useState([]) 
-  const fieldName = `paramValue_${data.TagAddress}`;
+const DynamicParamValue = ({ data, group, isReadOnly = false }) => {
+  const [dropdownValue, setDropdownValue] = useState(null || data?.ParamValue);
+  const [textValue, setTextValue] = useState(data.ParamValue ||data?.ParamValue);
+
   const ApiRecipeData = useSelector((state) => state.RMS.RecipeManagerRowData);
-  console.log(ApiRecipeData, "ApiRecipeData");
   const dispatch = useDispatch();
+  console.log(data?.ParamValue,"data?.ParamValue");
+
   useEffect(() => {
-    if (!(fieldName in fieldValues)) {
-      if (data.type === "text") {
-        setFieldValues((prevValues) => ({
-          ...prevValues,
-          [fieldName]: data.ParamValue,
-        }));
-      } else {
-        setFieldValues((prevValues) => ({
-          ...prevValues,
-          [fieldName]: { value: data.ParamValue, label: data.ParamValue },
-        }));
-      }
+    if (Array.isArray(data.options)) {
+      const initialDropdownValue = data.options.find(option => option === data.ParamValue) || null;
+      setDropdownValue(initialDropdownValue ? { value: initialDropdownValue, label: initialDropdownValue } : null);
     }
-  }, [data, fieldName, fieldValues]);
+  }, [data.options, data.ParamValue]);
 
-  const handleValueChange = (event) => {
-    const { value } = event.target;
-    setFieldValues((prevValues) => ({ ...prevValues, [fieldName]: value }));
-  
-    const updatedRecipeData = Object.entries(ApiRecipeData).map(([groupName, rows]) => {
-      const updatedRows = rows.map((row) => {
-        if (row.TagAddress === data.TagAddress) {
+  const handleDropdownChange = (selectedOption) => {
+    setDropdownValue(selectedOption);
+    updateApiRecipeData(selectedOption ? selectedOption.value : null);
+  };
+
+  const handleTextChange = (e) => {
+    setTextValue(e.target.value);
+    updateApiRecipeData(e.target.value);
+  };
+
+  const updateApiRecipeData = (newValue) => {
+    const updatedData = Object.entries(ApiRecipeData).reduce((acc, [groupName, params]) => {
+      acc[groupName] = params.map(param => {
+        if (param.TagAddress === data.TagAddress) {
           return {
-            ...row,
-            ParamValue:fieldValues
+            ...param,
+            ParamValue: newValue
           };
-        } else {
-          return row;
         }
+        return param;
       });
-      return [groupName, updatedRows];
-    });
-  
-    const updatedRecipeDataObject = Object.fromEntries(updatedRecipeData);
-    SetUpdateRecipeMangerRow(updatedRecipeDataObject)
-  };
-  console.log(JSON.stringify(UpdateRecipeMangerRow),"UpdateRecipeMangerRow");
+      return acc;
+    }, {});
 
-  const handleSelectChange = (selectedOption) => {
-    setFieldValues((prevValues) => ({
-      ...prevValues,
-      [fieldName]: selectedOption,
-    }));
-
-    const updatedRecipeData = Object.entries(ApiRecipeData).map(([groupName, rows]) => {
-      const updatedRows = rows.map((row) => {
-        if (row.TagAddress === data.TagAddress) {
-          return {
-            ...row,
-            ParamValue: fieldValues
-          };
-        } else {
-          return row;
-        }
-      });
-      return [groupName, updatedRows];
-    });
-  
-    const updatedRecipeDataObject = Object.fromEntries(updatedRecipeData);
-    SetUpdateRecipeMangerRow(updatedRecipeDataObject)
-   
-    console.log(JSON.stringify(UpdateRecipeMangerRow),"UpdateRecipeMangerRow");
-  };
-useEffect(()=>{
-  dispatch(AddRecipeManagerparamValue(UpdateRecipeMangerRow));
-},[UpdateRecipeMangerRow.length!= 0])
-  const renderField = () => {
-    switch (data.type) {
-      case "dropdown":
-        return (
-          <Form.Group as={Row} controlId={fieldName} key={fieldName}>
-            <Form.Label className="lblHdrclass required">
-              {data.name}
-            </Form.Label>
-            <Col>
-              <Select
-                options={data.options.map((option) => ({
-                  value: option,
-                  label: option,
-                }))}
-                isSearchable={true}
-                placeholder="Select an option"
-                isDisabled={isReadOnly}
-                value={
-                  fieldValues[fieldName] || {
-                    value: data.ParamValue,
-                    label: data.ParamValue,
-                  }
-                }
-                onChange={handleSelectChange}
-              />
-              {!(fieldName in fieldValues) ? (
-                <div
-                  style={{
-                    color: "red",
-                    paddingBottom: 10,
-                    fontWeight: "500",
-                  }}
-                >
-                  Field is required.
-                </div>
-              ) : null}
-              <Row>
-                <Col>
-                  <Form.Text className="text-muted">
-                    Minimum Value: {data.values.Minimumvalue}
-                  </Form.Text>
-                </Col>
-                <Col>
-                  <Form.Text className="text-muted">
-                    Maximum Value: {data.values.Maximumvalue}
-                  </Form.Text>
-                </Col>
-              </Row>
-            </Col>
-          </Form.Group>
-        );
-      case "text":
-        return (
-          <Form.Group as={Row} controlId={fieldName} key={fieldName}>
-            <Form.Label className="lblHdrclass required">
-              {data.name}
-            </Form.Label>
-            <Col>
-              <Form.Control
-                type="text"
-                placeholder="Enter the value"
-                value={fieldValues[fieldName] || data.ParamValue}
-                onChange={handleValueChange}
-                readOnly={isReadOnly}
-              />
-              {!(fieldName in fieldValues) ? (
-                <div
-                  style={{
-                    color: "red",
-                    paddingBottom: 10,
-                    fontWeight: "500",
-                  }}
-                >
-                  Field is required.
-                </div>
-              ) : parseInt(fieldValues[fieldName]) < data.values.Minimumvalue ||
-                parseInt(fieldValues[fieldName]) > data.values.Maximumvalue ? (
-                <div
-                  style={{
-                    color: "red",
-                    paddingBottom: 10,
-                    fontWeight: "500",
-                  }}
-                >
-                  Value is out of bounds.
-                </div>
-              ) : null}
-              <Row>
-                <Col>
-                  <Form.Text className="text-muted">
-                    Minimum Value: {data.values.Minimumvalue}
-                  </Form.Text>
-                </Col>
-                <Col>
-                  <Form.Text className="text-muted">
-                    Maximum Value: {data.values.Maximumvalue}
-                  </Form.Text>
-                </Col>
-              </Row>
-            </Col>
-          </Form.Group>
-        );
-      case "toggle":
-        return (
-          <Form.Group controlId={fieldName} key={fieldName}>
-            <Form.Label>{data.name}</Form.Label>
-            <div className="d-flex justify-content-between align-items-center">
-              <span className="pr-3">{data.options[0]}</span>
-              <Form.Check
-                type="switch"
-                id={fieldName}
-                label=""
-                isDisabled={isReadOnly}
-                checked={fieldValues[fieldName]?.value === data.options[1]}
-                onChange={() =>
-                  setFieldValues((prevValues) => ({
-                    ...prevValues,
-                    [fieldName]: {
-                      value:
-                        prevValues[fieldName]?.value === data.options[0]
-                          ? data.options[1]
-                          : data.options[0],
-                      label:
-                        prevValues[fieldName]?.value === data.options[0]
-                          ? data.options[1]
-                          : data.options[0],
-                    },
-                  }))
-                }
-              />
-              <span className="pl-2">{data.options[1]}</span>
-            </div>
-          </Form.Group>
-        );
-      default:
-        return null;
-    }
+    console.log(JSON.stringify(updatedData), "updatedData"); // Log the updated data for debugging
+    dispatch(AddRecipeManagerRowData(updatedData));
   };
 
-  return renderField();
+  const renderDropdownField = () => (
+    <Form.Group as={Row} controlId={data.name}>
+      <Form.Label className="lblHdrclass required">
+        {data.name}
+      </Form.Label>
+      <Col>
+        <Select
+          options={Array.isArray(data.options) ? data.options.map((option) => ({
+            value: option,
+            label: option,
+          })) : []}
+          isSearchable
+          placeholder="Select an option"
+          isDisabled={isReadOnly}
+          value={dropdownValue}
+          onChange={handleDropdownChange}
+        />
+        {!dropdownValue ? (
+          <div style={{ color: "red", paddingBottom: 10, fontWeight: "500" }}>
+            Field is required.
+          </div>
+        ) : null}
+        <Row>
+          <Col>
+            <Form.Text className="text-muted">
+              Minimum Value: {data.values.Minimumvalue}
+            </Form.Text>
+          </Col>
+          <Col>
+            <Form.Text className="text-muted">
+              Maximum Value: {data.values.Maximumvalue}
+            </Form.Text>
+          </Col>
+        </Row>
+      </Col>
+    </Form.Group>
+  );
+
+  const renderTextField = () => (
+    <Form.Group as={Row} controlId={data.name}>
+      <Form.Label className="lblHdrclass required">
+        {data.name}
+      </Form.Label>
+      <Col>
+        <Form.Control
+          type="text"
+          placeholder="Enter the value"
+          value={textValue}
+          onChange={handleTextChange}
+          readOnly={isReadOnly}
+        />
+        {!textValue ? (
+          <div style={{ color: "red", paddingBottom: 10, fontWeight: "500" }}>
+            Field is required.
+          </div>
+        ) : parseInt(textValue) < data.values.Minimumvalue || parseInt(textValue) > data.values.Maximumvalue ? (
+          <div style={{ color: "red", paddingBottom: 10, fontWeight: "500" }}>
+            Value is out of bounds.
+          </div>
+        ) : null}
+        <Row>
+          <Col>
+            <Form.Text className="text-muted">
+              Minimum Value: {data.values.Minimumvalue}
+            </Form.Text>
+          </Col>
+          <Col>
+            <Form.Text className="text-muted">
+              Maximum Value: {data.values.Maximumvalue}
+            </Form.Text>
+          </Col>
+        </Row>
+      </Col>
+    </Form.Group>
+  );
+
+  return (
+    <>
+      {data.type === "dropdown" && renderDropdownField()}
+      {data.type === "text" && renderTextField()}
+    </>
+  );
 };
 
 export default DynamicParamValue;
