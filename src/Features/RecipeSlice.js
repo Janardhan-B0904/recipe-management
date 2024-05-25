@@ -1,54 +1,53 @@
-import { Create, Description } from '@mui/icons-material';
-import { createSlice } from '@reduxjs/toolkit';
+import { Create, Description } from "@mui/icons-material";
+import { createSlice } from "@reduxjs/toolkit";
 
 const initialState = {
-  TemplateNme:"",
-  Templates:[],
-  GroupRowData:[],
-  RecipeManagerRowData:[],
-  CreateSetone:{},
-  RecipeManagerparamValue:{},
-  TemplateId:"",
-  EditRowData:[],
-PropertyRowData:[],
-SelectedRowProperties:[],
+  TemplateNme: "",
+  Templates: [],
+  GroupRowData: [],
+  RecipeManagerRowData: [],
+  CreateSetone: {},
+  RecipeManagerparamValue: {},
+  TemplateId: "",
+  EditRowData: [],
+  PropertyRowData: [],
+  SelectedRowProperties: [],
   MainMenu: "",
-  TableName:"",
-  ActionName:"",
+  TableName: "",
+  ActionName: "",
   RecipeTemplate: {
     selectedTags: [],
     CCNumber: "",
     source: "",
     equipment: "",
-    controlTypes:[],
-   
+    controlTypes: [],
   },
-  RecipeManager:{
-    recipeName:"",
-    description:"",
-    equipment:"",
-    product:"",
-    AMBR:"",
-    CCNumber:""
+  RecipeManager: {
+    recipeName: "",
+    description: "",
+    equipment: "",
+    product: "",
+    AMBR: "",
+    CCNumber: "",
   },
-  RecipeTest:{
-    equipment:"",
-    product:"",
-    batchNumber:"",
-    lotNumber:"",
-    recipe:""
+  RecipeTest: {
+    equipment: "",
+    product: "",
+    batchNumber: "",
+    lotNumber: "",
+    recipe: "",
   },
-  RecipeLoad:{
-    equipment:"",
-    product:"",
-    batchNumber:"",
-    lotNumber:"",
-    recipe:""
-  }
+  RecipeLoad: {
+    equipment: "",
+    product: "",
+    batchNumber: "",
+    lotNumber: "",
+    recipe: "",
+  },
 };
 
 const RecipeSlice = createSlice({
-  name:'RMS',
+  name: "RMS",
   initialState,
   reducers: {
     AddTemplates: (state, action) => {
@@ -56,11 +55,11 @@ const RecipeSlice = createSlice({
     },
     AddTemplateNme: (state, action) => {
       state.TemplateNme = action.payload;
-    }, 
+    },
     AddMainMenu: (state, action) => {
       state.MainMenu = action.payload;
     },
-   
+
     AddTemplateId: (state, action) => {
       state.TemplateId = action.payload;
     },
@@ -70,7 +69,7 @@ const RecipeSlice = createSlice({
     AddCreateSetone: (state, action) => {
       state.CreateSetone = action.payload;
     },
-    
+
     AddRecipeManagerRowData: (state, action) => {
       state.RecipeManagerRowData = action.payload;
     },
@@ -83,7 +82,7 @@ const RecipeSlice = createSlice({
     AddSelectedRowProperties: (state, action) => {
       state.SelectedRowProperties = action.payload;
     },
-    
+
     AddActionName: (state, action) => {
       state.ActionName = action.payload;
     },
@@ -93,15 +92,15 @@ const RecipeSlice = createSlice({
     AddPropertyRowData: (state, action) => {
       state.PropertyRowData = action.payload;
     },
-    
+
     UpdateSelectedTags: (state, action) => {
       state.RecipeTemplate.selectedTags = action.payload;
     },
     UpdateCCNumber: (state, action) => {
-      const {target,payload} = action;
-      if(target==="RecipeTemplate"){
-      state.RecipeTemplate.CCNumber = action.payload;
-      }else if (target==="RecipeManager"){
+      const { target, payload } = action;
+      if (target === "RecipeTemplate") {
+        state.RecipeTemplate.CCNumber = action.payload;
+      } else if (target === "RecipeManager") {
         state.RecipeManager.CCNumber = payload;
       }
     },
@@ -109,25 +108,25 @@ const RecipeSlice = createSlice({
       state.RecipeTemplate.source = action.payload;
     },
     UpdateEquipment: (state, action) => {
-      const {target,payload} = action;
-      console.log(action,"action");
-      if(target === "RecipeTemplate"){
-      state.RecipeTemplate.equipment = payload;
-      }else if (target==="RecipeTest"){
+      const { target, payload } = action;
+      console.log(action, "action");
+      if (target === "RecipeTemplate") {
+        state.RecipeTemplate.equipment = payload;
+      } else if (target === "RecipeTest") {
         state.RecipeTest.equipment = payload;
-      }else if (target==="RecipeLoad"){
+      } else if (target === "RecipeLoad") {
         state.RecipeLoad.equipment = payload;
-      }else if (target==="RecipeManager"){
+      } else if (target === "RecipeManager") {
         state.RecipeManager.equipment = payload;
       }
     },
     UpdateProduct: (state, action) => {
-      const {target,payload} = action;
-      if(target === "RecipeLoad"){
-      state.RecipeLoad.product = payload;
-      }else if (target==="RecipeTest"){
+      const { target, payload } = action;
+      if (target === "RecipeLoad") {
+        state.RecipeLoad.product = payload;
+      } else if (target === "RecipeTest") {
         state.RecipeTest.product = payload;
-      }else if (target==="RecipeManager"){
+      } else if (target === "RecipeManager") {
         state.RecipeManager.product = payload;
       }
     },
@@ -137,9 +136,20 @@ const RecipeSlice = createSlice({
     UpdateAMBR: (state, action) => {
       state.RecipeManager.AMBR = action.payload;
     },
-    UpdateRecipe:(state,action) => {
-      state.RecipeTest.recipe=action.payload;
+
+    UpdateRecipe: (state, action) => {
+      state.RecipeTest.recipe = action.payload;
     },
+    ResetRecipeTest: (state) => {
+      state.RecipeTest = {
+        equipment: "",
+        product: "",
+        batchNumber: "",
+        lotNumber: "",
+        recipe: "",
+      };
+    },
+  },
     ResetAddRecipeTemplate: (state) => {
       state.TemplateNme = initialState.TemplateNme;
       state.Templates = initialState.Templates;
@@ -159,8 +169,36 @@ const RecipeSlice = createSlice({
 
   },
 });
+});
 
-export const { AddTemplates,AddTemplateNme,AddCreateSetone, AddSubmenu,AddRecipeManagerparamValue,AddRecipeManagerRowData,AddTemplateId,AddTableName,AddEditRowData,AddSelectedRowProperties,AddActionName,AddMainMenu,AddGroupRowData,AddPropertyRowData, UpdateSelectedTags, 
-  UpdateCCNumber, UpdateEquipment, UpdateSource,UpdateControlTypes,UpdateProduct,UpdateAMBR,ResetAddRecipeTemplate } = RecipeSlice.actions;
+export const {
+  AddTemplates,
+  AddTemplateNme,
+  AddCreateSetone,
+  AddSubmenu,
+  AddRecipeManagerparamValue,
+  AddRecipeManagerRowData,
+  AddTemplateId,
+  AddTableName,
+  AddEditRowData,
+  AddSelectedRowProperties,
+  AddActionName,
+  AddMainMenu,
+  AddGroupRowData,
+  AddPropertyRowData,
+  UpdateSelectedTags,
+  UpdateCCNumber,
+  UpdateEquipment,
+  UpdateSource,
+  UpdateControlTypes,
+  UpdateProduct,
+  UpdateAMBR,
+  ResetRecipeTest,
+  ResetAddRecipeTemplate
+} = RecipeSlice.actions;
+
+  
+
+
 
 export default RecipeSlice.reducer;

@@ -48,6 +48,9 @@ const RecipeLoad = ({ handleStepClickone }) => {
   const [isChecked, setIsChecked] = useState(false);
   const [Create, setCreate] = useState(false);
   const [communicationStatus, setCommunicationStatus] = useState("");
+  const [isRecipeVisible, setIsRecipeVisible] = useState(false);
+  const [productData, setProductData] = useState(null);
+  const [recipeData, setRecipeData] = useState(null);
   const classes = useStyles();
 
   const initialValues = {
@@ -57,7 +60,7 @@ const RecipeLoad = ({ handleStepClickone }) => {
     LotNumber: "",
     Recipe: [],
   };
-  const { values, handleBlur, handleChange, handleSubmit, errors } = useFormik({
+  const { values, handleBlur, handleChange, handleSubmit, errors, touched, setFieldTouched } = useFormik({
     initialValues: initialValues,
     validationSchema: RecipeTestValidationSchema,
     onSubmit: (values) => {
@@ -89,63 +92,66 @@ const RecipeLoad = ({ handleStepClickone }) => {
   //handleChanges
   const handleEquipmentChange = (selectedOption) => {
     values.Equipment = selectedOption;
+    setFieldTouched("Equipment", true);
     dispatch({
       type: "RMS/UpdateEquipment",
       payload: selectedOption,
       target: "RecipeLoad",
     });
-    handleSubmit();
-    console.log(values,"Values");
-    console.log(errors,"Errors Equipment");
   };
   const handleProductChange = (selectedOption) => {
     values.Product = selectedOption;
+    setFieldTouched("Product", true);
     dispatch({
       type: "RMS/UpdateProduct",
       payload: selectedOption,
       target: "RecipeLoad",
     });
-    handleSubmit();
   };
   const handleRecipeChange = (selectedOption) => {
     values.Recipe = selectedOption;
+    setFieldTouched("Recipe", true);
     dispatch({
       type: "RMS/UpdateRecipe",
       payload: selectedOption,
       target: "RecipeLoad",
     });
-    handleSubmit();
+    if (selectedOption != null) {
+      setIsRecipeVisible(true);
+    }
+  };
+  const handleBlurForSelect = (field) => () => {
+    setFieldTouched(field, true);
   };
 
-
   //onClicks
-//TestConnection
-const testConnection = () => {
-  const { error: TestConnError, data: TestConnData } = UseApi("TestRecipe/Connection");
-  if(TestConnData?.StatusCode ==1){
-    setCommunicationStatus("Pass");
-    swal({
-      title: "Complete !",
-      text: "Connection Sucessfull!",
-      icon: "success",
-      timer: 3000,
-      buttons: false,
-    });
-  }else{
-    setCommunicationStatus("Fail");
+  //TestConnection
+  const testConnection = () => {
+    const { error: TestConnError, data: TestConnData } = UseApi("TestRecipe/Connection");
+    if (TestConnData?.StatusCode == 1) {
+      setCommunicationStatus("Pass");
+      swal({
+        title: "Complete !",
+        text: "Connection Sucessfull!",
+        icon: "success",
+        timer: 3000,
+        buttons: false,
+      });
+    } else {
+      setCommunicationStatus("Fail");
+    }
   }
-}
 
-const displayStatus =() =>{
-  if(communicationStatus == "Pass") {
-    return <span style={{ color: 'green', marginLeft: '10px' }}>Pass</span>
-  }else if(communicationStatus == "Fail"){
-    return <span style={{ color: 'red', marginLeft: '10px' }}>Fail</span>
-  }else{
-    return <span>To be tested</span>
+  const displayStatus = () => {
+    if (communicationStatus == "Pass") {
+      return <span style={{ color: 'green', marginLeft: '10px' }}>Pass</span>
+    } else if (communicationStatus == "Fail") {
+      return <span style={{ color: 'red', marginLeft: '10px' }}>Fail</span>
+    } else {
+      return <span>To be tested</span>
+    }
+
   }
-  
-}
 
   const columns = [
     { field: "ParameterName", headerName: "Parameter Name" },
@@ -154,7 +160,7 @@ const displayStatus =() =>{
     { field: "LiveValue", headerName: "Live value", flex: 1 },
     { field: "WriteStatus", headerName: "Write Status", flex: 1 },
   ];
-  
+
   const rows = [
     {
       id: 1,
@@ -197,7 +203,7 @@ const displayStatus =() =>{
       WriteStatus: "Writing",
     },
   ];
-  
+
   const apiResponse = {
     "Group 1": [
       { id: 1, parameter: "Parameter 1", value: 100, unit: "kg", liveValue: 95, status: "OK" },
@@ -212,7 +218,7 @@ const displayStatus =() =>{
   return (
     <Box margin="20px">
       <Box>
-      <Box display="grid" gridTemplateColumns="repeat(2, 1fr)" gap={2}>
+        <Box display="grid" gridTemplateColumns="repeat(2, 1fr)" gap={2}>
           <Form.Group as={Row} controlId="SamplingMethod">
             <Form.Label className="lblHdrclass required">Equipment</Form.Label>
 
@@ -221,8 +227,9 @@ const displayStatus =() =>{
               onChange={handleEquipmentChange}
               placeholder="Select Equipment"
               styles={colourStyles}
+              onBlur={handleBlurForSelect("Equipment")}
             />
-            {errors.Equipment ? (
+            {touched.Equipment && errors.Equipment && (
               <div
                 style={{
                   color: "red",
@@ -232,8 +239,6 @@ const displayStatus =() =>{
               >
                 {errors.Equipment}
               </div>
-            ) : (
-              ""
             )}
           </Form.Group>
           <Form.Group as={Row} controlId="SamplingMethod">
@@ -246,8 +251,9 @@ const displayStatus =() =>{
               onChange={handleProductChange}
               placeholder="Select Product"
               styles={colourStyles}
+              onBlur={handleBlurForSelect("Product")}
             />
-            {errors.Product ? (
+            {touched.Product && errors.Product && (
               <div
                 style={{
                   color: "red",
@@ -257,8 +263,6 @@ const displayStatus =() =>{
               >
                 {errors.Product}
               </div>
-            ) : (
-              ""
             )}
           </Form.Group>
           <Form.Group as={Row} controlId="SamplingMethod">
@@ -274,8 +278,9 @@ const displayStatus =() =>{
               styles={colourStyles}
               value={values.BatchNumber}
               onChange={handleChange}
+              onBlur={handleBlurForSelect("BatchNumber")}
             />
-            {errors.BatchNumber ? (
+            {touched.BatchNumber && errors.BatchNumber && (
               <div
                 style={{
                   color: "red",
@@ -285,8 +290,6 @@ const displayStatus =() =>{
               >
                 {errors.BatchNumber}
               </div>
-            ) : (
-              ""
             )}
           </Form.Group>
           <Form.Group as={Row} controlId="SamplingMethod">
@@ -302,8 +305,9 @@ const displayStatus =() =>{
               styles={colourStyles}
               value={values.LotNumber}
               onChange={handleChange}
+              onBlur={handleBlurForSelect("LotNumber")}
             />
-            {errors.LotNumber ? (
+            {touched.LotNumber && errors.LotNumber && (
               <div
                 style={{
                   color: "red",
@@ -313,8 +317,6 @@ const displayStatus =() =>{
               >
                 {errors.LotNumber}
               </div>
-            ) : (
-              ""
             )}
           </Form.Group>
           <Form.Group as={Row} controlId="SamplingMethod">
@@ -327,8 +329,9 @@ const displayStatus =() =>{
               onChange={handleRecipeChange}
               placeholder="Select Recipe"
               styles={colourStyles}
+              onBlur={handleBlurForSelect("Recipe")}
             />
-            {errors.Recipe ? (
+            {touched.Recipe && errors.Recipe && (
               <div
                 style={{
                   color: "red",
@@ -338,8 +341,6 @@ const displayStatus =() =>{
               >
                 {errors.Recipe}
               </div>
-            ) : (
-              ""
             )}
           </Form.Group>
 
@@ -354,25 +355,29 @@ const displayStatus =() =>{
           style={{
             float: "right",
             marginTop: "-53px",
+            position: "relative"
           }}
         >
           Test
         </Button>
-        <GeneralDataGrid apiResponse={apiResponse} />
-        <Button 
-        variant="success"
-        onClick={()=>{
-          swal({
-            title: "Complete !",
-            text: "Loaded Recipe Sucessfully!",
-            icon: "success",
-            timer: 5000, 
-            buttons: false, 
-          });
-        }}
-        style={{
-            float:'right'
-        }}>Load</Button>
+        {isRecipeVisible && (
+          <Box>
+            <GeneralDataGrid apiResponse={apiResponse} />
+            <Button
+              variant="success"
+              onClick={() => {
+                swal({
+                  title: "Complete !",
+                  text: "Loaded Recipe Sucessfully!",
+                  icon: "success",
+                  timer: 5000,
+                  buttons: false,
+                });
+              }}
+              style={{
+                float: 'right'
+              }}>Load</Button></Box>)}
+
       </Box>
     </Box>
   );
