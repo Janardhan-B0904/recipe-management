@@ -63,6 +63,7 @@ const RecipeTest = ({ handleStepClickone }) => {
   const [recipeData, setRecipeData] = useState(null);
   const [isProductOptionsLoading, setIsProductOptionsLoading] = useState(false);
   const [connectionTest, setConnectionTest] = useState(false);
+  const [isConnected, setIsConnected] = useState(false);
   const classes = useStyles();
 
   const initialValues = {
@@ -197,6 +198,7 @@ const RecipeTest = ({ handleStepClickone }) => {
     // );
     if (TestConnData?.StatusCode == 1) {
       setCommunicationStatus("Pass");
+      setIsConnected(true);
       swal({
         title: "Complete !",
         text: "Connection Sucessfull!",
@@ -206,6 +208,7 @@ const RecipeTest = ({ handleStepClickone }) => {
       });
     } else {
       setCommunicationStatus("Fail");
+      setIsConnected(false);
     }
   };
 
@@ -411,6 +414,7 @@ const RecipeTest = ({ handleStepClickone }) => {
             <GeneralDataGrid apiResponse={apiResponse} />
             <Button
               variant="success"
+              isDisabled={!isConnected}
               onClick={() => {
                 handleSubmit();
                 console.log(errors, "Errors");

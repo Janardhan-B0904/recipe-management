@@ -1,7 +1,7 @@
 import { Box, FormControl, Typography, useTheme } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
 import Tooltip, { tooltipClasses } from "@mui/material/Tooltip";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Form, Row, Col, Button, ButtonToolbar } from "react-bootstrap";
 import PopupState, { bindTrigger, bindMenu } from "material-ui-popup-state";
 import AddIcon from "@mui/icons-material/Add";
@@ -16,7 +16,7 @@ import Select from "react-select";
 import swal from "sweetalert";
 import { useFormik } from "formik";
 import { RecipeTestValidationSchema } from "../RecipeTest/RecipeTestValidationSchema";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import UseApi from "../../CustomComponents/UseApi";
 import GeneralDataGrid from "../../CustomComponents/GeneralDataGrid";
 const useStyles = makeStyles({
@@ -51,6 +51,8 @@ const RecipeLoad = ({ handleStepClickone }) => {
   const [isRecipeVisible, setIsRecipeVisible] = useState(false);
   const [productData, setProductData] = useState(null);
   const [recipeData, setRecipeData] = useState(null);
+  const [connectionTest, setConnectionTest] = useState(false);
+  const [isConnected, setIsConnected] = useState(false);
   const classes = useStyles();
 
   const initialValues = {
@@ -71,20 +73,52 @@ const RecipeLoad = ({ handleStepClickone }) => {
 
   //Api calls
   // Equipment
-  const { error: EquipmentError, data: EquipmentData } = UseApi("Equipments");
+  const { error: EquipmentError, data: EquipmentData } = UseApi("Equipments",{},true);
   const EquipmentOptions = EquipmentData?.ObjectResult.map((item) => ({
     value: item.EquipmentId,
     label: item.EquipmentName,
   }));
   // Product
-  const { error: ProductError, data: ProductData } = UseApi("Products");
-  const ProductOptions = ProductData?.ObjectResult.map((item) => ({
+  const equipmentId = useSelector(
+    (state) => state.RMS.RecipeLoad.equipment.value
+  );
+  const { error: ProductError, data: ProductData } = UseApi("Products", {
+    equipmentId,
+  }, !!equipmentId);
+  useEffect(() => {
+    // Fetch products only if equipmentId is available
+    console.log("Equipment ID updated:", equipmentId);
+    if (equipmentId) {
+      if (ProductData) {
+        setProductData(ProductData);
+      }
+      //setIsProductOptionsLoading(false);
+    } else {
+      // Reset product data if equipmentId is not available
+      setProductData(null);
+    }
+  }, [equipmentId,ProductData]);
+
+  const ProductOptions = productData?.ObjectResult.map((item) => ({
     value: item.ProductId,
     label: item.ProductName,
   }));
   // Recipe
-  const { error: RecipeError, data: RecipeData } = UseApi("Recipes");
-  const RecipeOptions = RecipeData?.ObjectResult.map((item) => ({
+  const productId = useSelector((state) => state.RMS.RecipeLoad.product.value);
+  const { error: RecipeError, data: RecipeData } = UseApi("Recipes", {
+    equipmentId,
+    productId,
+  },!!(equipmentId && productId));
+  useEffect(() => {
+    if (equipmentId && productId) {
+      if (RecipeData) {
+        setRecipeData(RecipeData);
+      }
+    } else {
+      setRecipeData(null);
+    }
+  }, [productId, RecipeData]);
+  const RecipeOptions = recipeData?.ObjectResult.map((item) => ({
     value: item.RecipeId,
     label: item.RecipeName,
   }));
@@ -126,10 +160,16 @@ const RecipeLoad = ({ handleStepClickone }) => {
 
   //onClicks
   //TestConnection
+  const { error: TestConnError, data: TestConnData } = UseApi(
+    "TestRecipe/Connection",{},!!connectionTest
+  );
   const testConnection = () => {
-    const { error: TestConnError, data: TestConnData } = UseApi("TestRecipe/Connection");
+    handleSubmit();
+    console.log("Test conn clicked");
+    setConnectionTest(true);
     if (TestConnData?.StatusCode == 1) {
       setCommunicationStatus("Pass");
+      setIsConnected(true);
       swal({
         title: "Complete !",
         text: "Connection Sucessfull!",
@@ -139,6 +179,7 @@ const RecipeLoad = ({ handleStepClickone }) => {
       });
     } else {
       setCommunicationStatus("Fail");
+      setIsConnected(false);
     }
   }
 
@@ -365,6 +406,7 @@ const RecipeLoad = ({ handleStepClickone }) => {
             <GeneralDataGrid apiResponse={apiResponse} />
             <Button
               variant="success"
+              isDisabled={!isConnected}
               onClick={() => {
                 swal({
                   title: "Complete !",
