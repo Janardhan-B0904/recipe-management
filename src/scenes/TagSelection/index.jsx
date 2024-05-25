@@ -89,7 +89,6 @@ const initialValues = {
 const TagSelection = () => {
   const theme = useTheme();
   const colors = tokens(theme.palette.mode);
-  const [values, setValues] = useState(initialValues);
   const [ActiveStep, setActiveStep] = useState(0);
   const [searchTerm, setSearchTerm] = useState("");
   const [isChecked, setIsChecked] = useState(false);
@@ -110,6 +109,24 @@ const TagSelection = () => {
   const [selectedControlTypes, setSelectedControlTypes] = useState({});
   const [AddPropeties, setAddPropeties] = useState("");
   const [fields, setFields] = useState([{ DropText: "", Dropvalue: "" }]);
+  const {
+    values,
+    handleBlur,
+    handleChange,
+    handleSubmit,
+    errors,
+    touched,
+    setFieldTouched,
+    setValues
+  } = useFormik({
+    initialValues: initialValues,
+    validationSchema: TagSelectionValidationSchema,
+    validateOnChange: false,
+    // validate: true,
+    onSubmit: (values) => {
+      //console.log(values);
+    },
+  });
 
   const handleAddField = () => {
     setFields([...fields, { DropText: "", Dropvalue: "" }]);
@@ -199,7 +216,7 @@ const TagSelection = () => {
 
   const dispatch = useDispatch();
 
-  const [errors, setErrors] = useState({});
+  const [errors1, setErrors] = useState({});
 
   const txthandleChange = (e) => {
     const { name, value } = e.target;
@@ -497,25 +514,25 @@ const TagSelection = () => {
 
   const PropertieshandleChange = (e) => {
     const { name, value } = e.target;
-    setValues((prevValues) => ({
-      ...prevValues,
-      [name]: value.replace(/  +/g, " "),
-    }));
-
+  
+    // Update the form values managed by useFormik
+    handleChange(e);
+  
+    // Clean the input value by removing extra spaces
+    const cleanedValue = value.replace(/  +/g, " ");
+  
     let updatedTagData;
-
     if (ControlTypeValue === 1) {
-      updatedTagData = DecimalValues;
+      updatedTagData = { ...DecimalValues, [name]: cleanedValue };
     } else if (ControlTypeValue === 2) {
-      updatedTagData = IntegerValues;
+      updatedTagData = { ...IntegerValues, [name]: cleanedValue };
     } else if (ControlTypeValue === 3) {
-      updatedTagData = BooleanValues;
+      updatedTagData = { ...BooleanValues, [name]: cleanedValue };
     }
-
+  
     if (updatedTagData) {
-      const color = areAllValuesNotEmpty(updatedTagData)
-        ? "#70d8bd"
-        : "#ff0000";
+      const color = areAllValuesNotEmpty(updatedTagData) ? "#70d8bd" : "#ff0000";
+  
       const PropertyData = selectedTagsData.map((tag) => {
         if (tag.TagId === AddPropeties) {
           return {
@@ -527,13 +544,17 @@ const TagSelection = () => {
           return tag;
         }
       });
-
+  
       setSelectedTagsData(PropertyData);
       dispatch(AddPropertyRowData(PropertyData));
-      console.log(selectedTagsData, "PropertyDataselectedTagsData");
       dispatch(AddSelectedRowProperties(PropertyData));
+      console.log(selectedTagsData, "PropertyDataselectedTagsData");
     }
   };
+  
+  
+
+  
   const ConstValidateData = areAllValuesNotEmpty(selectedTagsData);
   console.log(ConstValidateData, "ConstValidateData");
   const Addproperties = () => {
@@ -562,34 +583,7 @@ const TagSelection = () => {
     setValaidateRow(checkRedColor);
   }, [selectedTagsData]);
   console.log(ValaidateRow, "ValaidateRow");
-  const {
-    // values,
-    handleBlur,
-    handleChange,
-    handleSubmit,
-    validateForm,
-    // errors,
-    setFieldValue,
-    // setValues,
-  } = useFormik({
-    initialValues: initialValues,
-    validationSchema: TagSelectionValidationSchema,
-    validateOnChange: false,
-    // validate: true,
-    onSubmit: (values) => {
-      //console.log(values);
-    },
-  });
-  const validateField = (fieldName) => {
-    validateForm(values).then((fieldErrors) => {
-      console.log();
-      if (fieldErrors[fieldName]) {
-        // Handle errors for the specific field
-      } else {
-        // Clear errors for the specific field if necessary
-      }
-    });
-  };
+
   const EditGroupingData = useSelector((state) => state.RMS.GroupRowData);
   console.log(JSON.stringify(EditGroupingData), "EditGroupingData");
 
@@ -743,30 +737,29 @@ const TagSelection = () => {
       renderCell: renderControlTypeSelect,
     },
   ];
+
+  const handleBlurForSelect = (field) => () => {
+    setFieldTouched(field, true);
+  };
+
   const handleSourceChange = (selectedOption) => {
-    setFieldValue("Source", selectedOption);
+    values.Source = selectedOption;
+    setFieldTouched("Source", true);
     dispatch(UpdateSource(selectedOption));
-    validateField("Source");
   };
 
   const handleEquipmentChange = (selectedOption) => {
-    setValues((prevValues) => ({
-      ...prevValues,
-      equipments: selectedOption,
-    }));
-    setErrors((prevErrors) => ({
-      ...prevErrors,
-      equipments: ValidateEquipment(selectedOption),
-    }));
-    if (values.Source && values.Source.value) {
-      SettagSelction(true);
-    }
-
+    values.equipments = selectedOption;
+    setFieldTouched("equipments", true);
     dispatch({
       type: "RMS/UpdateEquipment",
       payload: selectedOption,
       target: "RecipeTemplate",
     });
+
+    if (values.Source && values.Source.value) {
+      SettagSelction(true);
+    }
   };
   const CheckhandleChange = () => {
     if (ControlTypeValue) {
@@ -913,7 +906,7 @@ const TagSelection = () => {
   };
 
   const CLoseModel = () => {
-    setValues(IntegerValues);
+    setValues(initialValues);
     setTemplateShow(false);
     setSelectedTagsData([]);
     setAddGroup(0);
@@ -986,7 +979,7 @@ const TagSelection = () => {
     (state) => state.RMS.SelectedRowProperties
   );
   console.log(SelectedRowProperties, "SelectedRowProperties");
-
+  console.log(values, "values");
   return (
     <Box marginLeft="20px">
       {TemplateShow ? (
@@ -1011,10 +1004,11 @@ const TagSelection = () => {
               placeholder="Template Name"
               autoComplete="off"
               value={values.TemplateName}
-              onChange={txthandleChange}
+              onChange={handleChange}
               onKeyUp={handleSourceValidate}
+              onBlur={handleBlurForSelect("TemplateName")}
             />
-            {errors.TemplateName && (
+            {errors.TemplateName && touched.TemplateName && (
               <div
                 style={{
                   color: "red",
@@ -1159,20 +1153,13 @@ const TagSelection = () => {
                   </Form.Label>
                   <Select
                     options={SourceOptions}
-                    onChange={(selectedOption) =>
-                      setValues((prevValues) => ({
-                        ...prevValues,
-                        Source: selectedOption,
-                      }))
-                    }
+                    onChange={handleSourceChange}
                     value={values.Source}
-                    onBlur={(e) =>
-                      handleSourceValidate({ target: { name: "Source" } })
-                    }
+                    onBlur={handleBlurForSelect("Source")}
                     placeholder="Select Source"
                     styles={colourStyles}
                   />
-                  {errors.Source && (
+                  {errors.Source && touched.Source && (
                     <div
                       style={{
                         color: "red",
@@ -1192,13 +1179,11 @@ const TagSelection = () => {
                     options={EquipmentOptions}
                     onChange={handleEquipmentChange}
                     value={values.equipments}
-                    onBlur={(e) =>
-                      handleSourceValidate({ target: { name: "equipments" } })
-                    }
+                    onBlur={handleBlurForSelect("equipments")}
                     placeholder="Select Equipment"
                     styles={colourStyles}
                   />
-                  {errors.equipments && (
+                  {errors.equipments && touched.equipments && (
                     <div
                       style={{
                         color: "red",
@@ -1221,10 +1206,10 @@ const TagSelection = () => {
                     placeholder="Change Control Number"
                     autoComplete="off"
                     value={values.Ccno}
-                    onChange={txthandleChange}
-                    onKeyUp={handleSourceValidate}
+                    onChange={handleChange}
+                    onBlur={handleBlurForSelect("Ccno")}
                   />
-                  {errors.Ccno && (
+                  {errors.Ccno && touched.Ccno && (
                     <div
                       style={{
                         color: "red",
@@ -1439,20 +1424,23 @@ const TagSelection = () => {
                                             value={values.UnitofMeasure}
                                             autoComplete="off"
                                             onChange={PropertieshandleChange}
-                                            onKeyUp={handleSourceValidate}
+                                            onBlur={handleBlurForSelect(
+                                              "UnitofMeasure"
+                                            )}
                                             maxLength={30}
                                           />
-                                          {errors.UnitofMeasure && (
-                                            <div
-                                              style={{
-                                                color: "red",
-                                                paddingBottom: 10,
-                                                fontWeight: "500",
-                                              }}
-                                            >
-                                              {errors.UnitofMeasure}
-                                            </div>
-                                          )}
+                                          {errors.UnitofMeasure &&
+                                            touched.UnitofMeasure && (
+                                              <div
+                                                style={{
+                                                  color: "red",
+                                                  paddingBottom: 10,
+                                                  fontWeight: "500",
+                                                }}
+                                              >
+                                                {errors.UnitofMeasure}
+                                              </div>
+                                            )}
                                         </Form.Group>
                                         <Form.Group as={Row}>
                                           <Form.Label className="lblHdrclass required">
@@ -1466,21 +1454,24 @@ const TagSelection = () => {
                                             value={values.DecimalPlaces}
                                             autoComplete="off"
                                             onChange={PropertieshandleChange}
-                                            onKeyUp={handleSourceValidate}
+                                            onBlur={handleBlurForSelect(
+                                              "DecimalPlaces"
+                                            )}
                                             min={0}
                                             max={30}
                                           />
-                                          {errors.DecimalPlaces && (
-                                            <div
-                                              style={{
-                                                color: "red",
-                                                paddingBottom: 10,
-                                                fontWeight: "500",
-                                              }}
-                                            >
-                                              {errors.DecimalPlaces}
-                                            </div>
-                                          )}
+                                          {errors.DecimalPlaces &&
+                                            touched.DecimalPlaces && (
+                                              <div
+                                                style={{
+                                                  color: "red",
+                                                  paddingBottom: 10,
+                                                  fontWeight: "500",
+                                                }}
+                                              >
+                                                {errors.DecimalPlaces}
+                                              </div>
+                                            )}
                                         </Form.Group>
                                         <Form.Group as={Row}>
                                           <Form.Label className="lblHdrclass required">
@@ -1494,20 +1485,23 @@ const TagSelection = () => {
                                             value={values.MinimumValue}
                                             autoComplete="off"
                                             onChange={PropertieshandleChange}
-                                            onKeyUp={handleSourceValidate}
+                                            onBlur={handleBlurForSelect(
+                                              "MinimumValue"
+                                            )}
                                             maxLength={30}
                                           />
-                                          {errors.MinimumValue && (
-                                            <div
-                                              style={{
-                                                color: "red",
-                                                paddingBottom: 10,
-                                                fontWeight: "500",
-                                              }}
-                                            >
-                                              {errors.MinimumValue}
-                                            </div>
-                                          )}
+                                          {errors.MinimumValue &&
+                                            touched.MinimumValue && (
+                                              <div
+                                                style={{
+                                                  color: "red",
+                                                  paddingBottom: 10,
+                                                  fontWeight: "500",
+                                                }}
+                                              >
+                                                {errors.MinimumValue}
+                                              </div>
+                                            )}
                                         </Form.Group>
                                         <Form.Group as={Row}>
                                           <Form.Label className="lblHdrclass required">
@@ -1521,20 +1515,23 @@ const TagSelection = () => {
                                             value={values.Maximumvalue}
                                             autoComplete="off"
                                             onChange={PropertieshandleChange}
-                                            onKeyUp={handleSourceValidate}
+                                            onBlur={handleBlurForSelect(
+                                              "Maximumvalue"
+                                            )}
                                             maxLength={30}
                                           />
-                                          {errors.Maximumvalue && (
-                                            <div
-                                              style={{
-                                                color: "red",
-                                                paddingBottom: 10,
-                                                fontWeight: "500",
-                                              }}
-                                            >
-                                              {errors.Maximumvalue}
-                                            </div>
-                                          )}
+                                          {errors.Maximumvalue &&
+                                            touched.Maximumvalue &&(
+                                              <div
+                                                style={{
+                                                  color: "red",
+                                                  paddingBottom: 10,
+                                                  fontWeight: "500",
+                                                }}
+                                              >
+                                                {errors.Maximumvalue}
+                                              </div>
+                                            )}
                                         </Form.Group>
                                       </>
                                     )}
@@ -1567,9 +1564,13 @@ const TagSelection = () => {
                                                     event
                                                   )
                                                 }
+                                                onBlur={handleBlurForSelect(
+                                                  "DropText"
+                                                )}
                                                 maxLength={30}
                                               />
                                             </Form.Group>
+                                          
                                             <Form.Group as={Row}>
                                               <Form.Label className="lblHdrclass required">
                                                 Value
@@ -1634,10 +1635,10 @@ const TagSelection = () => {
                                               value={values.TrueText}
                                               autoComplete="off"
                                               onChange={PropertieshandleChange}
-                                              onKeyUp={handleSourceValidate}
+                                              onBlur={handleBlurForSelect("TrueText")}
                                               maxLength={30}
                                             />
-                                            {errors.TrueText && (
+                                            {errors.TrueText &&  touched.TrueText &&(
                                               <div
                                                 style={{
                                                   color: "red",
@@ -1662,10 +1663,10 @@ const TagSelection = () => {
                                               value={values.TrueValues}
                                               autoComplete="off"
                                               onChange={PropertieshandleChange}
-                                              onKeyUp={handleSourceValidate}
+                                              onBlur={handleBlurForSelect("TrueValues")}
                                               maxLength={30}
                                             />
-                                            {errors.TrueValues && (
+                                            {errors.TrueValues &&  touched.TrueValues &&(
                                               <div
                                                 style={{
                                                   color: "red",
@@ -1697,10 +1698,10 @@ const TagSelection = () => {
                                               value={values.FalseText}
                                               autoComplete="off"
                                               onChange={PropertieshandleChange}
-                                              onKeyUp={handleSourceValidate}
+                                              onBlur={handleBlurForSelect("FalseText")}
                                               maxLength={30}
                                             />
-                                            {errors.FalseText && (
+                                            {errors.FalseText &&  touched.FalseText &&(
                                               <div
                                                 style={{
                                                   color: "red",
@@ -1725,10 +1726,10 @@ const TagSelection = () => {
                                               value={values.FalseValues}
                                               autoComplete="off"
                                               onChange={PropertieshandleChange}
-                                              onKeyUp={handleSourceValidate}
+                                              onBlur={handleBlurForSelect("FalseValues")}
                                               maxLength={30}
                                             />
-                                            {errors.FalseValues && (
+                                            {errors.FalseValues && touched.FalseValues  &&(
                                               <div
                                                 style={{
                                                   color: "red",

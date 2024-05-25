@@ -1,12 +1,13 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
 
-const UseApi = (url,params={},execute=false) => {
+const UseApi = (url,params={},execute) => {
   const [error, setError] = useState(null);
   const [data, setData] = useState(null);
+  const [executed,Setexecuted] =useState(true)
 
   useEffect(() => {
-    if(execute){
+    if(executed){
     const fetchData = async () => {
       try {
         const response = await axios.get(
@@ -20,7 +21,7 @@ const UseApi = (url,params={},execute=false) => {
 
     fetchData();
     }
-  }, [execute]);
+  }, [executed]);
 
   return { error, data };
 
