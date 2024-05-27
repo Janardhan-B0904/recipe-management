@@ -1005,7 +1005,7 @@ const TagSelection = () => {
               autoComplete="off"
               value={values.TemplateName}
               onChange={handleChange}
-              onKeyUp={handleSourceValidate}
+              onKeyUp={handleBlurForSelect("TemplateName")}
               onBlur={handleBlurForSelect("TemplateName")}
             />
             {errors.TemplateName && touched.TemplateName && (
