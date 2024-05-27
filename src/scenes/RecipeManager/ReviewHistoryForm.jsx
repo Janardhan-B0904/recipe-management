@@ -5,16 +5,23 @@ import { DataGrid } from "@mui/x-data-grid";
 import UseApi from "../../CustomComponents/UseApi";
 import CustomNoRowsOverlay from "../../CustomComponents/CustomNoRowsOverlay";
 
-const ReviewHistoryForm = ({ setStep, recipeId }) => {
+const ReviewHistoryForm = ({ setStep }) => {
   const [loading, setLoading] = useState(false);
   const handleBack = () => {
     setStep("main");
   };
-
+  const columns = [
+    //{ field: 'id', headerName: 'ID', width: 90 },
+    { field: 'Action', headerName: 'Action' },
+    { field: 'Timestamp', headerName: 'Timestamp' },
+    { field: 'User', headerName: 'User ID'},
+    { field: 'UserFullName', headerName: 'User Full Name'},
+    { field: 'Remarks', headerName: 'Remarks' },
+];
   //API calls
   //History
-  const { error: HistoryError, data: HistoryData } = UseApi(`Recipes/History/${recipeId}`, {}, true);
-
+  const { error: HistoryError, data: HistoryData } = UseApi("Recipes/History");
+console.log(JSON.stringify(HistoryData),"HistoryData");
   return (
     <Box className="ScrollContainer">
       <Form>
@@ -24,8 +31,8 @@ const ReviewHistoryForm = ({ setStep, recipeId }) => {
         </Button>
         <Box height="50vh" margin="20px">
           <DataGrid
-            rows={[]}
-            columns={[]}
+            rows={HistoryData}
+            columns={columns}
             loading={loading}
             components={{
               NoRowsOverlay: CustomNoRowsOverlay,

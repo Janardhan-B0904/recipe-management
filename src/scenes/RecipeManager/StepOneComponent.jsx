@@ -1,26 +1,15 @@
-import React, { useState } from "react";
+import React, { useEffect } from "react";
 import { Form, Button, Row } from "react-bootstrap";
 import { Box } from "@mui/material";
 import Select from "react-select";
-import colourStyles from "../../CustomComponents/ColourStyles"
-import GeneralParamValueInput from "../../CustomComponents/GeneralParamValueInput"
-import { Formik, useFormik, useFormikContext } from "formik";
+import colourStyles from "../../CustomComponents/ColourStyles";
+import GeneralParamValueInput from "../../CustomComponents/GeneralParamValueInput";
+import { Formik, useFormikContext } from "formik";
 import useApiPut from "../../CustomComponents/UseApiPut";
 import UseApi from "../../CustomComponents/UseApi";
 import { useDispatch, useSelector } from "react-redux";
 import { AddCreateSetone } from "../../Features/RecipeSlice";
 import { RecipeManagerValidationSchema } from "./RecipeManagerValidationSchema";
-const initialValues = {
-  Product: [],
-  Equipment: [],
-  RecipeName: "",
-  Description: "",
-  Template: [],
-  AMBR: [],
-  CCNumber: "",
-  isRecipeVisible:false,
-};
-
 const apiResponse = {
   "Group 1": [
     {
@@ -43,7 +32,7 @@ const apiResponse = {
       type: "text",
       name: "TemperatureControl",
       options: "",
-      ParamValue: "",
+      ParamValue: "450",
       values: {
         Description: "Measure temperature",
         UnitofMeasure: "°C",
@@ -59,7 +48,7 @@ const apiResponse = {
       type: "text",
       name: "PressureSensor",
       options: "",
-      ParamValue: "",
+      ParamValue: "25",
       values: {
         Description: "Measure pressure",
         UnitofMeasure: "psi",
@@ -72,7 +61,7 @@ const apiResponse = {
       TagAddress: "T004",
       type: "dropdown",
       name: "FlowRate",
-      options: ["1", "2", "3"],
+      options: ["Low", "Medium", "High"],
       ParamValue: "5",
       values: {
         Description: "Measure flow rate",
@@ -84,7 +73,7 @@ const apiResponse = {
   ]
 };
 
-const StepOneComponent = ({ handleNextClick, handleExitCreate, recipeData }) => {
+const StepOneComponent = ({ handleNextClick, handleExitCreate, recipeData, editRecipeManager }) => {
   const dispatch = useDispatch();
 
   // API calls
@@ -92,32 +81,41 @@ const StepOneComponent = ({ handleNextClick, handleExitCreate, recipeData }) => 
   const EquipmentOptions = EquipmentData?.ObjectResult.map((item) => ({
     value: item.EquipmentId,
     label: item.EquipmentName,
-  }));
+  })) || [];
 
   const equipmentId = useSelector((state) => state.RMS.RecipeManager.equipment.value);
   const { error: ProductError, data: ProductData } = UseApi("Products", { equipmentId });
   const ProductOptions = ProductData?.ObjectResult.map((item) => ({
     value: item.ProductId,
     label: item.ProductName,
-  }));
+  })) || [];
 
   const { error: AMBRError, data: AMBRData } = UseApi("AMBR");
   const AMBROptions = AMBRData?.ObjectResult.map((item) => ({
     value: item.AMBRId,
     label: item.AMBRName,
-  }));
+  })) || [];
 
   const { error: TemplateError, data: TemplateData } = UseApi("Templates");
   const TemplateOptions = TemplateData?.ObjectResult.map((item) => ({
     value: item.TemplateId,
     label: item.TemplateName,
-  }));
+  })) || [];
 
   const { archiveRecipeError, archiveRecipeData } = useApiPut("ArchiveRecipe");
 
   return (
     <Formik
-      initialValues={initialValues}
+      initialValues={{
+        Product: editRecipeManager?.Product || [],
+        Equipment: editRecipeManager?.Equipment || [],
+        RecipeName: editRecipeManager?.RecipeName || "",
+        Description: editRecipeManager?.Description || "",
+        Template: editRecipeManager?.Template || [],
+        AMBR: editRecipeManager?.AMBR || [],
+        CCNumber: editRecipeManager?.CCNumber || "",
+        isRecipeVisible: editRecipeManager?.isRecipeVisible || false,
+      }}
       validationSchema={RecipeManagerValidationSchema}
       onSubmit={(values, { setSubmitting }) => {
         setSubmitting(true);
@@ -223,7 +221,7 @@ const StepOneComponent = ({ handleNextClick, handleExitCreate, recipeData }) => 
                   onChange={(selectedOption) => {
                     setFieldValue("Template", selectedOption);
                     setFieldTouched("Template", true, false);
-                    setFieldValue("isRecipeVisible", true);// false to avoid validating on touch
+                    setFieldValue("isRecipeVisible", true); // false to avoid validating on touch
                   }}
                   onBlur={handleBlur}
                   placeholder="Select Template"

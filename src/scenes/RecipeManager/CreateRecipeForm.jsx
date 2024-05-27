@@ -57,7 +57,7 @@ const CreateRecipeForm = ({ setStep }) => {
     },
   });
   const dispatch = useDispatch();
-
+console.log(JSON.stringify(values),"values");
   const { recipeError, recipeData } = useApiPost("/Recipes/Save", values);
   const handleNextClick = () => {
     //handleSubmit();

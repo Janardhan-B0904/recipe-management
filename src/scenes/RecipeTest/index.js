@@ -414,7 +414,7 @@ const RecipeTest = ({ handleStepClickone }) => {
             <GeneralDataGrid apiResponse={apiResponse} />
             <Button
               variant="success"
-              isDisabled={!isConnected}
+              disabled={communicationStatus == "Fail"}
               onClick={() => {
                 handleSubmit();
                 console.log(errors, "Errors");

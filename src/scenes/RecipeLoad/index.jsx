@@ -259,7 +259,7 @@ const RecipeLoad = ({ handleStepClickone }) => {
   return (
     <Box margin="20px">
       <Box>
-        <Box display="grid" gridTemplateColumns="repeat(2, 1fr)" gap={2}>
+        <Box display="grid" gridTemplateColumns="repeat(3, 1fr)" gap={2}>
           <Form.Group as={Row} controlId="SamplingMethod">
             <Form.Label className="lblHdrclass required">Equipment</Form.Label>
 
@@ -406,7 +406,7 @@ const RecipeLoad = ({ handleStepClickone }) => {
             <GeneralDataGrid apiResponse={apiResponse} />
             <Button
               variant="success"
-              isDisabled={!isConnected}
+              disabled={communicationStatus == "Fail"}
               onClick={() => {
                 swal({
                   title: "Complete !",
@@ -417,7 +417,8 @@ const RecipeLoad = ({ handleStepClickone }) => {
                 });
               }}
               style={{
-                float: 'right'
+                float: 'right',
+                margin:"10px"
               }}>Load</Button></Box>)}
 
       </Box>

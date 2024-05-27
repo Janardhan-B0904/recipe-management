@@ -219,6 +219,17 @@ const EditRecipeForm = ({ setStep, recipeId }) => {
       }
     ]
   };
+  const editRecipeManager={
+    Product: { value: 1, label: "Iphenac" },
+    Equipment: { value: 1, label: "RMG" },
+    RecipeName: "nrw",
+    Description: "wewe",
+    Template: { value: 1, label: "Template 1" },
+    AMBR: { value: 2, label: "AMBR 2" },
+    CCNumber: "new",
+    isRecipeVisible: true
+  };
+  
 
   return (
     <>
@@ -229,6 +240,7 @@ const EditRecipeForm = ({ setStep, recipeId }) => {
           editRecipeData={recipeData}
           // handleSubmit={handleSubmit}
           handleNextClick={handleNextClick}
+          editRecipeManager ={editRecipeManager}
         />
       ) : stepTwo ? (
         <StepTwoComponent

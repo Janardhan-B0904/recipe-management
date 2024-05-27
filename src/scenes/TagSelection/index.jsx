@@ -117,7 +117,7 @@ const TagSelection = () => {
     errors,
     touched,
     setFieldTouched,
-    setValues
+    setValues,
   } = useFormik({
     initialValues: initialValues,
     validationSchema: TagSelectionValidationSchema,
@@ -514,13 +514,13 @@ const TagSelection = () => {
 
   const PropertieshandleChange = (e) => {
     const { name, value } = e.target;
-  
+
     // Update the form values managed by useFormik
     handleChange(e);
-  
+
     // Clean the input value by removing extra spaces
     const cleanedValue = value.replace(/  +/g, " ");
-  
+
     let updatedTagData;
     if (ControlTypeValue === 1) {
       updatedTagData = { ...DecimalValues, [name]: cleanedValue };
@@ -529,10 +529,12 @@ const TagSelection = () => {
     } else if (ControlTypeValue === 3) {
       updatedTagData = { ...BooleanValues, [name]: cleanedValue };
     }
-  
+
     if (updatedTagData) {
-      const color = areAllValuesNotEmpty(updatedTagData) ? "#70d8bd" : "#ff0000";
-  
+      const color = areAllValuesNotEmpty(updatedTagData)
+        ? "#70d8bd"
+        : "#ff0000";
+
       const PropertyData = selectedTagsData.map((tag) => {
         if (tag.TagId === AddPropeties) {
           return {
@@ -544,17 +546,14 @@ const TagSelection = () => {
           return tag;
         }
       });
-  
+
       setSelectedTagsData(PropertyData);
       dispatch(AddPropertyRowData(PropertyData));
       dispatch(AddSelectedRowProperties(PropertyData));
       console.log(selectedTagsData, "PropertyDataselectedTagsData");
     }
   };
-  
-  
 
-  
   const ConstValidateData = areAllValuesNotEmpty(selectedTagsData);
   console.log(ConstValidateData, "ConstValidateData");
   const Addproperties = () => {
@@ -897,7 +896,7 @@ const TagSelection = () => {
       denyButtonText: "Back",
     }).then((result) => {
       if (result.isConfirmed) {
-        setActiveStep(0);
+        // setActiveStep(0);
         SaveTemplate();
       } else if (result.isDenied) {
         setActiveStep(4);
@@ -924,7 +923,6 @@ const TagSelection = () => {
       buttons: false,
     });
     setTimeout(() => {
-      setActiveStep(0);
       CLoseModel();
       dispatch(ResetAddRecipeTemplate());
     }, [5001]);
@@ -1521,7 +1519,7 @@ const TagSelection = () => {
                                             maxLength={30}
                                           />
                                           {errors.Maximumvalue &&
-                                            touched.Maximumvalue &&(
+                                            touched.Maximumvalue && (
                                               <div
                                                 style={{
                                                   color: "red",
@@ -1570,7 +1568,7 @@ const TagSelection = () => {
                                                 maxLength={30}
                                               />
                                             </Form.Group>
-                                          
+
                                             <Form.Group as={Row}>
                                               <Form.Label className="lblHdrclass required">
                                                 Value
@@ -1635,20 +1633,23 @@ const TagSelection = () => {
                                               value={values.TrueText}
                                               autoComplete="off"
                                               onChange={PropertieshandleChange}
-                                              onBlur={handleBlurForSelect("TrueText")}
+                                              onBlur={handleBlurForSelect(
+                                                "TrueText"
+                                              )}
                                               maxLength={30}
                                             />
-                                            {errors.TrueText &&  touched.TrueText &&(
-                                              <div
-                                                style={{
-                                                  color: "red",
-                                                  paddingBottom: 10,
-                                                  fontWeight: "500",
-                                                }}
-                                              >
-                                                {errors.TrueText}
-                                              </div>
-                                            )}
+                                            {errors.TrueText &&
+                                              touched.TrueText && (
+                                                <div
+                                                  style={{
+                                                    color: "red",
+                                                    paddingBottom: 10,
+                                                    fontWeight: "500",
+                                                  }}
+                                                >
+                                                  {errors.TrueText}
+                                                </div>
+                                              )}
                                           </Form.Group>{" "}
                                           <Form.Group as={Row}>
                                             <Form.Label className="lblHdrclass required">
@@ -1663,20 +1664,23 @@ const TagSelection = () => {
                                               value={values.TrueValues}
                                               autoComplete="off"
                                               onChange={PropertieshandleChange}
-                                              onBlur={handleBlurForSelect("TrueValues")}
+                                              onBlur={handleBlurForSelect(
+                                                "TrueValues"
+                                              )}
                                               maxLength={30}
                                             />
-                                            {errors.TrueValues &&  touched.TrueValues &&(
-                                              <div
-                                                style={{
-                                                  color: "red",
-                                                  paddingBottom: 10,
-                                                  fontWeight: "500",
-                                                }}
-                                              >
-                                                {errors.TrueValues}
-                                              </div>
-                                            )}
+                                            {errors.TrueValues &&
+                                              touched.TrueValues && (
+                                                <div
+                                                  style={{
+                                                    color: "red",
+                                                    paddingBottom: 10,
+                                                    fontWeight: "500",
+                                                  }}
+                                                >
+                                                  {errors.TrueValues}
+                                                </div>
+                                              )}
                                           </Form.Group>
                                         </Box>
                                         <Box
@@ -1698,20 +1702,23 @@ const TagSelection = () => {
                                               value={values.FalseText}
                                               autoComplete="off"
                                               onChange={PropertieshandleChange}
-                                              onBlur={handleBlurForSelect("FalseText")}
+                                              onBlur={handleBlurForSelect(
+                                                "FalseText"
+                                              )}
                                               maxLength={30}
                                             />
-                                            {errors.FalseText &&  touched.FalseText &&(
-                                              <div
-                                                style={{
-                                                  color: "red",
-                                                  paddingBottom: 10,
-                                                  fontWeight: "500",
-                                                }}
-                                              >
-                                                {errors.FalseText}
-                                              </div>
-                                            )}
+                                            {errors.FalseText &&
+                                              touched.FalseText && (
+                                                <div
+                                                  style={{
+                                                    color: "red",
+                                                    paddingBottom: 10,
+                                                    fontWeight: "500",
+                                                  }}
+                                                >
+                                                  {errors.FalseText}
+                                                </div>
+                                              )}
                                           </Form.Group>{" "}
                                           <Form.Group as={Row}>
                                             <Form.Label className="lblHdrclass required">
@@ -1726,20 +1733,23 @@ const TagSelection = () => {
                                               value={values.FalseValues}
                                               autoComplete="off"
                                               onChange={PropertieshandleChange}
-                                              onBlur={handleBlurForSelect("FalseValues")}
+                                              onBlur={handleBlurForSelect(
+                                                "FalseValues"
+                                              )}
                                               maxLength={30}
                                             />
-                                            {errors.FalseValues && touched.FalseValues  &&(
-                                              <div
-                                                style={{
-                                                  color: "red",
-                                                  paddingBottom: 10,
-                                                  fontWeight: "500",
-                                                }}
-                                              >
-                                                {errors.FalseValues}
-                                              </div>
-                                            )}
+                                            {errors.FalseValues &&
+                                              touched.FalseValues && (
+                                                <div
+                                                  style={{
+                                                    color: "red",
+                                                    paddingBottom: 10,
+                                                    fontWeight: "500",
+                                                  }}
+                                                >
+                                                  {errors.FalseValues}
+                                                </div>
+                                              )}
                                           </Form.Group>
                                         </Box>
                                       </>
@@ -2005,17 +2015,7 @@ const TagSelection = () => {
                                             max={30}
                                             readOnly
                                           />
-                                          {errors.DecimalPlaces && (
-                                            <div
-                                              style={{
-                                                color: "red",
-                                                paddingBottom: 10,
-                                                fontWeight: "500",
-                                              }}
-                                            >
-                                              {errors.DecimalPlaces}
-                                            </div>
-                                          )}
+                                        
                                         </Form.Group>
                                         <Form.Group as={Row}>
                                           <Form.Label className="lblHdrclass required">
@@ -2033,17 +2033,7 @@ const TagSelection = () => {
                                             maxLength={30}
                                             readOnly
                                           />
-                                          {errors.MinimumValue && (
-                                            <div
-                                              style={{
-                                                color: "red",
-                                                paddingBottom: 10,
-                                                fontWeight: "500",
-                                              }}
-                                            >
-                                              {errors.MinimumValue}
-                                            </div>
-                                          )}
+                                         
                                         </Form.Group>
                                         <Form.Group as={Row}>
                                           <Form.Label className="lblHdrclass required">
@@ -2061,17 +2051,7 @@ const TagSelection = () => {
                                             maxLength={30}
                                             readOnly
                                           />
-                                          {errors.Maximumvalue && (
-                                            <div
-                                              style={{
-                                                color: "red",
-                                                paddingBottom: 10,
-                                                fontWeight: "500",
-                                              }}
-                                            >
-                                              {errors.Maximumvalue}
-                                            </div>
-                                          )}
+                                          
                                         </Form.Group>
                                       </>
                                     )}
@@ -2173,17 +2153,7 @@ const TagSelection = () => {
                                               maxLength={30}
                                               readOnly
                                             />
-                                            {errors.TrueText && (
-                                              <div
-                                                style={{
-                                                  color: "red",
-                                                  paddingBottom: 10,
-                                                  fontWeight: "500",
-                                                }}
-                                              >
-                                                {errors.TrueText}
-                                              </div>
-                                            )}
+                                           
                                           </Form.Group>{" "}
                                           <Form.Group as={Row}>
                                             <Form.Label className="lblHdrclass required">
@@ -2202,17 +2172,7 @@ const TagSelection = () => {
                                               maxLength={30}
                                               readOnly
                                             />
-                                            {errors.TrueValues && (
-                                              <div
-                                                style={{
-                                                  color: "red",
-                                                  paddingBottom: 10,
-                                                  fontWeight: "500",
-                                                }}
-                                              >
-                                                {errors.TrueValues}
-                                              </div>
-                                            )}
+                                           
                                           </Form.Group>
                                         </Box>
                                         <Box
@@ -2238,17 +2198,7 @@ const TagSelection = () => {
                                               maxLength={30}
                                               readOnly
                                             />
-                                            {errors.FalseText && (
-                                              <div
-                                                style={{
-                                                  color: "red",
-                                                  paddingBottom: 10,
-                                                  fontWeight: "500",
-                                                }}
-                                              >
-                                                {errors.FalseText}
-                                              </div>
-                                            )}
+                                           
                                           </Form.Group>{" "}
                                           <Form.Group as={Row}>
                                             <Form.Label className="lblHdrclass required">
@@ -2267,17 +2217,7 @@ const TagSelection = () => {
                                               maxLength={30}
                                               readOnly
                                             />
-                                            {errors.FalseValues && (
-                                              <div
-                                                style={{
-                                                  color: "red",
-                                                  paddingBottom: 10,
-                                                  fontWeight: "500",
-                                                }}
-                                              >
-                                                {errors.FalseValues}
-                                              </div>
-                                            )}
+                                            
                                           </Form.Group>
                                         </Box>
                                       </>
@@ -2390,6 +2330,7 @@ const TagSelection = () => {
                       BgColor={BgColor}
                       TagId={Row.TagId}
                       data={Row}
+                      field={Row.fields}
                       Review={true}
                     />
                   );
