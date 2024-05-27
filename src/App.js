@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, useLocation } from "react-router-dom";
 import Topbar from "./scenes/global/Topbar";
 import Sidebar from "./scenes/global/Sidebar";
 import Dashboard from "./scenes/dashboard";
@@ -20,12 +20,47 @@ import RecipeManager from "./scenes/RecipeManager";
 import RecipeLoad from "./scenes/RecipeLoad";
 import RecipeTest from "./scenes/RecipeTest";
 import RecipeManager1 from "./scenes/RecipeManager/RecipeManager";
+import { useDispatch } from "react-redux";
+import { AddMainMenu } from "./Features/RecipeSlice";
 
 
 function App() {
   const [theme, colorMode] = useMode();
   const [isSidebar, setIsSidebar] = useState(true);
 
+  const dispatch = useDispatch();
+  const location = useLocation();
+
+  useEffect(() => {
+    const path = location.pathname;
+    let menu = '';
+
+    switch (path) {
+      case '/':
+        menu = 'Dashboard';
+        break;
+      case '/TagSelection':
+        menu = 'Tag Selection';
+        break;
+      case '/RecipeManagement':
+        menu = 'Recipe Management';
+        break;
+      case '/RecipeTemplates':
+        menu = 'Recipe Templates';
+        break;
+      case '/LoadRecipe':
+        menu = 'Load Recipe';
+        break;
+      case '/TestRecipe':
+        menu = 'Test Recipe';
+        break;
+      default:
+        menu = 'Dashboard';
+        break;
+    }
+
+    dispatch(AddMainMenu(menu));
+  }, [location, dispatch]);
   return (
     <ColorModeContext.Provider value={colorMode}>
       <ThemeProvider theme={theme}>
