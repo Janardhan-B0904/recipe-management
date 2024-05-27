@@ -23,11 +23,11 @@ export const TagSelectionValidationSchema = Yup.object().shape({
     TrueText: Yup.string().required("Please Enter True Text"),
     TrueValues: Yup.string()
     .required("Please Enter True value")
-    .matches(/^[0-9]+$/, "Allow Only Numbers"),
+    .oneOf(["0", "1"], "Allowed values are 0 or 1"),
     FalseText: Yup.string().required("Please Enter False Text"),
     FalseValues: Yup.string()
     .required("Please Enter False value")
-    .matches(/^[0-9]+$/, "Allow Only Numbers"),
+    .oneOf(["0", "1"], "Allowed values are 0 or 1"),
   DetailInputType: Yup.array().min(1, "Please select Input Type").nullable(),
   AgreetoTerms: Yup.boolean().oneOf(
     [true],

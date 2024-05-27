@@ -554,6 +554,7 @@ function DeatilView({ field,BgColor, TagId, data, Review }) {
                   onChange={PropertieshandleChange}
                   onKeyUp={handleSourceValidate}
                   maxLength={30}
+                  disabled={Review}
                   readOnly={Review}
                 />
                 {errors.UnitofMeasure && (
@@ -581,7 +582,7 @@ function DeatilView({ field,BgColor, TagId, data, Review }) {
                   autoComplete="off"
                   onChange={PropertieshandleChange}
                   onKeyUp={handleSourceValidate}
-                  readOnly={Review}
+                  disabled={Review}
                   min={0}
                   max={30}
                 />
@@ -611,7 +612,7 @@ function DeatilView({ field,BgColor, TagId, data, Review }) {
                   onChange={PropertieshandleChange}
                   onKeyUp={handleSourceValidate}
                   maxLength={30}
-                  readOnly={Review}
+                  disabled={Review}
                 />
                 {errors.MinimumValue && (
                   <div
@@ -639,7 +640,7 @@ function DeatilView({ field,BgColor, TagId, data, Review }) {
                   onChange={PropertieshandleChange}
                   onKeyUp={handleSourceValidate}
                   maxLength={30}
-                  readOnly={Review}
+                  disabled={Review}
                 />
                 {errors.Maximumvalue && (
                   <div
@@ -679,6 +680,7 @@ function DeatilView({ field,BgColor, TagId, data, Review }) {
                           autoComplete="off"
                           onChange={(event) => FiledhandleChange(index, event)}
                           maxLength={30}
+                          disabled={Review}
                         />
                       </Form.Group>
                       <Form.Group as={Row}>
@@ -694,6 +696,7 @@ function DeatilView({ field,BgColor, TagId, data, Review }) {
                           autoComplete="off"
                           onChange={(event) => FiledhandleChange(index, event)}
                           maxLength={30}
+                          disabled={Review}
                         />
                       </Form.Group>
                       <Box
@@ -738,6 +741,7 @@ function DeatilView({ field,BgColor, TagId, data, Review }) {
                       onKeyUp={handleSourceValidate}
                       maxLength={30}
                       readOnly={Review}
+                      disabled={Review}
                     />
                     {errors.TrueText && (
                       <div
@@ -766,7 +770,7 @@ function DeatilView({ field,BgColor, TagId, data, Review }) {
                       onChange={PropertieshandleChange}
                       onKeyUp={handleSourceValidate}
                       maxLength={30}
-                      readOnly={Review}
+                      disabled={Review}
                     />
                     {errors.TrueValues && (
                       <div
@@ -795,7 +799,7 @@ function DeatilView({ field,BgColor, TagId, data, Review }) {
                       onChange={PropertieshandleChange}
                       onKeyUp={handleSourceValidate}
                       maxLength={30}
-                      readOnly={Review}
+                      disabled={Review}
                     />
                     {errors.FalseText && (
                       <div
@@ -824,7 +828,7 @@ function DeatilView({ field,BgColor, TagId, data, Review }) {
                       onChange={PropertieshandleChange}
                       onKeyUp={handleSourceValidate}
                       maxLength={30}
-                      readOnly={Review}
+                      disabled={Review}
                     />
                     {errors.FalseValues && (
                       <div

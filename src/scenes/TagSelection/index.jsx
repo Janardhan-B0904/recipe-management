@@ -109,6 +109,8 @@ const TagSelection = () => {
   const [selectedControlTypes, setSelectedControlTypes] = useState({});
   const [AddPropeties, setAddPropeties] = useState("");
   const [fields, setFields] = useState([{ DropText: "", Dropvalue: "" }]);
+  const [ValidationChecked, setValidationChecked] = useState(true);
+  console.log(ValidationChecked,"ValidationChecked");
   const {
     values,
     handleBlur,
@@ -938,9 +940,31 @@ const TagSelection = () => {
     return "";
   };
 
+  const validateRowNotification = () => {
+    const redColorCount = selectedTagsData.filter((tag) => tag.colors === "#ff0000").length;
+    if (redColorCount !== 0) {
+      setValidationChecked(false)
+      swal({
+        title: "Warning!",
+        text: `You have ${redColorCount} pending entries`,
+        icon: "warning",
+        timer: 5000,
+        buttons: false,
+      });
+    } else {
+      swal({
+        title: "Complete!",
+        text: "All entries are complete",
+        icon: "success",
+        timer: 5000,
+        buttons: false,
+      });
+    }
+  };
+  
+
   const validateRows = () => {
     const updatedTagsData = selectedTagsData.map((tag) => {
-      // Check if controlType is present and has a value
       let hasEmptyProperties = false;
 
       if (!tag.controlType || typeof tag.controlType.value === "undefined") {
@@ -965,10 +989,10 @@ const TagSelection = () => {
 
       return {
         ...tag,
-        colors: hasEmptyProperties || !tag.colors ? "#ff0000" : tag.colors,
+        colors: hasEmptyProperties ? "#ff0000" : tag.colors,
       };
     });
-
+    validateRowNotification();
     setSelectedTagsData(updatedTagsData);
   };
 
@@ -1274,8 +1298,8 @@ const TagSelection = () => {
               </Box>
             </Box>
           )}
-          {/* Control And Validation */}
-          {ActiveStep == 1 || ActiveStep === 2 ? (
+          {/* Control  */}
+          {ActiveStep == 1  ? (
             <Box>
               <Box>
                 <Box display="flex" alignItems="baseline" gap={10}>
@@ -1351,18 +1375,11 @@ const TagSelection = () => {
                             justifyContent: "flex-end",
                           }}
                         >
+                         
                           <Button
                             style={{ margin: "10px" }}
                             onClick={() => {
-                              setActiveStep(5);
-                            }}
-                          >
-                            Skip Review{" "}
-                          </Button>
-                          <Button
-                            style={{ margin: "10px" }}
-                            onClick={() => {
-                              setActiveStep(3);
+                              setActiveStep(2);
                             }}
                           >
                             Next
@@ -1380,7 +1397,7 @@ const TagSelection = () => {
                             pageSize={5}
                             getRowId={(row) => row.TagId} // Adjust this to your actual row id property
                             onRowClick={handleRowClick}
-                            getRowClassName={getRowClassName}
+                            // getRowClassName={getRowClassName}
                           />
                         </div>
                         {PropertiesShow && (
@@ -1636,6 +1653,9 @@ const TagSelection = () => {
                                               onBlur={handleBlurForSelect(
                                                 "TrueText"
                                               )}
+                                              onKeyUp={handleBlurForSelect(
+                                                "TrueText"
+                                              )}
                                               maxLength={30}
                                             />
                                             {errors.TrueText &&
@@ -1665,6 +1685,9 @@ const TagSelection = () => {
                                               autoComplete="off"
                                               onChange={PropertieshandleChange}
                                               onBlur={handleBlurForSelect(
+                                                "TrueValues"
+                                              )}
+                                              onKeyUp={handleBlurForSelect(
                                                 "TrueValues"
                                               )}
                                               maxLength={30}
@@ -1705,6 +1728,9 @@ const TagSelection = () => {
                                               onBlur={handleBlurForSelect(
                                                 "FalseText"
                                               )}
+                                              onKeyUp={handleBlurForSelect(
+                                                "FalseText"
+                                              )}
                                               maxLength={30}
                                             />
                                             {errors.FalseText &&
@@ -1734,6 +1760,9 @@ const TagSelection = () => {
                                               autoComplete="off"
                                               onChange={PropertieshandleChange}
                                               onBlur={handleBlurForSelect(
+                                                "FalseValues"
+                                              )}
+                                              onKeyUp={handleBlurForSelect(
                                                 "FalseValues"
                                               )}
                                               maxLength={30}
@@ -1773,31 +1802,14 @@ const TagSelection = () => {
                           >
                             Back
                           </Button>
-                          <Button
-                            style={{ margin: "10px" }}
-                            onClick={(event) => {
-                              handleControlSubmit(event);
-                              Addproperties();
-                              setActiveStep(2);
-                              validateRows();
-                            }}
-                          >
-                            Validate
-                          </Button>
+                         
 
-                          <Button
-                            disabled={ValaidateRow}
-                            style={{ margin: "10px" }}
-                            onClick={() => setActiveStep(5)}
-                          >
-                            Skip Review{" "}
-                          </Button>
+                         
                           <Button
                             style={{ margin: "10px" }}
                             onClick={() => {
-                              setActiveStep(3);
+                              setActiveStep(2);
                             }}
-                            disabled={ValaidateRow}
                           >
                             Next
                           </Button>
@@ -1811,6 +1823,443 @@ const TagSelection = () => {
           ) : (
             ""
           )}
+           { ActiveStep === 2 ? (
+            <Box>
+              <Box>
+                <Box display="flex" alignItems="baseline" gap={10}>
+                  <Form.Group as={Row}>
+                    <Form.Label className="lblHdrclass required">
+                      Source
+                    </Form.Label>
+
+                    <Select
+                      placeholder="Select Source"
+                      styles={colourStyles}
+                      defaultValue={values.Source}
+                      isDisabled
+                    />
+                  </Form.Group>
+                  <Form.Group as={Row}>
+                    <Form.Label className="lblHdrclass required">
+                      Equipment
+                    </Form.Label>
+
+                    <Select
+                      placeholder="Select Equipment"
+                      styles={colourStyles}
+                      defaultValue={values.equipments}
+                      isDisabled
+                    />
+                  </Form.Group>
+                </Box>
+
+                <Box>
+                  <h5 style={{ color: "#70d8bd" }}>Selected Tags </h5>
+
+                  <Box display="flex" justifyContent="end" marginRight="32%">
+                    <Box display="flex" marginRight="12%" marginTop="-8%">
+                      <Header
+                        subtitle="List View23"
+                        style={{ margin: "0 10px 0 10px" }}
+                      />
+                      <Form.Check
+                        type="switch"
+                        style={{ margin: "7px", position: "relative" }}
+                        id="custom-switch"
+                        checked={isChecked}
+                        onChange={CheckhandleChange}
+                      />
+
+                      <Header
+                        subtitle="Detail View"
+                        style={{ margin: "0 10px 0 10px" }}
+                      />
+                    </Box>
+                  </Box>
+                  {isChecked ? (
+                    <>
+                      <Box height="54vh" overflow="auto">
+                        {selectedTagsData.map((Row) => {
+                          const BgColor = Row.colors ? Row.colors : "red";
+                          return (
+                            <DeatilView
+                              BgColor={BgColor}
+                              TagId={Row.TagId}
+                              data={Row}
+                              field={Row.fields}
+                              Review={true}
+                            />
+                          );
+                        })}
+                      </Box>
+
+                      <Box>
+                        <ButtonToolbar
+                          style={{
+                            marginLeft: "-8px",
+                            justifyContent: "flex-end",
+                          }}
+                        >
+                          <Button
+                            style={{ margin: "10px" }}
+                            onClick={() => {
+                              setActiveStep(5);
+                            }}
+                          >
+                            Skip Review{" "}
+                          </Button>
+                          <Button
+                            style={{ margin: "10px" }}
+                            onClick={() => {
+                              setActiveStep(3);
+                            }}
+                          >
+                            Next
+                          </Button>
+                        </ButtonToolbar>
+                      </Box>
+                    </>
+                  ) : (
+                    <Box>
+                      <Box display="flex" gap="10px">
+                        <div style={{ height: 350, width: TableWidth }}>
+                        <DataGrid
+                          rows={selectedTagsData}
+                          pageSize={5}
+                          getRowId={getRowId}
+                          onRowClick={handleRowClick}
+                          columns={controlColumns}
+                          getRowClassName={getRowClassName}
+                          />
+                        </div>
+                        {PropertiesShow && (
+                          <>
+                            <Box
+                              display="block"
+                              alignItems="baseline"
+                              gap={10}
+                              width="30%"
+                              className="ScrollContainer3"
+                            >
+                              <Form style={{ marginBottom: "20px" }}>
+                                <Box
+                                  display="flex"
+                                  justifyContent="space-between"
+                                  marginBottom="-40px"
+                                >
+                                  <Header subtitle="Properties" />
+                                  <CloseIcon
+                                    color="red"
+                                    onClick={() => setPropertiesShow(false)}
+                                  />
+                                </Box>
+
+                                <hr />
+                                <Box marginRight={5} marginLeft={2}>
+                                  {ControlTypeValue &&
+                                    ControlTypeValue === 1 && (
+                                      <>
+                                        <Form.Group as={Row}>
+                                          <Form.Label className="lblHdrclass required">
+                                            Unit of Measure
+                                          </Form.Label>
+                                          <Form.Control
+                                            style={{ marginLeft: "10px" }}
+                                            type="text"
+                                            name="UnitofMeasure"
+                                            placeholder="Enter Unit of Measure"
+                                            value={values.UnitofMeasure}
+                                            autoComplete="off"
+                                            onChange={PropertieshandleChange}
+                                            onKeyUp={handleSourceValidate}
+                                            maxLength={30}
+                                            readOnly
+                                          />
+                                         
+                                        </Form.Group>
+                                        <Form.Group as={Row}>
+                                          <Form.Label className="lblHdrclass required">
+                                            Number of Decimal Places
+                                          </Form.Label>
+                                          <Form.Control
+                                            style={{ marginLeft: "10px" }}
+                                            type="number"
+                                            name="DecimalPlaces"
+                                            placeholder="Select Number of Decimal Places"
+                                            value={values.DecimalPlaces}
+                                            autoComplete="off"
+                                            onChange={PropertieshandleChange}
+                                            onKeyUp={handleSourceValidate}
+                                            min={0}
+                                            max={30}
+                                            readOnly
+                                          />
+                                        
+                                        </Form.Group>
+                                        <Form.Group as={Row}>
+                                          <Form.Label className="lblHdrclass required">
+                                            Minimum Value
+                                          </Form.Label>
+                                          <Form.Control
+                                            style={{ marginLeft: "10px" }}
+                                            type="text"
+                                            name="MinimumValue"
+                                            placeholder="Enter Minimum Value"
+                                            value={values.MinimumValue}
+                                            autoComplete="off"
+                                            onChange={PropertieshandleChange}
+                                            onKeyUp={handleSourceValidate}
+                                            maxLength={30}
+                                            readOnly
+                                          />
+                                         
+                                        </Form.Group>
+                                        <Form.Group as={Row}>
+                                          <Form.Label className="lblHdrclass required">
+                                            Maximum Value
+                                          </Form.Label>
+                                          <Form.Control
+                                            style={{ marginLeft: "10px" }}
+                                            type="text"
+                                            name="Maximumvalue"
+                                            placeholder="Enter Maximum Value"
+                                            value={values.Maximumvalue}
+                                            autoComplete="off"
+                                            onChange={PropertieshandleChange}
+                                            onKeyUp={handleSourceValidate}
+                                            maxLength={30}
+                                            readOnly
+                                          />
+                                          
+                                        </Form.Group>
+                                      </>
+                                    )}
+
+                                  {ControlTypeValue &&
+                                    ControlTypeValue === 2 && (
+                                      <div>
+                                        {fields.map((field, index) => (
+                                          <Box
+                                            display="flex"
+                                            justifyContent="space-between"
+                                            gap={5}
+                                            marginRight={3}
+                                            key={index}
+                                          >
+                                            <Form.Group as={Row}>
+                                              <Form.Label className="lblHdrclass required">
+                                                Text
+                                              </Form.Label>
+                                              <Form.Control
+                                                style={{ marginLeft: "10px" }}
+                                                type="text"
+                                                name="DropText"
+                                                placeholder="Enter your description"
+                                                value={field.DropText}
+                                                autoComplete="off"
+                                                onChange={(event) =>
+                                                  FiledhandleChange(
+                                                    index,
+                                                    event
+                                                  )
+                                                }
+                                                maxLength={30}
+                                                readOnly
+                                              />
+                                            </Form.Group>
+                                            <Form.Group as={Row}>
+                                              <Form.Label className="lblHdrclass required">
+                                                Value
+                                              </Form.Label>
+                                              <Form.Control
+                                                style={{ marginLeft: "10px" }}
+                                                type="text"
+                                                name="Dropvalue"
+                                                placeholder="Enter your Value"
+                                                value={field.Dropvalue}
+                                                autoComplete="off"
+                                                onChange={(event) =>
+                                                  FiledhandleChange(
+                                                    index,
+                                                    event
+                                                  )
+                                                }
+                                                maxLength={30}
+                                                readOnly
+                                              />
+                                            </Form.Group>
+                                            <Box
+                                              display="flex"
+                                              justifyContent="end"
+                                              gap={2}
+                                              marginRight="10px"
+                                              marginTop="35px"
+                                            >
+                                              <AddCircleIcon
+                                                style={{ color: "green" }}
+                                              />
+                                              <DeleteIcon
+                                                style={{ color: "red" }}
+                                              />
+                                            </Box>
+                                          </Box>
+                                        ))}
+                                      </div>
+                                    )}
+                                  {ControlTypeValue &&
+                                    ControlTypeValue === 3 && (
+                                      <>
+                                        <Box
+                                          display="flex"
+                                          justifyContent="space-between"
+                                          gap={10}
+                                          marginRight={10}
+                                        >
+                                          <Form.Group as={Row}>
+                                            <Form.Label className="lblHdrclass required">
+                                              True Text
+                                            </Form.Label>
+
+                                            <Form.Control
+                                              style={{ marginLeft: "10px" }}
+                                              type="text"
+                                              name="TrueText"
+                                              placeholder="Enter your description"
+                                              value={values.TrueText}
+                                              autoComplete="off"
+                                              onChange={PropertieshandleChange}
+                                              onKeyUp={handleSourceValidate}
+                                              maxLength={30}
+                                              readOnly
+                                            />
+                                           
+                                          </Form.Group>{" "}
+                                          <Form.Group as={Row}>
+                                            <Form.Label className="lblHdrclass required">
+                                              Value
+                                            </Form.Label>
+
+                                            <Form.Control
+                                              style={{ marginLeft: "10px" }}
+                                              type="text"
+                                              name="TrueValues"
+                                              placeholder="Enter your Value"
+                                              value={values.TrueValues}
+                                              autoComplete="off"
+                                              onChange={PropertieshandleChange}
+                                              onKeyUp={handleSourceValidate}
+                                              maxLength={30}
+                                              readOnly
+                                            />
+                                           
+                                          </Form.Group>
+                                        </Box>
+                                        <Box
+                                          display="flex"
+                                          justifyContent="space-between"
+                                          gap={10}
+                                          marginRight={10}
+                                        >
+                                          <Form.Group as={Row}>
+                                            <Form.Label className="lblHdrclass required">
+                                              False Text
+                                            </Form.Label>
+
+                                            <Form.Control
+                                              style={{ marginLeft: "10px" }}
+                                              type="text"
+                                              name="FalseText"
+                                              placeholder="Enter your description"
+                                              value={values.FalseText}
+                                              autoComplete="off"
+                                              onChange={PropertieshandleChange}
+                                              onKeyUp={handleSourceValidate}
+                                              maxLength={30}
+                                              readOnly
+                                            />
+                                           
+                                          </Form.Group>{" "}
+                                          <Form.Group as={Row}>
+                                            <Form.Label className="lblHdrclass required">
+                                              Value
+                                            </Form.Label>
+
+                                            <Form.Control
+                                              style={{ marginLeft: "10px" }}
+                                              type="text"
+                                              name="FalseValues"
+                                              placeholder="Enter your Value"
+                                              value={values.FalseValues}
+                                              autoComplete="off"
+                                              onChange={PropertieshandleChange}
+                                              onKeyUp={handleSourceValidate}
+                                              maxLength={30}
+                                              readOnly
+                                            />
+                                            
+                                          </Form.Group>
+                                        </Box>
+                                      </>
+                                    )}
+                                </Box>
+                              </Form>
+                            </Box>
+                          </>
+                        )}
+                      </Box>
+                      <Box>
+                        <ButtonToolbar style={{ float: "right" }}>
+                          <Button
+                            color="secondary"
+                            variant="contained"
+                            style={{
+                              backgroundColor: "Red",
+                              margin: "10px",
+                            }}
+                            onClick={() => setActiveStep(1)}
+                          >
+                            Back
+                          </Button>
+                          <Button
+                            style={{ margin: "10px" }}
+                            onClick={(event) => {
+                              handleControlSubmit(event);
+                              // Addproperties();
+                              setActiveStep(2);
+                              validateRows();
+                            }}
+                          >
+                            Validate
+                          </Button>
+
+                          <Button
+                            disabled={ValidationChecked}
+                            style={{ margin: "10px" }}
+                            onClick={() => setActiveStep(5)}
+                          >
+                            Skip Review{" "}
+                          </Button>
+                          <Button
+                            style={{ margin: "10px" }}
+                            onClick={() => {
+                              setActiveStep(3);
+                            }}
+                            disabled={ValidationChecked}
+                          >
+                            Next
+                          </Button>
+                        </ButtonToolbar>
+                      </Box>
+                    </Box>
+                  )}
+                </Box>
+              </Box>
+            </Box>
+          ) : (
+            ""
+          )}
+
+
           {/* Group */}
           {ActiveStep === 3 && (
             <Box>
@@ -1876,10 +2325,10 @@ const TagSelection = () => {
                         onClick={() => setAddGroup(AddGroup + 1)}
                         style={{
                           position: "absolute",
-                          width: "50px",
+                          width: "100px",
                           height: "40px",
                           alignItems: "center",
-                          marginRight: "3%",
+                          marginRight: "-3%",
                           marginTop: "2%",
                         }}
                       >
@@ -1986,17 +2435,7 @@ const TagSelection = () => {
                                             maxLength={30}
                                             readOnly
                                           />
-                                          {errors.UnitofMeasure && (
-                                            <div
-                                              style={{
-                                                color: "red",
-                                                paddingBottom: 10,
-                                                fontWeight: "500",
-                                              }}
-                                            >
-                                              {errors.UnitofMeasure}
-                                            </div>
-                                          )}
+                                         
                                         </Form.Group>
                                         <Form.Group as={Row}>
                                           <Form.Label className="lblHdrclass required">

@@ -98,14 +98,14 @@ const GroupRowDrag = ({ status, AddGroup }) => {
               style={{ display: "flex", marginTop: "-6%", marginLeft: "22%" }}
             >
               <Form.Label className="lblHdrclass required">
-                Tag Name
+                Group Name
               </Form.Label>
               <Col sm="5" style={{ display:"flex", marginTop: "-1%" }}>
                 <Form.Control
                   width="50%"
                   type="text"
                   name="TemplateName"
-                  placeholder="Template Name"
+                  placeholder="Group Name"
                   autoComplete="off"
                   value={values[i]?.TemplateName || ""}
                   onChange={(e) => handleInputChange(e, i)}
