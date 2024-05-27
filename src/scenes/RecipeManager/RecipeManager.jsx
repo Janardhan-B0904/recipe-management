@@ -150,6 +150,8 @@ const RecipeManager1 = ({ handleStepClickone }) => {
                       <IconButton
                         onClick={() => {
                           setReviewHistory(true);
+                          handleActions(selectedRow);
+                          setStep("reviewHistory");
                         }}
                       >
                         <GavelIcon sx={{ color: blue[500] }} title={"ADD"} />{" "}
@@ -189,7 +191,7 @@ const RecipeManager1 = ({ handleStepClickone }) => {
       case "reviewStatus":
         return <ReviewStatusForm selectedRow={selectedRow} setStep={setStep} />;
       case "reviewHistory":
-        return <ReviewHistoryForm setStep={setStep} />;
+        return <ReviewHistoryForm setStep={setStep} recipeId={selectedRow}/>;
       default:
         return (
           <>
