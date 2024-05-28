@@ -19,6 +19,7 @@ import swal from "sweetalert";
 import { useDispatch, useSelector } from "react-redux";
 import DeleteForeverIcon from "@mui/icons-material/DeleteForever";
 import CloseIcon from "@mui/icons-material/Close";
+import ViewCozyIcon from "@mui/icons-material/ViewCozy";
 import Swal from "sweetalert2";
 import {
   AddPropertyRowData,
@@ -40,7 +41,8 @@ import * as AspNetData from "devextreme-aspnet-data-nojquery";
 import GroupDetailView from "./GroupDetailView";
 import useApiPost from "../../CustomComponents/UseApiPost";
 import GroupRowDrag from "./GroupRowDrag";
-
+import FormatListNumberedIcon from "@mui/icons-material/FormatListNumbered";
+import { Width } from "devextreme-react/cjs/chart";
 const useStyles = makeStyles({
   completedIcon: {
     color: "green !important",
@@ -478,12 +480,12 @@ const TagSelection = () => {
       equipments: true,
       Ccno: true,
     });
-   
-    validateForm().then(errors => {
+
+    validateForm().then((errors) => {
       if (
-        !errors.TemplateName && 
-        !errors.Source && 
-        !errors.equipments && 
+        !errors.TemplateName &&
+        !errors.Source &&
+        !errors.equipments &&
         !errors.Ccno
       ) {
         // No errors, proceed with the next step
@@ -492,10 +494,9 @@ const TagSelection = () => {
         setTemplateShow(true);
       } else {
         // There are errors, don't proceed
-        console.log('Validation errors:', errors);
+        console.log("Validation errors:", errors);
       }
     });
-  
   };
   const handleControlSubmit = (event) => {
     event.preventDefault();
@@ -739,7 +740,7 @@ const TagSelection = () => {
       });
 
       // Clear fields for dropdown options
-      setFields([]);
+      setFields([{ DropText: "", Dropvalue: "" }]);
     };
 
     return (
@@ -798,7 +799,7 @@ const TagSelection = () => {
   };
   const CheckhandleChange = () => {
     if (ControlTypeValue) {
-      setIsChecked(!isChecked);
+      setIsChecked(true);
       setControlTypeValue(1);
       setPropertiesShow(false);
       setSelectedTagsData(SelectedRowProperties);
@@ -1374,27 +1375,40 @@ const TagSelection = () => {
 
                 <Box>
                   <h5 style={{ color: "#70d8bd" }}>Selected Tags </h5>
+                  <Box display="flex" justifyContent="flex-end" gap={2} margin="10px" marginTop="-4%">
+                    <Box
+                      display="flex"
+                      onClick={()=>setIsChecked(false)}
+                      style={{
+                        width: "100px",
+                        height: "35px",
+                        backgroundColor: "rgb(224 221 221)",
+                        padding: "5px",
+                        borderRadius: "4px",
+                      }}
+                    >
+                      <Header subtitle="List View" />
+                      <FormatListNumberedIcon style={{ marginTop: "5px" }} />
+                    </Box>
 
-                  <Box display="flex" justifyContent="end" marginRight="32%">
-                    <Box display="flex" marginRight="12%" marginTop="-8%">
-                      <Header
-                        subtitle="List View"
-                        style={{ margin: "0 10px 0 10px" }}
-                      />
-                      <Form.Check
-                        type="switch"
-                        style={{ margin: "7px", position: "relative" }}
-                        id="custom-switch"
-                        checked={isChecked}
-                        onChange={CheckhandleChange}
-                      />
+                   
 
-                      <Header
-                        subtitle="Detail View"
-                        style={{ margin: "0 10px 0 10px" }}
-                      />
+                    <Box
+                      display="flex"
+                      onClick={CheckhandleChange}
+                      style={{
+                        width: "110px",
+                        height: "35px",
+                        backgroundColor: "rgb(224 221 221)",
+                        padding: "5px",
+                        borderRadius: "4px",
+                      }}
+                    >
+                      <Header subtitle="Detail View" />
+                      <ViewCozyIcon style={{ marginTop: "5px" }} />
                     </Box>
                   </Box>
+                 
                   {isChecked ? (
                     <>
                       <Box height="54vh" overflow="auto">
@@ -1484,6 +1498,9 @@ const TagSelection = () => {
                                             onBlur={handleBlurForSelect(
                                               "UnitofMeasure"
                                             )}
+                                            onKeyUp={handleBlurForSelect(
+                                              "UnitofMeasure"
+                                            )}
                                             maxLength={30}
                                           />
                                           {errors.UnitofMeasure &&
@@ -1512,6 +1529,9 @@ const TagSelection = () => {
                                             autoComplete="off"
                                             onChange={PropertieshandleChange}
                                             onBlur={handleBlurForSelect(
+                                              "DecimalPlaces"
+                                            )}
+                                            onKeyUp={handleBlurForSelect(
                                               "DecimalPlaces"
                                             )}
                                             min={0}
@@ -1545,6 +1565,9 @@ const TagSelection = () => {
                                             onBlur={handleBlurForSelect(
                                               "MinimumValue"
                                             )}
+                                            onKeyUp={handleBlurForSelect(
+                                              "MinimumValue"
+                                            )}
                                             maxLength={30}
                                           />
                                           {errors.MinimumValue &&
@@ -1573,6 +1596,9 @@ const TagSelection = () => {
                                             autoComplete="off"
                                             onChange={PropertieshandleChange}
                                             onBlur={handleBlurForSelect(
+                                              "Maximumvalue"
+                                            )}
+                                            onKeyUp={handleBlurForSelect(
                                               "Maximumvalue"
                                             )}
                                             maxLength={30}
@@ -1895,25 +1921,44 @@ const TagSelection = () => {
 
                 <Box>
                   <h5 style={{ color: "#70d8bd" }}>Selected Tags </h5>
+                  <Box display="flex" justifyContent="flex-end" gap={2} margin="10px" marginTop="-4%">
+                    <Box
+                      display="flex"
+                      onClick={()=>setIsChecked(false)}
+                      style={{
+                        width: "100px",
+                        height: "35px",
+                        backgroundColor: "rgb(224 221 221)",
+                        padding: "5px",
+                        borderRadius: "4px",
+                      }}
+                    >
+                      <Header subtitle="List View" />
+                      <FormatListNumberedIcon style={{ marginTop: "5px" }} />
+                    </Box>
 
-                  <Box display="flex" justifyContent="end" marginRight="32%">
-                    <Box display="flex" marginRight="12%" marginTop="-8%">
-                      <Header
-                        subtitle="List View23"
-                        style={{ margin: "0 10px 0 10px" }}
-                      />
-                      <Form.Check
-                        type="switch"
-                        style={{ margin: "7px", position: "relative" }}
-                        id="custom-switch"
-                        checked={isChecked}
-                        onChange={CheckhandleChange}
-                      />
+                    {/* Uncomment this section if you need the switch */}
+                    {/* <Form.Check
+          type="switch"
+          style={{ margin: "7px", position: "relative" }}
+          id="custom-switch"
+          checked={isChecked}
+          onChange={CheckhandleChange}
+        /> */}
 
-                      <Header
-                        subtitle="Detail View"
-                        style={{ margin: "0 10px 0 10px" }}
-                      />
+                    <Box
+                      display="flex"
+                      onClick={CheckhandleChange}
+                      style={{
+                        width: "110px",
+                        height: "35px",
+                        backgroundColor: "rgb(224 221 221)",
+                        padding: "5px",
+                        borderRadius: "4px",
+                      }}
+                    >
+                      <Header subtitle="Detail View" />
+                      <ViewCozyIcon style={{ marginTop: "5px" }} />
                     </Box>
                   </Box>
                   {isChecked ? (
@@ -2272,7 +2317,8 @@ const TagSelection = () => {
                             style={{ margin: "10px" }}
                             onClick={() => {
                               SaveStep();
-                              setActiveStep(5)}}
+                              setActiveStep(5);
+                            }}
                           >
                             Skip Review{" "}
                           </Button>
@@ -2336,26 +2382,42 @@ const TagSelection = () => {
                     position="relative"
                   ></Box>
 
-                  <Box display="flex" justifyContent="end" marginRight="32%">
-                    <Box display="flex" marginRight="13%" marginTop="4%">
-                      <Header
-                        subtitle="List View"
-                        style={{ margin: "0 10px 0 10px" }}
-                      />
-                      <Form.Check
-                        type="switch"
-                        style={{ margin: "7px" }}
-                        id="custom-switch"
-                        checked={GroupChecked}
-                        onChange={GroupCheckhandleChange}
-                      />
+                 
 
-                      <Header
-                        subtitle="Detail View"
-                        style={{ margin: "0 10px 0 10px" }}
-                      />
+                  <Box display="flex" justifyContent="flex-end" gap={2} margin="10px" >
+                    <Box
+                      display="flex"
+                      onClick={()=>setGroupChecked(false)}
+                     
+                      style={{
+                        width: "100px",
+                        height: "35px",
+                        backgroundColor: "rgb(224 221 221)",
+                        padding: "5px",
+                        borderRadius: "4px",
+                      }}
+                    >
+                      <Header subtitle="List View" />
+                      <FormatListNumberedIcon style={{ marginTop: "5px" }} />
                     </Box>
-                    {GroupChecked && (
+
+                   
+                    <Box
+                      display="flex"
+                      onClick={()=>setGroupChecked(true)}
+                      style={{
+                        width: "110px",
+                        height: "35px",
+                        backgroundColor: "rgb(224 221 221)",
+                        padding: "5px",
+                        borderRadius: "4px",
+                      }}
+                    >
+                      <Header subtitle="Detail View" />
+                      <ViewCozyIcon style={{ marginTop: "5px" }} />
+                    </Box>
+                  </Box>
+                  {GroupChecked && (
                       <Button
                         variant="success"
                         onClick={() => setAddGroup(AddGroup + 1)}
@@ -2371,14 +2433,13 @@ const TagSelection = () => {
                         Add group
                       </Button>
                     )}
-                  </Box>
                   {GroupChecked ? (
                     <>
                       <Box
                         className="ScrollContainer3"
                         border="1px dotted"
                         padding="10px"
-                        marginTop="-20px"
+                        marginTop="35px"
                       >
                         <GroupRowDrag AddGroup={AddGroup} />
                       </Box>
@@ -2419,7 +2480,7 @@ const TagSelection = () => {
                         gap="10px"
                         height="50Vh"
                         width="100%"
-                        marginTop="10px"
+                        marginTop="35px"
                       >
                         <DataGrid
                           rows={selectedTagsData}
