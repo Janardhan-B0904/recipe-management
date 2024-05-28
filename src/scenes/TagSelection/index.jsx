@@ -22,8 +22,11 @@ import CloseIcon from "@mui/icons-material/Close";
 import ViewCozyIcon from "@mui/icons-material/ViewCozy";
 import Swal from "sweetalert2";
 import {
+  AddAddGroupCount,
+  AddGroupingRowData,
   AddPropertyRowData,
   AddSelectedRowProperties,
+  AddSoureceStepValues,
   AddTemplateNme,
   ResetAddRecipeTemplate,
   UpdateCCNumber,
@@ -497,6 +500,7 @@ const TagSelection = () => {
         console.log("Validation errors:", errors);
       }
     });
+    dispatch(AddSoureceStepValues(values))
   };
   const handleControlSubmit = (event) => {
     event.preventDefault();
@@ -842,6 +846,7 @@ const TagSelection = () => {
     setSelectedTagsData(uniqueData);
     SettagSelction(false);
     dispatch(UpdateSelectedTags(uniqueData));
+    dispatch(AddGroupingRowData(uniqueData))
   };
   const handleDeleteRow = (tagId) => {
     const updatedData = selectedTagsData.filter((row) => row.TagId !== tagId);
@@ -940,6 +945,17 @@ const TagSelection = () => {
       }
     });
   };
+  const SoureceStepValues = useSelector((state)=>state.RMS.SoureceStepValues)
+  console.log(SoureceStepValues,"SoureceStepValues");
+useEffect(()=>{
+  setValues({
+    TemplateName:SoureceStepValues.TemplateName,
+    Source:SoureceStepValues.Source,
+    equipments:SoureceStepValues.equipments,
+    Ccno:SoureceStepValues.Ccno,
+
+  });
+},[ActiveStep])
 
   const CLoseModel = () => {
     setValues(initialValues);
@@ -1375,10 +1391,16 @@ const TagSelection = () => {
 
                 <Box>
                   <h5 style={{ color: "#70d8bd" }}>Selected Tags </h5>
-                  <Box display="flex" justifyContent="flex-end" gap={2} margin="10px" marginTop="-4%">
+                  <Box
+                    display="flex"
+                    justifyContent="flex-end"
+                    gap={2}
+                    margin="10px"
+                    marginTop="-4%"
+                  >
                     <Box
                       display="flex"
-                      onClick={()=>setIsChecked(false)}
+                      onClick={() => setIsChecked(false)}
                       style={{
                         width: "100px",
                         height: "35px",
@@ -1390,8 +1412,6 @@ const TagSelection = () => {
                       <Header subtitle="List View" />
                       <FormatListNumberedIcon style={{ marginTop: "5px" }} />
                     </Box>
-
-                   
 
                     <Box
                       display="flex"
@@ -1408,7 +1428,7 @@ const TagSelection = () => {
                       <ViewCozyIcon style={{ marginTop: "5px" }} />
                     </Box>
                   </Box>
-                 
+
                   {isChecked ? (
                     <>
                       <Box height="54vh" overflow="auto">
@@ -1921,10 +1941,16 @@ const TagSelection = () => {
 
                 <Box>
                   <h5 style={{ color: "#70d8bd" }}>Selected Tags </h5>
-                  <Box display="flex" justifyContent="flex-end" gap={2} margin="10px" marginTop="-4%">
+                  <Box
+                    display="flex"
+                    justifyContent="flex-end"
+                    gap={2}
+                    margin="10px"
+                    marginTop="-4%"
+                  >
                     <Box
                       display="flex"
-                      onClick={()=>setIsChecked(false)}
+                      onClick={() => setIsChecked(false)}
                       style={{
                         width: "100px",
                         height: "35px",
@@ -2382,13 +2408,15 @@ const TagSelection = () => {
                     position="relative"
                   ></Box>
 
-                 
-
-                  <Box display="flex" justifyContent="flex-end" gap={2} margin="10px" >
+                  <Box
+                    display="flex"
+                    justifyContent="flex-end"
+                    gap={2}
+                    margin="10px"
+                  >
                     <Box
                       display="flex"
-                      onClick={()=>setGroupChecked(false)}
-                     
+                      onClick={() => setGroupChecked(false)}
                       style={{
                         width: "100px",
                         height: "35px",
@@ -2401,10 +2429,9 @@ const TagSelection = () => {
                       <FormatListNumberedIcon style={{ marginTop: "5px" }} />
                     </Box>
 
-                   
                     <Box
                       display="flex"
-                      onClick={()=>setGroupChecked(true)}
+                      onClick={() => setGroupChecked(true)}
                       style={{
                         width: "110px",
                         height: "35px",
@@ -2416,23 +2443,27 @@ const TagSelection = () => {
                       <Header subtitle="Detail View" />
                       <ViewCozyIcon style={{ marginTop: "5px" }} />
                     </Box>
+                    {GroupChecked && (
+                    <Button
+                      variant="success"
+                      onClick={() => {
+                        setAddGroup(AddGroup + 1);
+                        dispatch(AddAddGroupCount(AddGroup));
+                      }}
+                      style={{
+                        position: "absolute",
+                        width: "100px",
+                        height: "35px",
+                        alignItems: "center",
+                        marginRight: "15%",
+                       
+                      }}
+                    >
+                      Add group
+                    </Button>
+                  )}
                   </Box>
-                  {GroupChecked && (
-                      <Button
-                        variant="success"
-                        onClick={() => setAddGroup(AddGroup + 1)}
-                        style={{
-                          position: "absolute",
-                          width: "100px",
-                          height: "40px",
-                          alignItems: "center",
-                          marginRight: "-3%",
-                          marginTop: "2%",
-                        }}
-                      >
-                        Add group
-                      </Button>
-                    )}
+                 
                   {GroupChecked ? (
                     <>
                       <Box

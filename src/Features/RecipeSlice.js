@@ -7,6 +7,9 @@ const initialState = {
   Templates: [],
   GroupRowData: [],
   RecipeManagerRowData: [],
+  GroupingRowData:[],
+  AddGroupCount:0,
+  GroupNames: {} ,
   CreateSetone: {},
   RecipeManagerparamValue: {},
   TemplateId: "",
@@ -17,6 +20,7 @@ const initialState = {
   MainMenu: "",
   TableName: "",
   ActionName: "",
+  SoureceStepValues :{},
   RecipeTemplate: {
     selectedTags: [],
     CCNumber: "",
@@ -61,7 +65,9 @@ const RecipeSlice = createSlice({
     AddMainMenu: (state, action) => {
       state.MainMenu = action.payload;
     },
-
+    AddSoureceStepValues: (state, action) => {
+      state.SoureceStepValues = action.payload;
+    },
     AddTemplateId: (state, action) => {
       state.TemplateId = action.payload;
     },
@@ -93,6 +99,17 @@ const RecipeSlice = createSlice({
     },
     AddPropertyRowData: (state, action) => {
       state.PropertyRowData = action.payload;
+    },
+    
+    AddGroupingRowData: (state, action) => {
+      state.GroupingRowData = action.payload;
+    },
+    AddAddGroupCount: (state, action) => {
+      state.AddGroupCount = action.payload;
+    },
+    AddGroupName: (state, action) => { // Add this reducer to set group names
+      const { index, name } = action.payload;
+      state.GroupNames[index] = name;
     },
 
     UpdateSelectedTags: (state, action) => {
@@ -170,7 +187,10 @@ const RecipeSlice = createSlice({
       state.TableName = initialState.TableName;
       state.ActionName = initialState.ActionName;
       state.RecipeTemplate = initialState.RecipeTemplate;
-      state.ValidationCount =initialState.ValidationCount
+      state.ValidationCount =initialState.ValidationCount;
+      state.GroupingRowData=initialState.GroupingRowData;
+      state.GroupNames=initialState.GroupNames
+      state.AddGroupCount=initialState.AddGroupCount;
     },
   },
    
@@ -203,7 +223,11 @@ export const {
   UpdateAMBR,
   UpdateValidationCount,
   ResetRecipeTest,
-  ResetAddRecipeTemplate
+  ResetAddRecipeTemplate,
+  AddAddGroupCount,
+    AddGroupingRowData,
+    AddGroupName,
+    AddSoureceStepValues,
 } = RecipeSlice.actions;
 
   
