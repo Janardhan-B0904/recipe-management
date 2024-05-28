@@ -30,6 +30,7 @@ import {
   UpdateEquipment,
   UpdateSelectedTags,
   UpdateSource,
+  UpdateValidationCount,
 } from "../../Features/RecipeSlice";
 import UseApi from "../../CustomComponents/UseApi";
 import { TagSelectionValidationSchema } from "./TagSelectionValidationSchema";
@@ -109,8 +110,6 @@ const TagSelection = () => {
   const [selectedControlTypes, setSelectedControlTypes] = useState({});
   const [AddPropeties, setAddPropeties] = useState("");
   const [fields, setFields] = useState([{ DropText: "", Dropvalue: "" }]);
-  const [ValidationChecked, setValidationChecked] = useState(true);
-  console.log(ValidationChecked,"ValidationChecked");
   const {
     values,
     handleBlur,
@@ -119,6 +118,8 @@ const TagSelection = () => {
     errors,
     touched,
     setFieldTouched,
+    setTouched,
+    validateForm,
     setValues,
   } = useFormik({
     initialValues: initialValues,
@@ -471,12 +472,30 @@ const TagSelection = () => {
 
   const handleSourceSubmit = (event) => {
     event.preventDefault();
-    dispatch(AddTemplateNme(values.TemplateName));
-    let errors = handleFormSourceValidation();
-    if (isValid(errors)) {
-      setActiveStep(1);
-      setTemplateShow(true);
-    }
+    setTouched({
+      TemplateName: true,
+      Source: true,
+      equipments: true,
+      Ccno: true,
+    });
+   
+    validateForm().then(errors => {
+      if (
+        !errors.TemplateName && 
+        !errors.Source && 
+        !errors.equipments && 
+        !errors.Ccno
+      ) {
+        // No errors, proceed with the next step
+        dispatch(AddTemplateNme(values.TemplateName));
+        setActiveStep(1);
+        setTemplateShow(true);
+      } else {
+        // There are errors, don't proceed
+        console.log('Validation errors:', errors);
+      }
+    });
+  
   };
   const handleControlSubmit = (event) => {
     event.preventDefault();
@@ -673,11 +692,11 @@ const TagSelection = () => {
   }));
 
   const renderControlTypeSelect = (params) => {
-    console.log();
     const handleControlTypeChange = (selectedOption) => {
       setControlTypeValue(selectedOption.value);
       setPropertiesShow(true);
-      let updatedTagData;
+
+      let updatedTagData = {};
 
       if (selectedOption.value === 1) {
         updatedTagData = DecimalValues;
@@ -703,8 +722,24 @@ const TagSelection = () => {
 
       dispatch(UpdateSelectedTags(updatedData));
       dispatch(AddSelectedRowProperties(updatedData));
+
       console.log(updatedData, "selectedTagsDatacontroltype");
       console.log(selectedOption, "selectedOption");
+
+      // Reset the values object
+      setValues({
+        UnitofMeasure: "",
+        DecimalPlaces: "",
+        Maximumvalue: "",
+        MinimumValue: "",
+        TrueText: "",
+        TrueValues: "",
+        FalseText: "",
+        FalseValues: "",
+      });
+
+      // Clear fields for dropdown options
+      setFields([]);
     };
 
     return (
@@ -713,14 +748,14 @@ const TagSelection = () => {
           options={ControlOptions}
           onChange={handleControlTypeChange}
           value={params.row.controlType}
-          isDisabled={ActiveStep == 3}
+          isDisabled={ActiveStep === 3 || ActiveStep === 2}
           menuPortalTarget={document.body}
           styles={{
             menuPortal: (base) => ({ ...base, zIndex: 9999 }),
             control: (base, state) => ({
               ...base,
               backgroundColor: state.selectProps.menuIsOpen
-                ? params.row.color // Use row color when menu is open
+                ? params.row.colors // Use row color when menu is open
                 : null, // Use default background color when menu is closed
             }),
           }}
@@ -728,7 +763,6 @@ const TagSelection = () => {
       </Form.Group>
     );
   };
-
   const controlColumns = [
     ...columns,
     {
@@ -898,7 +932,7 @@ const TagSelection = () => {
       denyButtonText: "Back",
     }).then((result) => {
       if (result.isConfirmed) {
-        // setActiveStep(0);
+        setActiveStep(0);
         SaveTemplate();
       } else if (result.isDenied) {
         setActiveStep(4);
@@ -926,6 +960,7 @@ const TagSelection = () => {
     });
     setTimeout(() => {
       CLoseModel();
+      setActiveStep(0);
       dispatch(ResetAddRecipeTemplate());
     }, [5001]);
   };
@@ -939,11 +974,13 @@ const TagSelection = () => {
     }
     return "";
   };
-
-  const validateRowNotification = () => {
-    const redColorCount = selectedTagsData.filter((tag) => tag.colors === "#ff0000").length;
+  const ValidationChecked = useSelector((state) => state.RMS.ValidationCount);
+  const validateRowNotification = (updatedTagsData) => {
+    const redColorCount = updatedTagsData.filter(
+      (tag) => tag.colors === "#ff0000"
+    ).length;
+    dispatch(UpdateValidationCount(redColorCount));
     if (redColorCount !== 0) {
-      setValidationChecked(false)
       swal({
         title: "Warning!",
         text: `You have ${redColorCount} pending entries`,
@@ -961,7 +998,6 @@ const TagSelection = () => {
       });
     }
   };
-  
 
   const validateRows = () => {
     const updatedTagsData = selectedTagsData.map((tag) => {
@@ -977,7 +1013,11 @@ const TagSelection = () => {
             !tag.Maximumvalue ||
             !tag.MinimumValue;
         } else if (tag.controlType.value === 2) {
-          hasEmptyProperties = !tag.DropText || !tag.DropValue;
+          // Check if fields array is present and has at least one item with DropText and DropValue
+          hasEmptyProperties =
+            !tag.fields ||
+            tag.fields.length === 0 ||
+            !tag.fields.every((field) => field.DropText && field.Dropvalue);
         } else if (tag.controlType.value === 3) {
           hasEmptyProperties =
             !tag.TrueText ||
@@ -992,10 +1032,12 @@ const TagSelection = () => {
         colors: hasEmptyProperties ? "#ff0000" : tag.colors,
       };
     });
-    validateRowNotification();
+
+    validateRowNotification(updatedTagsData);
     setSelectedTagsData(updatedTagsData);
   };
 
+  console.log(JSON.stringify(selectedTagsData, "selectedTagsData123"));
   const SourceTemplateName = useSelector((state) => state.RMS.TemplateNme);
   const SelectedRowProperties = useSelector(
     (state) => state.RMS.SelectedRowProperties
@@ -1230,6 +1272,7 @@ const TagSelection = () => {
                     value={values.Ccno}
                     onChange={handleChange}
                     onBlur={handleBlurForSelect("Ccno")}
+                    onKeyUp={handleBlurForSelect("Ccno")}
                   />
                   {errors.Ccno && touched.Ccno && (
                     <div
@@ -1299,7 +1342,7 @@ const TagSelection = () => {
             </Box>
           )}
           {/* Control  */}
-          {ActiveStep == 1  ? (
+          {ActiveStep == 1 ? (
             <Box>
               <Box>
                 <Box display="flex" alignItems="baseline" gap={10}>
@@ -1375,7 +1418,6 @@ const TagSelection = () => {
                             justifyContent: "flex-end",
                           }}
                         >
-                         
                           <Button
                             style={{ margin: "10px" }}
                             onClick={() => {
@@ -1802,9 +1844,7 @@ const TagSelection = () => {
                           >
                             Back
                           </Button>
-                         
 
-                         
                           <Button
                             style={{ margin: "10px" }}
                             onClick={() => {
@@ -1823,7 +1863,7 @@ const TagSelection = () => {
           ) : (
             ""
           )}
-           { ActiveStep === 2 ? (
+          {ActiveStep === 2 ? (
             <Box>
               <Box>
                 <Box display="flex" alignItems="baseline" gap={10}>
@@ -1923,13 +1963,13 @@ const TagSelection = () => {
                     <Box>
                       <Box display="flex" gap="10px">
                         <div style={{ height: 350, width: TableWidth }}>
-                        <DataGrid
-                          rows={selectedTagsData}
-                          pageSize={5}
-                          getRowId={getRowId}
-                          onRowClick={handleRowClick}
-                          columns={controlColumns}
-                          getRowClassName={getRowClassName}
+                          <DataGrid
+                            rows={selectedTagsData}
+                            pageSize={5}
+                            getRowId={getRowId}
+                            onRowClick={handleRowClick}
+                            columns={controlColumns}
+                            getRowClassName={getRowClassName}
                           />
                         </div>
                         {PropertiesShow && (
@@ -1975,7 +2015,6 @@ const TagSelection = () => {
                                             maxLength={30}
                                             readOnly
                                           />
-                                         
                                         </Form.Group>
                                         <Form.Group as={Row}>
                                           <Form.Label className="lblHdrclass required">
@@ -1994,7 +2033,6 @@ const TagSelection = () => {
                                             max={30}
                                             readOnly
                                           />
-                                        
                                         </Form.Group>
                                         <Form.Group as={Row}>
                                           <Form.Label className="lblHdrclass required">
@@ -2012,7 +2050,6 @@ const TagSelection = () => {
                                             maxLength={30}
                                             readOnly
                                           />
-                                         
                                         </Form.Group>
                                         <Form.Group as={Row}>
                                           <Form.Label className="lblHdrclass required">
@@ -2030,7 +2067,6 @@ const TagSelection = () => {
                                             maxLength={30}
                                             readOnly
                                           />
-                                          
                                         </Form.Group>
                                       </>
                                     )}
@@ -2038,7 +2074,7 @@ const TagSelection = () => {
                                   {ControlTypeValue &&
                                     ControlTypeValue === 2 && (
                                       <div>
-                                        {fields.map((field, index) => (
+                                        {fields?.map((field, index) => (
                                           <Box
                                             display="flex"
                                             justifyContent="space-between"
@@ -2132,7 +2168,6 @@ const TagSelection = () => {
                                               maxLength={30}
                                               readOnly
                                             />
-                                           
                                           </Form.Group>{" "}
                                           <Form.Group as={Row}>
                                             <Form.Label className="lblHdrclass required">
@@ -2151,7 +2186,6 @@ const TagSelection = () => {
                                               maxLength={30}
                                               readOnly
                                             />
-                                           
                                           </Form.Group>
                                         </Box>
                                         <Box
@@ -2177,7 +2211,6 @@ const TagSelection = () => {
                                               maxLength={30}
                                               readOnly
                                             />
-                                           
                                           </Form.Group>{" "}
                                           <Form.Group as={Row}>
                                             <Form.Label className="lblHdrclass required">
@@ -2196,7 +2229,6 @@ const TagSelection = () => {
                                               maxLength={30}
                                               readOnly
                                             />
-                                            
                                           </Form.Group>
                                         </Box>
                                       </>
@@ -2216,7 +2248,10 @@ const TagSelection = () => {
                               backgroundColor: "Red",
                               margin: "10px",
                             }}
-                            onClick={() => setActiveStep(1)}
+                            onClick={() => {
+                              setActiveStep(1);
+                              dispatch(UpdateValidationCount(1));
+                            }}
                           >
                             Back
                           </Button>
@@ -2233,9 +2268,11 @@ const TagSelection = () => {
                           </Button>
 
                           <Button
-                            disabled={ValidationChecked}
+                            disabled={ValidationChecked != 0}
                             style={{ margin: "10px" }}
-                            onClick={() => setActiveStep(5)}
+                            onClick={() => {
+                              SaveStep();
+                              setActiveStep(5)}}
                           >
                             Skip Review{" "}
                           </Button>
@@ -2244,7 +2281,7 @@ const TagSelection = () => {
                             onClick={() => {
                               setActiveStep(3);
                             }}
-                            disabled={ValidationChecked}
+                            disabled={ValidationChecked != 0}
                           >
                             Next
                           </Button>
@@ -2259,7 +2296,6 @@ const TagSelection = () => {
             ""
           )}
 
-
           {/* Group */}
           {ActiveStep === 3 && (
             <Box>
@@ -2273,7 +2309,7 @@ const TagSelection = () => {
                     <Select
                       placeholder="Select Source"
                       styles={colourStyles}
-                      defaultValue={selectedSource}
+                      defaultValue={values.Source}
                       isDisabled
                     />
                   </Form.Group>
@@ -2285,7 +2321,7 @@ const TagSelection = () => {
                     <Select
                       placeholder="Select Equipment"
                       styles={colourStyles}
-                      defaultValue={selectedEquipment}
+                      defaultValue={values.equipments}
                       isDisabled
                     />
                   </Form.Group>
@@ -2435,7 +2471,6 @@ const TagSelection = () => {
                                             maxLength={30}
                                             readOnly
                                           />
-                                         
                                         </Form.Group>
                                         <Form.Group as={Row}>
                                           <Form.Label className="lblHdrclass required">
@@ -2454,7 +2489,6 @@ const TagSelection = () => {
                                             max={30}
                                             readOnly
                                           />
-                                        
                                         </Form.Group>
                                         <Form.Group as={Row}>
                                           <Form.Label className="lblHdrclass required">
@@ -2472,7 +2506,6 @@ const TagSelection = () => {
                                             maxLength={30}
                                             readOnly
                                           />
-                                         
                                         </Form.Group>
                                         <Form.Group as={Row}>
                                           <Form.Label className="lblHdrclass required">
@@ -2490,7 +2523,6 @@ const TagSelection = () => {
                                             maxLength={30}
                                             readOnly
                                           />
-                                          
                                         </Form.Group>
                                       </>
                                     )}
@@ -2498,7 +2530,7 @@ const TagSelection = () => {
                                   {ControlTypeValue &&
                                     ControlTypeValue === 2 && (
                                       <div>
-                                        {fields.map((field, index) => (
+                                        {fields?.map((field, index) => (
                                           <Box
                                             display="flex"
                                             justifyContent="space-between"
@@ -2592,7 +2624,6 @@ const TagSelection = () => {
                                               maxLength={30}
                                               readOnly
                                             />
-                                           
                                           </Form.Group>{" "}
                                           <Form.Group as={Row}>
                                             <Form.Label className="lblHdrclass required">
@@ -2611,7 +2642,6 @@ const TagSelection = () => {
                                               maxLength={30}
                                               readOnly
                                             />
-                                           
                                           </Form.Group>
                                         </Box>
                                         <Box
@@ -2637,7 +2667,6 @@ const TagSelection = () => {
                                               maxLength={30}
                                               readOnly
                                             />
-                                           
                                           </Form.Group>{" "}
                                           <Form.Group as={Row}>
                                             <Form.Label className="lblHdrclass required">
@@ -2656,7 +2685,6 @@ const TagSelection = () => {
                                               maxLength={30}
                                               readOnly
                                             />
-                                            
                                           </Form.Group>
                                         </Box>
                                       </>
@@ -2717,7 +2745,7 @@ const TagSelection = () => {
                     // onChange={this.SamplingMethodhandleChange}
                     placeholder="Select Source"
                     styles={colourStyles}
-                    defaultValue={selectedSource}
+                    defaultValue={values.Source}
                     isDisabled
                   />
                 </Form.Group>
@@ -2731,7 +2759,7 @@ const TagSelection = () => {
                     // onChange={this.SamplingMethodhandleChange}
                     placeholder="Select Equipment"
                     styles={colourStyles}
-                    defaultValue={selectedEquipment}
+                    defaultValue={values.equipments}
                     isDisabled
                   />
                 </Form.Group>

@@ -1,5 +1,6 @@
 import { Create, Description } from "@mui/icons-material";
 import { createSlice } from "@reduxjs/toolkit";
+import { Validation } from "devextreme-react/cjs/gantt";
 
 const initialState = {
   TemplateNme: "",
@@ -9,6 +10,7 @@ const initialState = {
   CreateSetone: {},
   RecipeManagerparamValue: {},
   TemplateId: "",
+  ValidationCount:0,
   EditRowData: [],
   PropertyRowData: [],
   SelectedRowProperties: [],
@@ -140,6 +142,10 @@ const RecipeSlice = createSlice({
     UpdateRecipe: (state, action) => {
       state.RecipeTest.recipe = action.payload;
     },
+    UpdateValidationCount: (state, action) => {
+      state.ValidationCount = action.payload;
+    },
+    
     ResetRecipeTest: (state) => {
       state.RecipeTest = {
         equipment: "",
@@ -164,6 +170,7 @@ const RecipeSlice = createSlice({
       state.TableName = initialState.TableName;
       state.ActionName = initialState.ActionName;
       state.RecipeTemplate = initialState.RecipeTemplate;
+      state.ValidationCount =initialState.ValidationCount
     },
   },
    
@@ -194,6 +201,7 @@ export const {
   UpdateControlTypes,
   UpdateProduct,
   UpdateAMBR,
+  UpdateValidationCount,
   ResetRecipeTest,
   ResetAddRecipeTemplate
 } = RecipeSlice.actions;
