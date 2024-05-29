@@ -105,8 +105,8 @@ const apiResponse = {
         Description: "Measure speed",
         UnitofMeasure: "RPM",
         Minimumvalue: "100",
-        Maximumvalue: "1000"
-      }
+        Maximumvalue: "1000",
+      },
     },
     {
       TagName: "Temperature",
@@ -119,9 +119,9 @@ const apiResponse = {
         Description: "Measure temperature",
         UnitofMeasure: "°C",
         Minimumvalue: "0",
-        Maximumvalue: "1000"
-      }
-    }
+        Maximumvalue: "1000",
+      },
+    },
   ],
   "Group 2": [
     {
@@ -135,8 +135,8 @@ const apiResponse = {
         Description: "Measure pressure",
         UnitofMeasure: "psi",
         Minimumvalue: "0",
-        Maximumvalue: "50"
-      }
+        Maximumvalue: "50",
+      },
     },
     {
       TagName: "Flow",
@@ -149,16 +149,18 @@ const apiResponse = {
         Description: "Measure flow rate",
         UnitofMeasure: "L/min",
         Minimumvalue: "0",
-        Maximumvalue: "10"
-      }
-    }
-  ]
+        Maximumvalue: "10",
+      },
+    },
+  ],
 };
 const TagSelection = () => {
   const theme = useTheme();
   const colors = tokens(theme.palette.mode);
   const [ActiveStep, setActiveStep] = useState(0);
   const [searchTerm, setSearchTerm] = useState("");
+  const [GroupsearchTerm, setGroupsearchTerm] = useState("");
+
   const [isChecked, setIsChecked] = useState(false);
   const [GroupChecked, setGroupChecked] = useState(false);
   const [tagSelection, SettagSelction] = useState(false);
@@ -731,9 +733,12 @@ const TagSelection = () => {
   let filteredRows = [];
   if (TagRowData) {
     filteredRows = TagRowData.filter((row) =>
-      row.TagName.toLowerCase().includes(searchTerm.toLowerCase())
+      row.TagName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      row.TagAddress.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      row.TagId.toString().includes(searchTerm)
     );
   }
+  
 
   // Source
   const { error: Sourceerror, data: SourceData } = UseApi(
@@ -1019,7 +1024,14 @@ const TagSelection = () => {
   }, [ActiveStep]);
 
   const CLoseModel = () => {
+    setTouched({
+      TemplateName: false,
+      Source: false,
+      equipments: false,
+      Ccno: false,
+    });
     setValues(initialValues);
+    setErrors(errors)
     setTemplateShow(false);
     setSelectedTagsData([]);
     setAddGroup(0);
@@ -1115,11 +1127,36 @@ const TagSelection = () => {
     setSelectedTagsData(updatedTagsData);
   };
 
-  console.log(JSON.stringify(selectedTagsData, "selectedTagsData123"));
+ 
   const SourceTemplateName = useSelector((state) => state.RMS.TemplateNme);
   const SelectedRowProperties = useSelector(
     (state) => state.RMS.SelectedRowProperties
   );
+
+
+  // Review page Funtionalities 
+  const filterResults = () => {
+    const term = GroupsearchTerm.toLowerCase();
+    const filteredGroups = {};
+
+    Object.keys(apiResponse).forEach(group => {
+      const items = apiResponse[group].filter(item =>
+        group.toLowerCase().includes(term) ||
+        item.TagName.toLowerCase().includes(term) ||
+        item.TagAddress.toLowerCase().includes(term)
+      );
+
+      if (items.length > 0) {
+        filteredGroups[group] = items;
+      }
+    });
+
+    return filteredGroups;
+  };
+
+  const filteredData = filterResults();
+
+
   console.log(SelectedRowProperties, "SelectedRowProperties");
   console.log(values, "values");
   return (
@@ -1127,7 +1164,7 @@ const TagSelection = () => {
       {TemplateShow ? (
         <Box style={{ display: "flex", marginTop: "-7%", marginLeft: "22%" }}>
           <Header subtitle="Template Name :" />{" "}
-          <Header subtitle={SourceTemplateName} />{" "}
+          <Header subtitle={values.TemplateName} />{" "}
           <ModeEditOutlineIcon onClick={() => setTemplateShow(false)} />
         </Box>
       ) : (
@@ -1150,7 +1187,7 @@ const TagSelection = () => {
               onKeyUp={handleBlurForSelect("TemplateName")}
               onBlur={handleBlurForSelect("TemplateName")}
             />
-            {errors.TemplateName && touched.TemplateName && (
+            { errors.TemplateName && touched.TemplateName && (
               <div
                 style={{
                   color: "red",
@@ -2881,48 +2918,62 @@ const TagSelection = () => {
           {/* Review */}
           {ActiveStep === 4 && (
             <Box marginTop="20px">
+              <Box
+                display="flex"
+                alignItems="baseline"
+                gap={10}
+                marginBottom="20px"
+              >
+                <Form.Group as={Row}>
+                  <Form.Label className="lblHdrclass required">
+                    Source
+                  </Form.Label>
+
+                  <Select
+                    // options={this.state.SamMethodOptions}
+                    // onChange={this.SamplingMethodhandleChange}
+                    placeholder="Select Source"
+                    styles={colourStyles}
+                    defaultValue={values.Source}
+                    isDisabled
+                  />
+                </Form.Group>
+                <Form.Group as={Row}>
+                  <Form.Label className="lblHdrclass required">
+                    Equipment
+                  </Form.Label>
+
+                  <Select
+                    // options={this.state.SamMethodOptions}
+                    // onChange={this.SamplingMethodhandleChange}
+                    placeholder="Select Equipment"
+                    styles={colourStyles}
+                    defaultValue={values.equipments}
+                    isDisabled
+                  />
+                </Form.Group>
+                <Box position="absolute"
+                marginTop="25px"
+                marginLeft="40%"
+                >
+             <Form.Control
+                    type="text"
+                    name="GroupsearchTerm"
+                    autoComplete="off"
+                    maxLength={30}
+                    placeholder="Search"
+                    width="15%"
+                    value={GroupsearchTerm}
+                    onChange={(e) => setGroupsearchTerm(e.target.value)}
+                  ></Form.Control>
+             </Box>
               
-
+              </Box>
             
-                <Box
-                    display="flex"
-                    alignItems="baseline"
-                    gap={10}
-                    marginBottom="20px"
-                  >
-                    <Form.Group as={Row}>
-                      <Form.Label className="lblHdrclass required">
-                        Source
-                      </Form.Label>
+                 
+             
+              <ReviewGrouping apiResponse={filteredData} />
 
-                      <Select
-                        // options={this.state.SamMethodOptions}
-                        // onChange={this.SamplingMethodhandleChange}
-                        placeholder="Select Source"
-                        styles={colourStyles}
-                        defaultValue={values.Source}
-                        isDisabled
-                      />
-                    </Form.Group>
-                    <Form.Group as={Row}>
-                      <Form.Label className="lblHdrclass required">
-                        Equipment
-                      </Form.Label>
-
-                      <Select
-                        // options={this.state.SamMethodOptions}
-                        // onChange={this.SamplingMethodhandleChange}
-                        placeholder="Select Equipment"
-                        styles={colourStyles}
-                        defaultValue={values.equipments}
-                        isDisabled
-                      />
-                    </Form.Group>
-
-                   
-                  </Box>
-                <ReviewGrouping apiResponse={apiResponse} />
-               
               <Box>
                 <ButtonToolbar
                   style={{ marginLeft: "-8px", justifyContent: "flex-end" }}
