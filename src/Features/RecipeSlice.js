@@ -191,6 +191,7 @@ const RecipeSlice = createSlice({
       state.GroupingRowData=initialState.GroupingRowData;
       state.GroupNames=initialState.GroupNames
       state.AddGroupCount=initialState.AddGroupCount;
+      state.SoureceStepValues=initialState.SoureceStepValues
     },
   },
    
