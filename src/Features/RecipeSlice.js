@@ -13,7 +13,7 @@ const initialState = {
   CreateSetone: {},
   RecipeManagerparamValue: {},
   TemplateId: "",
-  ValidationCount:0,
+  ValidationCount:1,
   EditRowData: [],
   PropertyRowData: [],
   SelectedRowProperties: [],

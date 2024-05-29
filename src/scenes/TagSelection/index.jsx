@@ -46,6 +46,7 @@ import useApiPost from "../../CustomComponents/UseApiPost";
 import GroupRowDrag from "./GroupRowDrag";
 import FormatListNumberedIcon from "@mui/icons-material/FormatListNumbered";
 import { Width } from "devextreme-react/cjs/chart";
+import ReviewGrouping from "./ReviewGrouping";
 const useStyles = makeStyles({
   completedIcon: {
     color: "green !important",
@@ -91,7 +92,68 @@ const initialValues = {
   Description: "",
   AgreetoTerms: false,
 };
-
+const apiResponse = {
+  "Group 1": [
+    {
+      TagName: "Speed",
+      TagAddress: "T001",
+      type: "dropdown",
+      name: "BlenderSpeed",
+      options: ["Low", "Medium", "High"],
+      ParamValue: "Medium",
+      values: {
+        Description: "Measure speed",
+        UnitofMeasure: "RPM",
+        Minimumvalue: "100",
+        Maximumvalue: "1000"
+      }
+    },
+    {
+      TagName: "Temperature",
+      TagAddress: "T002",
+      type: "text",
+      name: "TemperatureControl",
+      options: "",
+      ParamValue: "450",
+      values: {
+        Description: "Measure temperature",
+        UnitofMeasure: "°C",
+        Minimumvalue: "0",
+        Maximumvalue: "1000"
+      }
+    }
+  ],
+  "Group 2": [
+    {
+      TagName: "Pressure",
+      TagAddress: "T003",
+      type: "text",
+      name: "PressureSensor",
+      options: "",
+      ParamValue: "25",
+      values: {
+        Description: "Measure pressure",
+        UnitofMeasure: "psi",
+        Minimumvalue: "0",
+        Maximumvalue: "50"
+      }
+    },
+    {
+      TagName: "Flow",
+      TagAddress: "T004",
+      type: "dropdown",
+      name: "FlowRate",
+      options: ["Low", "Medium", "High"],
+      ParamValue: "5",
+      values: {
+        Description: "Measure flow rate",
+        UnitofMeasure: "L/min",
+        Minimumvalue: "0",
+        Maximumvalue: "10"
+      }
+    }
+  ]
+};
 const TagSelection = () => {
   const theme = useTheme();
   const colors = tokens(theme.palette.mode);
@@ -500,7 +562,7 @@ const TagSelection = () => {
         console.log("Validation errors:", errors);
       }
     });
-    dispatch(AddSoureceStepValues(values))
+    dispatch(AddSoureceStepValues(values));
   };
   const handleControlSubmit = (event) => {
     event.preventDefault();
@@ -846,7 +908,7 @@ const TagSelection = () => {
     setSelectedTagsData(uniqueData);
     SettagSelction(false);
     dispatch(UpdateSelectedTags(uniqueData));
-    dispatch(AddGroupingRowData(uniqueData))
+    dispatch(AddGroupingRowData(uniqueData));
   };
   const handleDeleteRow = (tagId) => {
     const updatedData = selectedTagsData.filter((row) => row.TagId !== tagId);
@@ -945,17 +1007,16 @@ const TagSelection = () => {
       }
     });
   };
-  const SoureceStepValues = useSelector((state)=>state.RMS.SoureceStepValues)
-  console.log(SoureceStepValues,"SoureceStepValues");
-useEffect(()=>{
-  setValues({
-    TemplateName:SoureceStepValues.TemplateName,
-    Source:SoureceStepValues.Source,
-    equipments:SoureceStepValues.equipments,
-    Ccno:SoureceStepValues.Ccno,
-
-  });
-},[ActiveStep])
+  const SoureceStepValues = useSelector((state) => state.RMS.SoureceStepValues);
+  console.log(SoureceStepValues, "SoureceStepValues");
+  useEffect(() => {
+    setValues({
+      TemplateName: SoureceStepValues.TemplateName,
+      Source: SoureceStepValues.Source,
+      equipments: SoureceStepValues.equipments,
+      Ccno: SoureceStepValues.Ccno,
+    });
+  }, [ActiveStep]);
 
   const CLoseModel = () => {
     setValues(initialValues);
@@ -2444,26 +2505,25 @@ useEffect(()=>{
                       <ViewCozyIcon style={{ marginTop: "5px" }} />
                     </Box>
                     {GroupChecked && (
-                    <Button
-                      variant="success"
-                      onClick={() => {
-                        setAddGroup(AddGroup + 1);
-                        dispatch(AddAddGroupCount(AddGroup));
-                      }}
-                      style={{
-                        position: "absolute",
-                        width: "100px",
-                        height: "35px",
-                        alignItems: "center",
-                        marginRight: "15%",
-                       
-                      }}
-                    >
-                      Add group
-                    </Button>
-                  )}
+                      <Button
+                        variant="success"
+                        onClick={() => {
+                          setAddGroup(AddGroup + 1);
+                          dispatch(AddAddGroupCount(AddGroup));
+                        }}
+                        style={{
+                          position: "absolute",
+                          width: "100px",
+                          height: "35px",
+                          alignItems: "center",
+                          marginRight: "15%",
+                        }}
+                      >
+                        Add group
+                      </Button>
+                    )}
                   </Box>
-                 
+
                   {GroupChecked ? (
                     <>
                       <Box
@@ -2821,80 +2881,48 @@ useEffect(()=>{
           {/* Review */}
           {ActiveStep === 4 && (
             <Box marginTop="20px">
-              <Box
-                display="flex"
-                alignItems="baseline"
-                gap={10}
-                marginBottom="20px"
-              >
-                <Form.Group as={Row}>
-                  <Form.Label className="lblHdrclass required">
-                    Source
-                  </Form.Label>
+              
 
-                  <Select
-                    // options={this.state.SamMethodOptions}
-                    // onChange={this.SamplingMethodhandleChange}
-                    placeholder="Select Source"
-                    styles={colourStyles}
-                    defaultValue={values.Source}
-                    isDisabled
-                  />
-                </Form.Group>
-                <Form.Group as={Row}>
-                  <Form.Label className="lblHdrclass required">
-                    Equipment
-                  </Form.Label>
+            
+                <Box
+                    display="flex"
+                    alignItems="baseline"
+                    gap={10}
+                    marginBottom="20px"
+                  >
+                    <Form.Group as={Row}>
+                      <Form.Label className="lblHdrclass required">
+                        Source
+                      </Form.Label>
 
-                  <Select
-                    // options={this.state.SamMethodOptions}
-                    // onChange={this.SamplingMethodhandleChange}
-                    placeholder="Select Equipment"
-                    styles={colourStyles}
-                    defaultValue={values.equipments}
-                    isDisabled
-                  />
-                </Form.Group>
-                {/* <Box
-                  display="flex"
-                  justifyContent="end"
-                  marginRight="32%"
-                  width="1000px"
-                  position="absolute"
-                  marginTop="35px"
-                >
-                  <Header
-                    subtitle="List View"
-                    style={{ margin: "0 10px 0 10px" }}
-                  />
-                  <Form.Check
-                    type="switch"
-                    style={{ margin: "7px" }}
-                    id="custom-switch"
-                    checked={isChecked}
-                    onChange={handleChange}
-                  />
+                      <Select
+                        // options={this.state.SamMethodOptions}
+                        // onChange={this.SamplingMethodhandleChange}
+                        placeholder="Select Source"
+                        styles={colourStyles}
+                        defaultValue={values.Source}
+                        isDisabled
+                      />
+                    </Form.Group>
+                    <Form.Group as={Row}>
+                      <Form.Label className="lblHdrclass required">
+                        Equipment
+                      </Form.Label>
 
-                  <Header
-                    subtitle="Detail View"
-                    style={{ margin: "0 10px 0 10px" }}
-                  />
-                </Box> */}
-              </Box>
-              <Box className="ScrollContainer3">
-                {selectedTagsData.map((Row) => {
-                  const BgColor = Row.colors ? Row.colors : "red";
-                  return (
-                    <DeatilView
-                      BgColor={BgColor}
-                      TagId={Row.TagId}
-                      data={Row}
-                      field={Row.fields}
-                      Review={true}
-                    />
-                  );
-                })}
-              </Box>
+                      <Select
+                        // options={this.state.SamMethodOptions}
+                        // onChange={this.SamplingMethodhandleChange}
+                        placeholder="Select Equipment"
+                        styles={colourStyles}
+                        defaultValue={values.equipments}
+                        isDisabled
+                      />
+                    </Form.Group>
+
+                   
+                  </Box>
+                <ReviewGrouping apiResponse={apiResponse} />
+               
               <Box>
                 <ButtonToolbar
                   style={{ marginLeft: "-8px", justifyContent: "flex-end" }}
