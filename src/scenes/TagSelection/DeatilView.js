@@ -22,7 +22,7 @@ const colourStyles = {
   },
 };
 
-function DeatilView({ field,BgColor, TagId, data, Review }) {
+function DeatilView({ field,BgColor, TagId, data, Review,ChangeBackGroungColor }) {
   console.log(field, "dataProp");
   const SelectedRowProperties = useSelector(
     (state) => state.RMS.SelectedRowProperties
@@ -52,7 +52,7 @@ function DeatilView({ field,BgColor, TagId, data, Review }) {
   console.log(SelectedRowProperties, "SelectedRowProperties");
   const [errors, setErrors] = useState({});
   const [fields, setFields] = useState(field ||[{ DropText: '', Dropvalue: '' }] );
-
+const [backgroundColor,SetbackgroundColor]=useState(BgColor)
   const handleAddField = () => {
     setFields([...fields, { DropText: "", Dropvalue: "" }]);
   };
@@ -119,7 +119,7 @@ function DeatilView({ field,BgColor, TagId, data, Review }) {
 
     // Determine the color based on whether all field values are non-empty
     const color = areAllValuesNotEmpty(newFields) ? "#70d8bd" : "#ff0000";
-
+    
     // Update selectedTagsData with the updated fields and color
     const updatedPropertyData = selectedTagsData.map((tag) => {
       if (tag.TagId === TagId) {
@@ -137,6 +137,7 @@ function DeatilView({ field,BgColor, TagId, data, Review }) {
     setSelectedTagsData(updatedPropertyData);
     dispatch(AddPropertyRowData(updatedPropertyData));
     dispatch(AddSelectedRowProperties(updatedPropertyData));
+    SetbackgroundColor(color)
     console.log(updatedPropertyData, "updatedPropertyData");
   };
 
@@ -251,7 +252,7 @@ function DeatilView({ field,BgColor, TagId, data, Review }) {
   };
   const ValidateTrueValues = () => {
     let errorMsg = "";
-    const textpattern = /^[0-9]([0-9\s-_]*[0-9])?$/;
+    const textpattern = /^[0-1]$/;
     if (!values.TrueValues) {
       errorMsg = "Please enter True value.";
     } else if (!textpattern.test(values.TrueValues)) {
@@ -271,14 +272,21 @@ function DeatilView({ field,BgColor, TagId, data, Review }) {
   };
   const ValidateFalseValues = () => {
     let errorMsg = "";
-    const textpattern = /^[0-9]([0-9\s-_]*[0-9])?$/;
-    if (!values.FalseValues) {
+    const textpattern = /^[0-1]$/;
+  
+    if (!values.FalseValues && values.FalseValues !== 0) {
       errorMsg = "Please enter False text.";
     } else if (!textpattern.test(values.FalseValues)) {
-      errorMsg = "Allow only numbers.";
+      errorMsg = "Allow only numbers 0 or 1.";
+    } else if (values.TrueValues == 1 && values.FalseValues != 0) {
+      errorMsg = "When TrueValues is 1, FalseValues must be 0.";
+    } else if (values.TrueValues == 0 && values.FalseValues != 1) {
+      errorMsg = "When TrueValues is 0, FalseValues must be 1.";
     }
+  
     return errorMsg;
   };
+  
 
   const handleSourceValidate = (e) => {
     const { name } = e.target;
@@ -397,10 +405,13 @@ function DeatilView({ field,BgColor, TagId, data, Review }) {
 
       // Dispatch action with the updated data
       dispatch(AddSelectedRowProperties(PropertyData));
-
+      SetbackgroundColor(color)
       // Log the updated data if needed
       console.log(PropertyData, "Updated selectedTagsData");
+     
     }
+
+
   };
 
   // Sample helper function to check if all values are not empty
@@ -467,7 +478,7 @@ function DeatilView({ field,BgColor, TagId, data, Review }) {
   console.log(SelectedRowProperties, "SelectedRowProperties");
   return (
     <Box
-      backgroundColor={BgColor}
+      backgroundColor={backgroundColor}
       border="1px solid white "
       padding="20px"
       borderRadius="15px"

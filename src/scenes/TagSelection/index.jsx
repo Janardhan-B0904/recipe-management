@@ -800,6 +800,7 @@ const TagSelection = () => {
 
       // Reset the values object
       setValues({
+        TemplateName:values.TemplateName,
         UnitofMeasure: "",
         DecimalPlaces: "",
         Maximumvalue: "",
@@ -868,6 +869,15 @@ const TagSelection = () => {
       SettagSelction(true);
     }
   };
+
+const  ListCheckhandleChange = () => {
+   
+      setIsChecked(false);
+      
+      setPropertiesShow(false);
+      setSelectedTagsData(SelectedRowProperties);
+   
+  };
   const CheckhandleChange = () => {
     if (ControlTypeValue) {
       setIsChecked(true);
@@ -885,7 +895,10 @@ const TagSelection = () => {
       });
     }
   };
-
+const ChangeBackGroungColor =()=>{
+ 
+  setSelectedTagsData(SelectedRowProperties);
+}
   const GroupCheckhandleChange = () => {
     setGroupChecked(!GroupChecked);
     setControlTypeValue(1);
@@ -928,6 +941,7 @@ const TagSelection = () => {
   const handleRowClick = (params) => {
     const rowData = params.row;
     setValues({
+      TemplateName:values.TemplateName,
       DecimalPlaces: rowData.DecimalPlaces,
       UnitofMeasure: rowData.UnitofMeasure,
       Maximumvalue: rowData.Maximumvalue,
@@ -938,6 +952,18 @@ const TagSelection = () => {
       TrueValues: rowData.TrueValues,
       FalseText: rowData.FalseText,
       FalseValues: rowData.FalseValues,
+    });
+    setTouched({
+      DecimalPlaces: false,
+      UnitofMeasure: false,
+      Maximumvalue: false,
+      MinimumValue: false,
+      DropText: false,
+      DropValue: false,
+      TrueText: false,
+      TrueValues:false,
+      FalseText: false,
+      FalseValues: false,
     });
     setControlTypeValue(rowData.controlType.value);
     setPropertiesShow(true);
@@ -1498,7 +1524,7 @@ const TagSelection = () => {
                   >
                     <Box
                       display="flex"
-                      onClick={() => setIsChecked(false)}
+                      onClick={ListCheckhandleChange}
                       style={{
                         width: "100px",
                         height: "35px",
@@ -1538,6 +1564,7 @@ const TagSelection = () => {
                               TagId={Row.TagId}
                               data={Row}
                               field={Row.fields}
+                              ChangeBackGroungColor={ChangeBackGroungColor}
                             />
                           );
                         })}

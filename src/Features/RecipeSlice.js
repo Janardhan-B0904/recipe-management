@@ -8,7 +8,7 @@ const initialState = {
   GroupRowData: [],
   RecipeManagerRowData: [],
   GroupingRowData:[],
-  AddGroupCount:0,
+  AddGroupCount:1,
   GroupNames: {} ,
   CreateSetone: {},
   RecipeManagerparamValue: {},
