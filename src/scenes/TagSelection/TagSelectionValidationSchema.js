@@ -13,9 +13,17 @@ export const TagSelectionValidationSchema = Yup.object().shape({
   MinimumValue: Yup.string()
     .required("Please Enter Minimum value")
     .matches(/^[0-9]+$/, "Allow Only Numbers"),
-  Maximumvalue: Yup.string()
+    Maximumvalue: Yup.string()
     .required("Please Enter Maximum value")
-    .matches(/^[0-9]+$/, "Allow Only Numbers"),
+    .matches(/^[0-9]+$/, "Allow Only Numbers")
+    .test(
+      "is-greater-than-min",
+      "Maximum value must be greater than Minimum value",
+      function(value) {
+        const { MinimumValue } = this.parent;
+        return parseInt(value, 10) > parseInt(MinimumValue, 10);
+      }
+    ),
   DropText: Yup.string().required("Please Enter Text"),
   DropValue: Yup.string()
     .required("Please Enter value")

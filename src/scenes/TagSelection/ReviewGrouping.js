@@ -1,6 +1,6 @@
-import React from "react";
+import React, { useState } from "react";
 import { Box, Typography } from "@mui/material";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { useEffect } from "react";
 import Accordion from "@mui/material/Accordion";
 import AccordionSummary from "@mui/material/AccordionSummary";
@@ -10,35 +10,33 @@ import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
 import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
 import ParamValueInput from "../../CustomComponents/ParamValueInput";
 import { AddRecipeManagerRowData } from "../../Features/RecipeSlice";
+import DeatilView from "./DeatilView";
 
-const ReviewGrouping = ({ apiResponse, isReadOnly, formik }) => {
+const ReviewGrouping = ({ groupedArrays, isReadOnly, formik }) => {
   const dispatch = useDispatch();
-  useEffect(() => {
-    dispatch(AddRecipeManagerRowData(apiResponse));
-  }, [apiResponse]);
-
+ 
+console.log(groupedArrays);
   return (
-    <Box >
-      {Object.entries(apiResponse).map(([group, data]) => (
-        <Box key={group}  border="1px dotted"
-        
-        >
+    <Box>
+      {groupedArrays.map((data, index) => (
+        <Box key={index} border="1px dotted">
           <Accordion>
             <AccordionSummary
               expandIcon={<ArrowDropDownIcon />}
-              aria-controls="panel2-content"
-              id="panel2-header"
+              aria-controls={`panel-${index}-content`}
+              id={`panel-${index}-header`}
             >
-              <h5 style={{ color: "#70d8bd" }}>{group}</h5>
+              <h5 style={{ color: "#70d8bd" }}>{data.groupName}</h5>
             </AccordionSummary>
             <AccordionDetails>
-              {data.map((item, index) => (
-                <ParamValueInput
+              {data.rows.map((Row, rowIndex) => (
+                <DeatilView
+                  key={rowIndex}
                   BgColor="#70d8bd"
-                  key={index}
-                  data={item}
-                  isReadOnly={isReadOnly}
-                  formik={formik}
+                  TagId={Row.TagId}
+                  data={Row}
+                  field={Row.fields}
+                  Review={true}
                 />
               ))}
             </AccordionDetails>
@@ -50,3 +48,6 @@ const ReviewGrouping = ({ apiResponse, isReadOnly, formik }) => {
 };
 
 export default ReviewGrouping;
+
+
+

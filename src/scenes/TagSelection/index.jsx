@@ -541,6 +541,7 @@ const TagSelection = () => {
 
   const handleSourceSubmit = (event) => {
     event.preventDefault();
+    setPropertiesShow(false)
     setTouched({
       TemplateName: true,
       Source: true,
@@ -1162,27 +1163,41 @@ const TagSelection = () => {
   );
 
   // Review page Funtionalities
-  const filterResults = () => {
-    const term = GroupsearchTerm.toLowerCase();
-    const filteredGroups = {};
+  const GroupingRowData = useSelector((state) => state.RMS.GroupingRowData);
+  const groupNames = useSelector((state) => state.RMS.GroupNames);
 
-    Object.keys(apiResponse).forEach((group) => {
-      const items = apiResponse[group].filter(
-        (item) =>
-          group.toLowerCase().includes(term) ||
-          item.TagName.toLowerCase().includes(term) ||
-          item.TagAddress.toLowerCase().includes(term)
-      );
-
-      if (items.length > 0) {
-        filteredGroups[group] = items;
+  // Create an object to store arrays of rows grouped by status, with group names
+  const groupedArrays = Object.entries(GroupingRowData.reduce((acc, row) => {
+    // Check if an array for this status already exists, if not, create one
+    if (!acc[row.Status]) {
+      acc[row.Status] = [];
+    }
+    // Push the row into the corresponding array based on its status
+    acc[row.Status].push(row);
+    return acc;
+  }, {})).map(([status, rows], index) => ({
+    groupName: groupNames[index] || "Ungrouped", // Use "Ungrouped" if groupName is undefined or empty
+    rows
+  }));
+  const filterResults = (searchTerm) => {
+    return groupedArrays.filter(group => {
+      // Check if the group name matches the search term
+      if (group.groupName.toLowerCase().includes(searchTerm.toLowerCase())) {
+        return true;
       }
+      // Check if any row in the group matches the search term
+      return group.rows.some(row => {
+        return (
+          row.TagId.toString().includes(searchTerm) ||
+          row.TagName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          row.TagAddress.toLowerCase().includes(searchTerm.toLowerCase())
+        );
+      });
     });
-
-    return filteredGroups;
   };
-
-  const filteredData = filterResults();
+  
+  // Use the filtered data in your component
+  const filteredData = filterResults(GroupsearchTerm);
 
   console.log(SelectedRowProperties, "SelectedRowProperties");
   console.log(values, "values");
@@ -2012,7 +2027,9 @@ const TagSelection = () => {
                               backgroundColor: "Red",
                               margin: "10px",
                             }}
-                            onClick={() => setActiveStep(0)}
+                            onClick={() => {setActiveStep(0);
+                              setPropertiesShow(false);
+                            }}
                           >
                             Back
                           </Button>
@@ -2021,6 +2038,7 @@ const TagSelection = () => {
                             style={{ margin: "10px" }}
                             onClick={() => {
                               setActiveStep(2);
+                              setPropertiesShow(false);
                             }}
                           >
                             Next
@@ -2141,6 +2159,7 @@ const TagSelection = () => {
                             style={{ margin: "10px" }}
                             onClick={() => {
                               setActiveStep(5);
+                              setPropertiesShow(false);
                             }}
                           >
                             Skip Review{" "}
@@ -2149,6 +2168,7 @@ const TagSelection = () => {
                             style={{ margin: "10px" }}
                             onClick={() => {
                               setActiveStep(3);
+                              setPropertiesShow(false);
                             }}
                           >
                             Next
@@ -2457,6 +2477,7 @@ const TagSelection = () => {
                             onClick={(event) => {
                               handleControlSubmit(event);
                               // Addproperties();
+                              setPropertiesShow(false);
                               setActiveStep(2);
                               validateRows();
                             }}
@@ -2470,6 +2491,7 @@ const TagSelection = () => {
                             onClick={() => {
                               SaveStep();
                               setActiveStep(5);
+                              setPropertiesShow(false);
                             }}
                           >
                             Skip Review{" "}
@@ -2478,6 +2500,7 @@ const TagSelection = () => {
                             style={{ margin: "10px" }}
                             onClick={() => {
                               setActiveStep(3);
+                              setPropertiesShow(false);
                             }}
                             disabled={ValidationChecked != 0}
                           >
@@ -2614,7 +2637,10 @@ const TagSelection = () => {
                               backgroundColor: "Red",
                               margin: "10px",
                             }}
-                            onClick={() => setActiveStep(2)}
+                            onClick={() =>{
+                              setPropertiesShow(false);
+                              setActiveStep(2)
+                            } }
                           >
                             Back
                           </Button>
@@ -2622,6 +2648,7 @@ const TagSelection = () => {
                             style={{ margin: "10px" }}
                             onClick={() => {
                               setActiveStep(4);
+                              setPropertiesShow(false);
                             }}
                           >
                             Next
@@ -2923,7 +2950,9 @@ const TagSelection = () => {
                               backgroundColor: "Red",
                               margin: "10px",
                             }}
-                            onClick={() => setActiveStep(2)}
+                            onClick={() => {setActiveStep(2);
+                              setPropertiesShow(false);
+                            }}
                           >
                             Back
                           </Button>
@@ -2931,6 +2960,7 @@ const TagSelection = () => {
                             style={{ margin: "10px" }}
                             onClick={() => {
                               setActiveStep(4);
+                              setPropertiesShow(false);
                             }}
                           >
                             Next
@@ -2999,7 +3029,7 @@ const TagSelection = () => {
                 </Form.Group>
               </Box>
 
-              <ReviewGrouping apiResponse={filteredData} isReadOnly={true} />
+              <ReviewGrouping groupedArrays={filteredData} isReadOnly={true} />
 
               <Box>
                 <ButtonToolbar
