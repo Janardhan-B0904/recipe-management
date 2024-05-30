@@ -10,6 +10,7 @@ import useApiPut from "../../CustomComponents/UseApiPut";
 import useApiPost from "../../CustomComponents/UseApiPost";
 import swal from "sweetalert";
 import { isValidDate } from "@fullcalendar/core";
+import { ResetAddRecipeManger } from "../../Features/RecipeSlice";
 
 const CreateRecipeForm = ({ setStep }) => {
   const [stepOne, setStepOne] = useState(true);
@@ -82,6 +83,7 @@ console.log(JSON.stringify(values),"values");
 
   const handleExitCreate = () => {
     setStep("main");
+    dispatch(ResetAddRecipeManger())
   }
 
   //Api calls

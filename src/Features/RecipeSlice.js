@@ -193,6 +193,12 @@ const RecipeSlice = createSlice({
       state.AddGroupCount=initialState.AddGroupCount;
       state.SoureceStepValues=initialState.SoureceStepValues
     },
+
+    ResetAddRecipeManger: (state) => {
+
+      state.CreateSetone = initialState.CreateSetone;
+      state.AddRecipeManagerRowData = initialState.AddRecipeManagerRowData;
+    },
   },
    
 
@@ -229,6 +235,7 @@ export const {
     AddGroupingRowData,
     AddGroupName,
     AddSoureceStepValues,
+    ResetAddRecipeManger,
 } = RecipeSlice.actions;
 
   

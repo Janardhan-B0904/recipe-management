@@ -100,7 +100,7 @@ const apiResponse = {
       type: "dropdown",
       name: "BlenderSpeed",
       options: ["Low", "Medium", "High"],
-      ParamValue: "Medium",
+      ParamValue: "High",
       values: {
         Description: "Measure speed",
         UnitofMeasure: "RPM",
@@ -114,7 +114,7 @@ const apiResponse = {
       type: "text",
       name: "TemperatureControl",
       options: "",
-      ParamValue: "450",
+      ParamValue: "451",
       values: {
         Description: "Measure temperature",
         UnitofMeasure: "°C",
@@ -127,10 +127,10 @@ const apiResponse = {
     {
       TagName: "Pressure",
       TagAddress: "T003",
-      type: "text",
+      type: "checkbox",
       name: "PressureSensor",
       options: "",
-      ParamValue: "25",
+      ParamValue: "1",
       values: {
         Description: "Measure pressure",
         UnitofMeasure: "psi",
@@ -144,7 +144,7 @@ const apiResponse = {
       type: "dropdown",
       name: "FlowRate",
       options: ["Low", "Medium", "High"],
-      ParamValue: "5",
+      ParamValue: "Low",
       values: {
         Description: "Measure flow rate",
         UnitofMeasure: "L/min",
@@ -732,13 +732,13 @@ const TagSelection = () => {
 
   let filteredRows = [];
   if (TagRowData) {
-    filteredRows = TagRowData.filter((row) =>
-      row.TagName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      row.TagAddress.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      row.TagId.toString().includes(searchTerm)
+    filteredRows = TagRowData.filter(
+      (row) =>
+        row.TagName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        row.TagAddress.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        row.TagId.toString().includes(searchTerm)
     );
   }
-  
 
   // Source
   const { error: Sourceerror, data: SourceData } = UseApi(
@@ -800,7 +800,9 @@ const TagSelection = () => {
 
       // Reset the values object
       setValues({
-        TemplateName:values.TemplateName,
+        Source: SoureceStepValues.Source,
+      equipments: SoureceStepValues.equipments,
+        TemplateName: values.TemplateName,
         UnitofMeasure: "",
         DecimalPlaces: "",
         Maximumvalue: "",
@@ -870,13 +872,11 @@ const TagSelection = () => {
     }
   };
 
-const  ListCheckhandleChange = () => {
-   
-      setIsChecked(false);
-      
-      setPropertiesShow(false);
-      setSelectedTagsData(SelectedRowProperties);
-   
+  const ListCheckhandleChange = () => {
+    setIsChecked(false);
+
+    setPropertiesShow(false);
+    setSelectedTagsData(SelectedRowProperties);
   };
   const CheckhandleChange = () => {
     if (ControlTypeValue) {
@@ -895,10 +895,9 @@ const  ListCheckhandleChange = () => {
       });
     }
   };
-const ChangeBackGroungColor =()=>{
- 
-  setSelectedTagsData(SelectedRowProperties);
-}
+  const ChangeBackGroungColor = () => {
+    setSelectedTagsData(SelectedRowProperties);
+  };
   const GroupCheckhandleChange = () => {
     setGroupChecked(!GroupChecked);
     setControlTypeValue(1);
@@ -927,6 +926,7 @@ const ChangeBackGroungColor =()=>{
     SettagSelction(false);
     dispatch(UpdateSelectedTags(uniqueData));
     dispatch(AddGroupingRowData(uniqueData));
+   
   };
   const handleDeleteRow = (tagId) => {
     const updatedData = selectedTagsData.filter((row) => row.TagId !== tagId);
@@ -941,7 +941,7 @@ const ChangeBackGroungColor =()=>{
   const handleRowClick = (params) => {
     const rowData = params.row;
     setValues({
-      TemplateName:values.TemplateName,
+      TemplateName: values.TemplateName,
       DecimalPlaces: rowData.DecimalPlaces,
       UnitofMeasure: rowData.UnitofMeasure,
       Maximumvalue: rowData.Maximumvalue,
@@ -952,6 +952,8 @@ const ChangeBackGroungColor =()=>{
       TrueValues: rowData.TrueValues,
       FalseText: rowData.FalseText,
       FalseValues: rowData.FalseValues,
+      Source: SoureceStepValues.Source,
+      equipments: SoureceStepValues.equipments,
     });
     setTouched({
       DecimalPlaces: false,
@@ -961,7 +963,7 @@ const ChangeBackGroungColor =()=>{
       DropText: false,
       DropValue: false,
       TrueText: false,
-      TrueValues:false,
+      TrueValues: false,
       FalseText: false,
       FalseValues: false,
     });
@@ -1057,7 +1059,7 @@ const ChangeBackGroungColor =()=>{
       Ccno: false,
     });
     setValues(initialValues);
-    setErrors(errors)
+    setErrors(errors);
     setTemplateShow(false);
     setSelectedTagsData([]);
     setAddGroup(0);
@@ -1107,9 +1109,9 @@ const ChangeBackGroungColor =()=>{
     } else {
       swal({
         title: "Complete!",
-        text: "All entries are complete",
+        text: "All entries are Validated",
         icon: "success",
-        timer: 5000,
+        timer: 1000,
         buttons: false,
       });
     }
@@ -1151,25 +1153,25 @@ const ChangeBackGroungColor =()=>{
 
     validateRowNotification(updatedTagsData);
     setSelectedTagsData(updatedTagsData);
+    dispatch(AddGroupingRowData(updatedTagsData));
   };
 
- 
   const SourceTemplateName = useSelector((state) => state.RMS.TemplateNme);
   const SelectedRowProperties = useSelector(
     (state) => state.RMS.SelectedRowProperties
   );
 
-
-  // Review page Funtionalities 
+  // Review page Funtionalities
   const filterResults = () => {
     const term = GroupsearchTerm.toLowerCase();
     const filteredGroups = {};
 
-    Object.keys(apiResponse).forEach(group => {
-      const items = apiResponse[group].filter(item =>
-        group.toLowerCase().includes(term) ||
-        item.TagName.toLowerCase().includes(term) ||
-        item.TagAddress.toLowerCase().includes(term)
+    Object.keys(apiResponse).forEach((group) => {
+      const items = apiResponse[group].filter(
+        (item) =>
+          group.toLowerCase().includes(term) ||
+          item.TagName.toLowerCase().includes(term) ||
+          item.TagAddress.toLowerCase().includes(term)
       );
 
       if (items.length > 0) {
@@ -1181,7 +1183,6 @@ const ChangeBackGroungColor =()=>{
   };
 
   const filteredData = filterResults();
-
 
   console.log(SelectedRowProperties, "SelectedRowProperties");
   console.log(values, "values");
@@ -1213,7 +1214,7 @@ const ChangeBackGroungColor =()=>{
               onKeyUp={handleBlurForSelect("TemplateName")}
               onBlur={handleBlurForSelect("TemplateName")}
             />
-            { errors.TemplateName && touched.TemplateName && (
+            {errors.TemplateName && touched.TemplateName && (
               <div
                 style={{
                   color: "red",
@@ -2946,10 +2947,12 @@ const ChangeBackGroungColor =()=>{
           {ActiveStep === 4 && (
             <Box marginTop="20px">
               <Box
-                display="flex"
+                display="grid"
+                gridTemplateColumns="repeat(4, 1fr)"
                 alignItems="baseline"
-                gap={10}
-                marginBottom="20px"
+                gap={5}
+                marginLeft="2%"
+                marginBottom="5px"
               >
                 <Form.Group as={Row}>
                   <Form.Label className="lblHdrclass required">
@@ -2979,11 +2982,11 @@ const ChangeBackGroungColor =()=>{
                     isDisabled
                   />
                 </Form.Group>
-                <Box position="absolute"
-                marginTop="25px"
-                marginLeft="40%"
-                >
-             <Form.Control
+                <Form.Group as={Row}>
+                  <Form.Label className="lblHdrclass required">
+                  </Form.Label>
+
+                  <Form.Control
                     type="text"
                     name="GroupsearchTerm"
                     autoComplete="off"
@@ -2992,14 +2995,11 @@ const ChangeBackGroungColor =()=>{
                     width="15%"
                     value={GroupsearchTerm}
                     onChange={(e) => setGroupsearchTerm(e.target.value)}
-                  ></Form.Control>
-             </Box>
-              
+                  />
+                </Form.Group>
               </Box>
-            
-                 
-             
-              <ReviewGrouping apiResponse={filteredData} />
+
+              <ReviewGrouping apiResponse={filteredData} isReadOnly={true} />
 
               <Box>
                 <ButtonToolbar

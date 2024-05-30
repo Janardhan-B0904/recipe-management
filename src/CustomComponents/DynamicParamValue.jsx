@@ -6,17 +6,19 @@ import { AddRecipeManagerRowData } from "../Features/RecipeSlice";
 
 const DynamicParamValue = ({ data, group, isReadOnly = false }) => {
   const [dropdownValue, setDropdownValue] = useState(null || data?.ParamValue);
-  const [textValue, setTextValue] = useState(data.ParamValue ||data?.ParamValue);
+  const [textValue, setTextValue] = useState(data.ParamValue || data?.ParamValue);
+  const [checkboxValue, setCheckboxValue] = useState(data.ParamValue === "1");
 
   const ApiRecipeData = useSelector((state) => state.RMS.RecipeManagerRowData);
   const dispatch = useDispatch();
-  console.log(data?.ParamValue,"data?.ParamValue");
+  console.log(data?.ParamValue, "data?.ParamValue");
 
   useEffect(() => {
     if (Array.isArray(data.options)) {
       const initialDropdownValue = data.options.find(option => option === data.ParamValue) || null;
       setDropdownValue(initialDropdownValue ? { value: initialDropdownValue, label: initialDropdownValue } : null);
     }
+    setCheckboxValue(data.ParamValue === "1");
   }, [data.options, data.ParamValue]);
 
   const handleDropdownChange = (selectedOption) => {
@@ -27,6 +29,12 @@ const DynamicParamValue = ({ data, group, isReadOnly = false }) => {
   const handleTextChange = (e) => {
     setTextValue(e.target.value);
     updateApiRecipeData(e.target.value);
+  };
+
+  const handleCheckboxChange = (e) => {
+    const newValue = e.target.checked ? "1" : "0";
+    setCheckboxValue(e.target.checked);
+    updateApiRecipeData(newValue);
   };
 
   const updateApiRecipeData = (newValue) => {
@@ -43,7 +51,7 @@ const DynamicParamValue = ({ data, group, isReadOnly = false }) => {
       return acc;
     }, {});
 
-    console.log(JSON.stringify(updatedData), "updatedData"); // Log the updated data for debugging
+    console.log(JSON.stringify(updatedData), "updatedData");
     dispatch(AddRecipeManagerRowData(updatedData));
   };
 
@@ -69,7 +77,7 @@ const DynamicParamValue = ({ data, group, isReadOnly = false }) => {
             Field is required.
           </div>
         ) : null}
-        <Row>
+        {/* <Row>
           <Col>
             <Form.Text className="text-muted">
               Minimum Value: {data.values.Minimumvalue}
@@ -80,7 +88,7 @@ const DynamicParamValue = ({ data, group, isReadOnly = false }) => {
               Maximum Value: {data.values.Maximumvalue}
             </Form.Text>
           </Col>
-        </Row>
+        </Row> */}
       </Col>
     </Form.Group>
   );
@@ -123,10 +131,29 @@ const DynamicParamValue = ({ data, group, isReadOnly = false }) => {
     </Form.Group>
   );
 
+  const renderCheckboxField = () => (
+    <Form.Group as={Row} controlId={data.name}>
+      <Form.Label className="lblHdrclass required">
+        {data.name}
+      </Form.Label>
+      <Col>
+        <Form.Check
+       
+          type="checkbox"
+          label="Check "
+          checked={checkboxValue}
+          onChange={handleCheckboxChange}
+          disabled={isReadOnly}
+        />
+      </Col>
+    </Form.Group>
+  );
+
   return (
     <>
       {data.type === "dropdown" && renderDropdownField()}
       {data.type === "text" && renderTextField()}
+      {data.type === "checkbox" && renderCheckboxField()}
     </>
   );
 };

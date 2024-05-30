@@ -4,7 +4,7 @@ import { Box } from "@mui/material";
 import Select from "react-select";
 import colourStyles from "../../CustomComponents/ColourStyles";
 import GeneralParamValueInput from "../../CustomComponents/GeneralParamValueInput";
-import { Formik, useFormikContext } from "formik";
+import { Formik, useFormik } from "formik";
 import useApiPut from "../../CustomComponents/UseApiPut";
 import UseApi from "../../CustomComponents/UseApi";
 import { useDispatch, useSelector } from "react-redux";
@@ -45,7 +45,7 @@ const apiResponse = {
     {
       TagName: "Pressure",
       TagAddress: "T003",
-      type: "text",
+      type: "checkbox",
       name: "PressureSensor",
       options: "",
       ParamValue: "25",
@@ -72,7 +72,6 @@ const apiResponse = {
     }
   ]
 };
-
 const StepOneComponent = ({ handleNextClick, handleExitCreate, recipeData, editRecipeManager }) => {
   const dispatch = useDispatch();
 
@@ -104,208 +103,228 @@ const StepOneComponent = ({ handleNextClick, handleExitCreate, recipeData, editR
 
   const { archiveRecipeError, archiveRecipeData } = useApiPut("ArchiveRecipe");
 
+  
+  const StepOneCreation = useSelector((state) => state.RMS.CreateSetone);
+  console.log(StepOneCreation, "StepOneCreation12123");
+
+  const initialValues = {
+    Product: editRecipeManager?.Product || [] ,
+    Equipment: editRecipeManager?.Equipment || [],
+    RecipeName: editRecipeManager?.RecipeName || "",
+    Description: editRecipeManager?.Description || "",
+    Template: editRecipeManager?.Template || [],
+    AMBR: editRecipeManager?.AMBR || [],
+    CCNumber: editRecipeManager?.CCNumber || "",
+    isRecipeVisible: editRecipeManager?.isRecipeVisible || false,
+  };
+
+  const {
+    values,
+    errors,
+    touched,
+    handleChange,
+    handleBlur,
+    handleSubmit,
+    setFieldValue,
+    setFieldTouched,
+    setValues,
+  } = useFormik({
+    initialValues: initialValues,
+    validationSchema: RecipeManagerValidationSchema,
+    onSubmit: (values, { setSubmitting }) => {
+      setSubmitting(true);
+      handleNextClick();
+      dispatch(AddCreateSetone(values));
+      setSubmitting(false);
+
+    },
+  });
+ 
+  useEffect(()=>{
+    setValues({
+    Template:StepOneCreation.Template,
+    Description:StepOneCreation. Description,
+    Equipment:StepOneCreation.Equipment,
+    Product:StepOneCreation.Product,
+    RecipeName:StepOneCreation.RecipeName,
+    isRecipeVisible:StepOneCreation.isRecipeVisible,
+    AMBR:StepOneCreation.AMBR,
+    CCNumber:StepOneCreation.CCNumber,
+    });
+
+  },[StepOneCreation ])
+  console.log(StepOneCreation,"StepOneCreation12132");
   return (
-    <Formik
-      initialValues={{
-        Product: editRecipeManager?.Product || [],
-        Equipment: editRecipeManager?.Equipment || [],
-        RecipeName: editRecipeManager?.RecipeName || "",
-        Description: editRecipeManager?.Description || "",
-        Template: editRecipeManager?.Template || [],
-        AMBR: editRecipeManager?.AMBR || [],
-        CCNumber: editRecipeManager?.CCNumber || "",
-        isRecipeVisible: editRecipeManager?.isRecipeVisible || false,
-      }}
-      validationSchema={RecipeManagerValidationSchema}
-      onSubmit={(values, { setSubmitting }) => {
-        setSubmitting(true);
-        handleNextClick();
-        dispatch(AddCreateSetone(values));
-        setSubmitting(false);
-      }}
-    >
-      {({
-        values,
-        errors,
-        touched,
-        handleChange,
-        handleBlur,
-        handleSubmit,
-        setFieldValue,
-        setFieldTouched,
-      }) => (
-        <Form onSubmit={handleSubmit}>
-          <Box className="ScrollContainer">
-            <Box display="grid" gridTemplateColumns="repeat(4, 1fr)" gap={2}>
-              <Form.Group as={Row} controlId="RecipeName">
-                <Form.Label className="lblHdrclass required">Recipe Name</Form.Label>
-                <Form.Control
-                  style={{ marginLeft: "10px", width: "97%" }}
-                  type="text"
-                  name="RecipeName"
-                  placeholder="Enter Recipe Name"
-                  value={values.RecipeName}
-                  onChange={handleChange}
-                  onBlur={handleBlur}
-                  autoComplete="off"
-                />
-                {errors.RecipeName && touched.RecipeName && (
-                  <div style={{ color: "red", paddingBottom: 10, fontWeight: "500" }}>
-                    {errors.RecipeName}
-                  </div>
-                )}
-              </Form.Group>
+    <Form onSubmit={handleSubmit}>
+      <Box className="ScrollContainer">
+        <Box display="grid" gridTemplateColumns="repeat(4, 1fr)" gap={2}>
+          <Form.Group as={Row} controlId="RecipeName">
+            <Form.Label className="lblHdrclass required">Recipe Name</Form.Label>
+            <Form.Control
+              style={{ marginLeft: "10px", width: "97%" }}
+              type="text"
+              name="RecipeName"
+              placeholder="Enter Recipe Name"
+              value={values.RecipeName}
+              onChange={handleChange}
+              onBlur={handleBlur}
+              autoComplete="off"
+            />
+            {errors.RecipeName && touched.RecipeName && (
+              <div style={{ color: "red", paddingBottom: 10, fontWeight: "500" }}>
+                {errors.RecipeName}
+              </div>
+            )}
+          </Form.Group>
 
-              <Form.Group as={Row} controlId="Description">
-                <Form.Label className="lblHdrclass required">Description</Form.Label>
-                <Form.Control
-                  style={{ marginLeft: "10px", width: "97%" }}
-                  type="text"
-                  name="Description"
-                  placeholder="Enter Description"
-                  value={values.Description}
-                  onChange={handleChange}
-                  onBlur={handleBlur}
-                  autoComplete="off"
-                />
-                {errors.Description && touched.Description && (
-                  <div style={{ color: "red", paddingBottom: 10, fontWeight: "500" }}>
-                    {errors.Description}
-                  </div>
-                )}
-              </Form.Group>
+          <Form.Group as={Row} controlId="Description">
+            <Form.Label className="lblHdrclass required">Description</Form.Label>
+            <Form.Control
+              style={{ marginLeft: "10px", width: "97%" }}
+              type="text"
+              name="Description"
+              placeholder="Enter Description"
+              value={values.Description}
+              onChange={handleChange}
+              onBlur={handleBlur}
+              autoComplete="off"
+            />
+            {errors.Description && touched.Description && (
+              <div style={{ color: "red", paddingBottom: 10, fontWeight: "500" }}>
+                {errors.Description}
+              </div>
+            )}
+          </Form.Group>
 
-              <Form.Group as={Row} controlId="Equipment">
-                <Form.Label className="lblHdrclass required">Equipment</Form.Label>
-                <Select
-                  options={EquipmentOptions}
-                  onChange={(selectedOption) => {
-                    setFieldValue("Equipment", selectedOption);
-                    setFieldTouched("Equipment", true, false); // false to avoid validating on touch
-                  }}
-                  value={values.Equipment}
-                  onBlur={handleBlur}
-                  placeholder="Select Equipment"
-                />
-                {errors.Equipment && touched.Equipment && (
-                  <div style={{ color: "red", paddingBottom: 10, fontWeight: "500" }}>
-                    {errors.Equipment}
-                  </div>
-                )}
-              </Form.Group>
+          <Form.Group as={Row} controlId="Equipment">
+            <Form.Label className="lblHdrclass required">Equipment</Form.Label>
+            <Select
+              options={EquipmentOptions}
+              onChange={(selectedOption) => {
+                setFieldValue("Equipment", selectedOption);
+                setFieldTouched("Equipment", true, false); // false to avoid validating on touch
+              }}
+              value={values.Equipment}
+              onBlur={handleBlur}
+              placeholder="Select Equipment"
+            />
+            {errors.Equipment && touched.Equipment && (
+              <div style={{ color: "red", paddingBottom: 10, fontWeight: "500" }}>
+                {errors.Equipment}
+              </div>
+            )}
+          </Form.Group>
 
-              <Form.Group as={Row} controlId="Product">
-                <Form.Label className="lblHdrclass required">Product Name/Code</Form.Label>
-                <Select
-                  options={ProductOptions}
-                  value={values.Product}
-                  onChange={(selectedOption) => {
-                    setFieldValue("Product", selectedOption);
-                    setFieldTouched("Product", true, false); // false to avoid validating on touch
-                  }}
-                  onBlur={handleBlur}
-                  placeholder="Select Product"
-                />
-                {errors.Product && touched.Product && (
-                  <div style={{ color: "red", paddingBottom: 10, fontWeight: "500" }}>
-                    {errors.Product}
-                  </div>
-                )}
-              </Form.Group>
+          <Form.Group as={Row} controlId="Product">
+            <Form.Label className="lblHdrclass required">Product Name/Code</Form.Label>
+            <Select
+              options={ProductOptions}
+              value={values.Product}
+              onChange={(selectedOption) => {
+                setFieldValue("Product", selectedOption);
+                setFieldTouched("Product", true, false); // false to avoid validating on touch
+              }}
+              onBlur={handleBlur}
+              placeholder="Select Product"
+            />
+            {errors.Product && touched.Product && (
+              <div style={{ color: "red", paddingBottom: 10, fontWeight: "500" }}>
+                {errors.Product}
+              </div>
+            )}
+          </Form.Group>
 
-              <Form.Group as={Row} controlId="Template">
-                <Form.Label className="lblHdrclass required">Recipe Template</Form.Label>
-                <Select
-                  options={TemplateOptions}
-                  value={values.Template}
-                  onChange={(selectedOption) => {
-                    setFieldValue("Template", selectedOption);
-                    setFieldTouched("Template", true, false);
-                    setFieldValue("isRecipeVisible", true); // false to avoid validating on touch
-                  }}
-                  onBlur={handleBlur}
-                  placeholder="Select Template"
-                />
-                {errors.Template && touched.Template && (
-                  <div style={{ color: "red", paddingBottom: 10, fontWeight: "500" }}>
-                    {errors.Template}
-                  </div>
-                )}
-              </Form.Group>
+          <Form.Group as={Row} controlId="Template">
+            <Form.Label className="lblHdrclass required">Recipe Template</Form.Label>
+            <Select
+              options={TemplateOptions}
+              value={values.Template}
+              onChange={(selectedOption) => {
+                setFieldValue("Template", selectedOption);
+                setFieldTouched("Template", true, false);
+                setFieldValue("isRecipeVisible", true); // false to avoid validating on touch
+              }}
+              onBlur={handleBlur}
+              placeholder="Select Template"
+            />
+            {errors.Template && touched.Template && (
+              <div style={{ color: "red", paddingBottom: 10, fontWeight: "500" }}>
+                {errors.Template}
+              </div>
+            )}
+          </Form.Group>
 
-              <Form.Group as={Row} controlId="AMBR">
-                <Form.Label className="lblHdrclass required">Associated Master Batch Record</Form.Label>
-                <Select
-                  options={AMBROptions}
-                  value={values.AMBR}
-                  onChange={(selectedOption) => {
-                    setFieldValue("AMBR", selectedOption);
-                    setFieldTouched("AMBR", true, false); // false to avoid validating on touch
-                  }}
-                  onBlur={handleBlur}
-                  placeholder="Select AMBR"
-                />
-                {errors.AMBR && touched.AMBR && (
-                  <div style={{ color: "red", paddingBottom: 10, fontWeight: "500" }}>
-                    {errors.AMBR}
-                  </div>
-                )}
-              </Form.Group>
+          <Form.Group as={Row} controlId="AMBR">
+            <Form.Label className="lblHdrclass required">Associated Master Batch Record</Form.Label>
+            <Select
+              options={AMBROptions}
+              value={values.AMBR}
+              onChange={(selectedOption) => {
+                setFieldValue("AMBR", selectedOption);
+                setFieldTouched("AMBR", true, false); // false to avoid validating on touch
+              }}
+              onBlur={handleBlur}
+              placeholder="Select AMBR"
+            />
+            {errors.AMBR && touched.AMBR && (
+              <div style={{ color: "red", paddingBottom: 10, fontWeight: "500" }}>
+                {errors.AMBR}
+              </div>
+            )}
+          </Form.Group>
 
-              <Form.Group as={Row} controlId="CCNumber">
-                <Form.Label className="lblHdrclass required">Change Control No</Form.Label>
-                <Form.Control
-                  style={{ marginLeft: "10px", width: "97%" }}
-                  name="CCNumber"
-                  placeholder="Enter Change Control Number"
-                  autoComplete="off"
-                  value={values.CCNumber}
-                  onChange={handleChange}
-                  onBlur={handleBlur}
-                />
-                {errors.CCNumber && touched.CCNumber && (
-                  <div style={{ color: "red", paddingBottom: 10, fontWeight: "500" }}>
-                    {errors.CCNumber}
-                  </div>
-                )}
-              </Form.Group>
-            </Box>
+          <Form.Group as={Row} controlId="CCNumber">
+            <Form.Label className="lblHdrclass required">Change Control No</Form.Label>
+            <Form.Control
+              style={{ marginLeft: "10px", width: "97%" }}
+              name="CCNumber"
+              placeholder="Enter Change Control Number"
+              autoComplete="off"
+              value={values.CCNumber}
+              onChange={handleChange}
+              onBlur={handleBlur}
+            />
+            {errors.CCNumber && touched.CCNumber && (
+              <div style={{ color: "red", paddingBottom: 10, fontWeight: "500" }}>
+                {errors.CCNumber}
+              </div>
+            )}
+          </Form.Group>
+        </Box>
 
-            <Box margin="20px">
-              {values.isRecipeVisible && <GeneralParamValueInput apiResponse={apiResponse} />}
-            </Box>
+        <Box margin="20px">
+          {values.isRecipeVisible && <GeneralParamValueInput apiResponse={apiResponse} />}
+        </Box>
 
-            <Box alignItems="baseline" gap={10}>
-              <Button
-                color="secondary"
-                variant="contained"
-                style={{
-                  backgroundColor: "#70d8bd",
-                  width: "100px",
-                  float: "right",
-                  margin: "2px",
-                  marginRight: "7%",
-                }}
-                type="submit"
-              >
-                Next
-              </Button>
-              <Button
-                variant="danger"
-                style={{
-                  width: "100px",
-                  float: "right",
-                  margin: "2px",
-                }}
-                onClick={handleExitCreate}
-              >
-                Exit
-              </Button>
-            </Box>
-          </Box>
-        </Form>
-      )}
-    </Formik>
+        <Box alignItems="baseline" gap={10}>
+          <Button
+            color="secondary"
+            variant="contained"
+            style={{
+              backgroundColor: "#70d8bd",
+              width: "100px",
+              float: "right",
+              margin: "2px",
+              marginRight: "7%",
+            }}
+            type="submit"
+          >
+            Next
+          </Button>
+          <Button
+            variant="danger"
+            style={{
+              width: "100px",
+              float: "right",
+              margin: "2px",
+            }}
+            onClick={handleExitCreate}
+          >
+            Exit
+          </Button>
+        </Box>
+      </Box>
+    </Form>
   );
 }
 
