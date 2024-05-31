@@ -165,6 +165,7 @@ const TagSelection = () => {
   const [GroupChecked, setGroupChecked] = useState(false);
   const [tagSelection, SettagSelction] = useState(false);
   const [tagAddButton, SettagAddButton] = useState(false);
+  const [tagSource, SettagSource] = useState(true);
   const [AddGroup, setAddGroup] = useState(0);
   const classes = useStyles();
   const [selectedSource, setSelectedSource] = useState([]);
@@ -187,6 +188,7 @@ const TagSelection = () => {
     handleSubmit,
     errors,
     touched,
+    setFieldValue,
     setFieldTouched,
     setTouched,
     validateForm,
@@ -195,7 +197,6 @@ const TagSelection = () => {
     initialValues: initialValues,
     validationSchema: TagSelectionValidationSchema,
     validateOnChange: false,
-    // validate: true,
     onSubmit: (values) => {
       //console.log(values);
     },
@@ -542,10 +543,10 @@ const TagSelection = () => {
 
   const handleSourceSubmit = (event) => {
     event.preventDefault();
-    setPropertiesShow(false)
+    setPropertiesShow(false);
     setTouched({
       TemplateName: true,
-      equipments:true,
+      equipments: true,
       Source: true,
       equipments: true,
       Ccno: true,
@@ -556,7 +557,9 @@ const TagSelection = () => {
         !errors.TemplateName &&
         !errors.Source &&
         !errors.equipments &&
-        !errors.Ccno
+        !errors.Ccno&&
+        selectedTagsData.length !==0
+     
       ) {
         // No errors, proceed with the next step
         dispatch(AddTemplateNme(values.TemplateName));
@@ -804,7 +807,7 @@ const TagSelection = () => {
       // Reset the values object
       setValues({
         Source: SoureceStepValues.Source,
-      equipments: SoureceStepValues.equipments,
+        equipments: SoureceStepValues.equipments,
         TemplateName: values.TemplateName,
         UnitofMeasure: "",
         DecimalPlaces: "",
@@ -856,14 +859,15 @@ const TagSelection = () => {
   };
 
   const handleSourceChange = (selectedOption) => {
-    values.Source = selectedOption;
-    setFieldTouched("Source", true);
+    setFieldValue("Source", selectedOption);
+    setTouched({ ...touched, Source: true });
+    SettagSource(false)
     dispatch(UpdateSource(selectedOption));
   };
 
   const handleEquipmentChange = (selectedOption) => {
-    values.equipments = selectedOption;
-    setFieldTouched("equipments", true);
+    setFieldValue("equipments", selectedOption);
+    setTouched({ ...touched, equipments: true });
     dispatch({
       type: "RMS/UpdateEquipment",
       payload: selectedOption,
@@ -882,21 +886,12 @@ const TagSelection = () => {
     setSelectedTagsData(SelectedRowProperties);
   };
   const CheckhandleChange = () => {
-    if (ControlTypeValue) {
-      setIsChecked(true);
-      setControlTypeValue(1);
-      setPropertiesShow(false);
-      setSelectedTagsData(SelectedRowProperties);
-      console.log(selectedTagsData, "selectedTagsData123");
-    } else {
-      swal({
-        title: "Warning!",
-        text: "Please select Control Type!",
-        icon: "warning",
-        timer: 1000, // Automatically close after 1 second
-        buttons: false, // Hide any buttons
-      });
-    }
+    setIsChecked(true);
+    setControlTypeValue(1);
+    setPropertiesShow(false);
+    console.log(selectedTagsData,"selectedTagsData2343");
+    dispatch(AddSelectedRowProperties(selectedTagsData));
+   
   };
   const ChangeBackGroungColor = () => {
     setSelectedTagsData(SelectedRowProperties);
@@ -929,9 +924,12 @@ const TagSelection = () => {
     SettagSelction(false);
     dispatch(UpdateSelectedTags(uniqueData));
     dispatch(AddGroupingRowData(uniqueData));
-    SettagAddButton(true)
-   
+    SettagAddButton(true);
   };
+
+  console.log(JSON.stringify(selectedTagsData),"SelectedTagsData");
+  console.log(JSON.stringify(filteredRows),"filteredRows")
+
   const handleDeleteRow = (tagId) => {
     const updatedData = selectedTagsData.filter((row) => row.TagId !== tagId);
     setSelectedTagsData(updatedData);
@@ -1170,26 +1168,28 @@ const TagSelection = () => {
   const groupNames = useSelector((state) => state.RMS.GroupNames);
 
   // Create an object to store arrays of rows grouped by status, with group names
-  const groupedArrays = Object.entries(GroupingRowData.reduce((acc, row) => {
-    // Check if an array for this status already exists, if not, create one
-    if (!acc[row.Status]) {
-      acc[row.Status] = [];
-    }
-    // Push the row into the corresponding array based on its status
-    acc[row.Status].push(row);
-    return acc;
-  }, {})).map(([status, rows], index) => ({
+  const groupedArrays = Object.entries(
+    GroupingRowData.reduce((acc, row) => {
+      // Check if an array for this status already exists, if not, create one
+      if (!acc[row.Status]) {
+        acc[row.Status] = [];
+      }
+      // Push the row into the corresponding array based on its status
+      acc[row.Status].push(row);
+      return acc;
+    }, {})
+  ).map(([status, rows], index) => ({
     groupName: groupNames[index] || "Ungrouped", // Use "Ungrouped" if groupName is undefined or empty
-    rows
+    rows,
   }));
   const filterResults = (searchTerm) => {
-    return groupedArrays.filter(group => {
+    return groupedArrays.filter((group) => {
       // Check if the group name matches the search term
       if (group.groupName.toLowerCase().includes(searchTerm.toLowerCase())) {
         return true;
       }
       // Check if any row in the group matches the search term
-      return group.rows.some(row => {
+      return group.rows.some((row) => {
         return (
           row.TagId.toString().includes(searchTerm) ||
           row.TagName.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -1198,7 +1198,7 @@ const TagSelection = () => {
       });
     });
   };
-  
+
   // Use the filtered data in your component
   const filteredData = filterResults(GroupsearchTerm);
 
@@ -1246,43 +1246,14 @@ const TagSelection = () => {
           </Col>
         </Form.Group>
       )}
-      {/* <Form.Group
-        className="mb-2"
-        style={{ display: "flex", marginTop: "-6%", marginLeft: "22%" }}
-      >
-        <Form.Label className="lblHdrclass required">Template Name</Form.Label>
-        <Col sm="5" style={{ marginTop: "-1%" }}>
-          <Form.Control
-            width="50%"
-            type="text"
-            name="TemplateName"
-            placeholder="Template Name"
-            autoComplete="off"
-            value={values.TemplateName}
-            onChange={handleChange}
-          />
-          {errors.TemplateName ? (
-            <div
-              style={{
-                color: "red",
-                paddingBottom: 10,
-                fontWeight: "500",
-              }}
-            >
-              {errors.TemplateName}
-            </div>
-          ) : (
-            ""
-          )}
-        </Col>
-      </Form.Group> */}
+      
 
       <Box sx={{ width: "100%", marginLeft: "-80px", marginBottom: "-30px" }}>
         <Stepper activeStep={ActiveStep} alternativeLabel>
           {steps.map((label, index) => (
             <Step
               key={label}
-              // onClick={() => handleStepClick(index)}
+              onClick={() => handleStepClick(index)}
               completed={index < ActiveStep}
             >
               <StepLabel color="#70d8bd">
@@ -1299,7 +1270,7 @@ const TagSelection = () => {
           aria-labelledby="contained-modal-title-vcenter"
           centered
           show={tagSelection}
-          onHide={()=>SettagSelction(false)}
+          onHide={() => SettagSelction(false)}
           style={{ color: "black" }}
         >
           <Modal.Header closeButton>
@@ -1380,7 +1351,7 @@ const TagSelection = () => {
                     options={SourceOptions}
                     onChange={handleSourceChange}
                     value={values.Source}
-                    onBlur={handleBlurForSelect("Source")}
+                    onBlur={() => setTouched({ ...touched, Source: true })}
                     placeholder="Select Source"
                     styles={colourStyles}
                   />
@@ -1404,9 +1375,10 @@ const TagSelection = () => {
                     options={EquipmentOptions}
                     onChange={handleEquipmentChange}
                     value={values.equipments}
-                    onBlur={handleBlurForSelect("equipments")}
+                    onBlur={() => setTouched({ ...touched, equipments: true })}
                     placeholder="Select Equipment"
                     styles={colourStyles}
+                    isDisabled={tagSource}
                   />
                   {errors.equipments && touched.equipments && (
                     <div
@@ -1432,8 +1404,8 @@ const TagSelection = () => {
                     autoComplete="off"
                     value={values.Ccno}
                     onChange={handleChange}
-                    onBlur={handleBlurForSelect("Ccno")}
-                    onKeyUp={handleBlurForSelect("Ccno")}
+                    onBlur={handleBlur}
+                    onKeyUp={handleBlur}
                   />
                   {errors.Ccno && touched.Ccno && (
                     <div
@@ -1457,23 +1429,23 @@ const TagSelection = () => {
                 >
                   <h5 style={{ color: "#70d8bd" }}>Selected Tags</h5>
                   {values?.equipments?.value && values?.Source?.value && (
-                      <Button
-                        color="secondary"
-                        variant="contained"
-                        style={{
-                          backgroundColor: "#70d8bd",
-                          width: "100px",
-                          float: "right",
-                          margin: "2px",
-                          marginRight: "7%",
-                        }}
-                        onClick={() => {
-                          SettagSelction(true);
-                        }}
-                      >
-                        Add Tags
-                      </Button>
-                    )}
+                    <Button
+                      color="secondary"
+                      variant="contained"
+                      style={{
+                        backgroundColor: "#70d8bd",
+                        width: "100px",
+                        float: "right",
+                        margin: "2px",
+                        marginRight: "7%",
+                      }}
+                      onClick={() => {
+                        SettagSelction(true);
+                      }}
+                    >
+                      Add Tags
+                    </Button>
+                  )}
                 </Box>
                 <div style={{ height: 350, width: "100%" }}>
                   <DataGrid
@@ -1483,7 +1455,6 @@ const TagSelection = () => {
                     getRowId={getRowId}
                   />
                 </div>
-
                 <Button
                   color="secondary"
                   variant="contained"
@@ -1501,6 +1472,7 @@ const TagSelection = () => {
               </Box>
             </Box>
           )}
+
           {/* Control  */}
           {ActiveStep == 1 ? (
             <Box>
@@ -1541,35 +1513,37 @@ const TagSelection = () => {
                     margin="10px"
                     marginTop="-4%"
                   >
-                    <Box
-                      display="flex"
-                      onClick={ListCheckhandleChange}
-                      style={{
-                        width: "100px",
-                        height: "35px",
-                        backgroundColor: "rgb(224 221 221)",
-                        padding: "5px",
-                        borderRadius: "4px",
-                      }}
-                    >
-                      <Header subtitle="List View" />
-                      <FormatListNumberedIcon style={{ marginTop: "5px" }} />
-                    </Box>
-
-                    <Box
-                      display="flex"
-                      onClick={CheckhandleChange}
-                      style={{
-                        width: "110px",
-                        height: "35px",
-                        backgroundColor: "rgb(224 221 221)",
-                        padding: "5px",
-                        borderRadius: "4px",
-                      }}
-                    >
-                      <Header subtitle="Detail View" />
-                      <ViewCozyIcon style={{ marginTop: "5px" }} />
-                    </Box>
+                    {isChecked ? (
+                      <Box
+                        display="flex"
+                        onClick={ListCheckhandleChange}
+                        style={{
+                          width: "100px",
+                          height: "35px",
+                          backgroundColor: "rgb(224 221 221)",
+                          padding: "5px",
+                          borderRadius: "4px",
+                        }}
+                      >
+                        <Header subtitle="List View" />
+                        <FormatListNumberedIcon style={{ marginTop: "5px" }} />
+                      </Box>
+                    ) : (
+                      <Box
+                        display="flex"
+                        onClick={CheckhandleChange}
+                        style={{
+                          width: "110px",
+                          height: "35px",
+                          backgroundColor: "rgb(224 221 221)",
+                          padding: "5px",
+                          borderRadius: "4px",
+                        }}
+                      >
+                        <Header subtitle="Detail View" />
+                        <ViewCozyIcon style={{ marginTop: "5px" }} />
+                      </Box>
+                    )}
                   </Box>
 
                   {isChecked ? (
@@ -1699,7 +1673,7 @@ const TagSelection = () => {
                                               "DecimalPlaces"
                                             )}
                                             min={0}
-                                            max={30}
+                                            max={6}
                                           />
                                           {errors.DecimalPlaces &&
                                             touched.DecimalPlaces && (
@@ -2030,7 +2004,8 @@ const TagSelection = () => {
                               backgroundColor: "Red",
                               margin: "10px",
                             }}
-                            onClick={() => {setActiveStep(0);
+                            onClick={() => {
+                              setActiveStep(0);
                               setPropertiesShow(false);
                             }}
                           >
@@ -2095,44 +2070,37 @@ const TagSelection = () => {
                     margin="10px"
                     marginTop="-4%"
                   >
-                    <Box
-                      display="flex"
-                      onClick={() => setIsChecked(false)}
-                      style={{
-                        width: "100px",
-                        height: "35px",
-                        backgroundColor: "rgb(224 221 221)",
-                        padding: "5px",
-                        borderRadius: "4px",
-                      }}
-                    >
-                      <Header subtitle="List View" />
-                      <FormatListNumberedIcon style={{ marginTop: "5px" }} />
-                    </Box>
-
-                    {/* Uncomment this section if you need the switch */}
-                    {/* <Form.Check
-          type="switch"
-          style={{ margin: "7px", position: "relative" }}
-          id="custom-switch"
-          checked={isChecked}
-          onChange={CheckhandleChange}
-        /> */}
-
-                    <Box
-                      display="flex"
-                      onClick={CheckhandleChange}
-                      style={{
-                        width: "110px",
-                        height: "35px",
-                        backgroundColor: "rgb(224 221 221)",
-                        padding: "5px",
-                        borderRadius: "4px",
-                      }}
-                    >
-                      <Header subtitle="Detail View" />
-                      <ViewCozyIcon style={{ marginTop: "5px" }} />
-                    </Box>
+                    {isChecked ? (
+                      <Box
+                        display="flex"
+                        onClick={() => setIsChecked(false)}
+                        style={{
+                          width: "100px",
+                          height: "35px",
+                          backgroundColor: "rgb(224 221 221)",
+                          padding: "5px",
+                          borderRadius: "4px",
+                        }}
+                      >
+                        <Header subtitle="List View" />
+                        <FormatListNumberedIcon style={{ marginTop: "5px" }} />
+                      </Box>
+                    ) : (
+                      <Box
+                        display="flex"
+                        onClick={CheckhandleChange}
+                        style={{
+                          width: "110px",
+                          height: "35px",
+                          backgroundColor: "rgb(224 221 221)",
+                          padding: "5px",
+                          borderRadius: "4px",
+                        }}
+                      >
+                        <Header subtitle="Detail View" />
+                        <ViewCozyIcon style={{ marginTop: "5px" }} />
+                      </Box>
+                    )}
                   </Box>
                   {isChecked ? (
                     <>
@@ -2566,35 +2534,38 @@ const TagSelection = () => {
                     gap={2}
                     margin="10px"
                   >
-                    <Box
-                      display="flex"
-                      onClick={() => setGroupChecked(false)}
-                      style={{
-                        width: "100px",
-                        height: "35px",
-                        backgroundColor: "rgb(224 221 221)",
-                        padding: "5px",
-                        borderRadius: "4px",
-                      }}
-                    >
-                      <Header subtitle="List View" />
-                      <FormatListNumberedIcon style={{ marginTop: "5px" }} />
-                    </Box>
+                    {GroupChecked ? (
+                      <Box
+                        display="flex"
+                        onClick={() => setGroupChecked(false)}
+                        style={{
+                          width: "100px",
+                          height: "35px",
+                          backgroundColor: "rgb(224 221 221)",
+                          padding: "5px",
+                          borderRadius: "4px",
+                        }}
+                      >
+                        <Header subtitle="List View" />
+                        <FormatListNumberedIcon style={{ marginTop: "5px" }} />
+                      </Box>
+                    ) : (
+                      <Box
+                        display="flex"
+                        onClick={() => setGroupChecked(true)}
+                        style={{
+                          width: "110px",
+                          height: "35px",
+                          backgroundColor: "rgb(224 221 221)",
+                          padding: "5px",
+                          borderRadius: "4px",
+                        }}
+                      >
+                        <Header subtitle="Detail View" />
+                        <ViewCozyIcon style={{ marginTop: "5px" }} />
+                      </Box>
+                    )}
 
-                    <Box
-                      display="flex"
-                      onClick={() => setGroupChecked(true)}
-                      style={{
-                        width: "110px",
-                        height: "35px",
-                        backgroundColor: "rgb(224 221 221)",
-                        padding: "5px",
-                        borderRadius: "4px",
-                      }}
-                    >
-                      <Header subtitle="Detail View" />
-                      <ViewCozyIcon style={{ marginTop: "5px" }} />
-                    </Box>
                     {GroupChecked && (
                       <Button
                         variant="success"
@@ -2640,10 +2611,10 @@ const TagSelection = () => {
                               backgroundColor: "Red",
                               margin: "10px",
                             }}
-                            onClick={() =>{
+                            onClick={() => {
                               setPropertiesShow(false);
-                              setActiveStep(2)
-                            } }
+                              setActiveStep(2);
+                            }}
                           >
                             Back
                           </Button>
@@ -2953,7 +2924,8 @@ const TagSelection = () => {
                               backgroundColor: "Red",
                               margin: "10px",
                             }}
-                            onClick={() => {setActiveStep(2);
+                            onClick={() => {
+                              setActiveStep(2);
                               setPropertiesShow(false);
                             }}
                           >
@@ -3016,8 +2988,7 @@ const TagSelection = () => {
                   />
                 </Form.Group>
                 <Form.Group as={Row}>
-                  <Form.Label className="lblHdrclass required">
-                  </Form.Label>
+                  <Form.Label className="lblHdrclass required"></Form.Label>
 
                   <Form.Control
                     type="text"

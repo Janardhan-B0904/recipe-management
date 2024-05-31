@@ -191,35 +191,56 @@ const [backgroundColor,SetbackgroundColor]=useState(BgColor)
 
   const ValidateDecimalPlaces = () => {
     let errorMsg = "";
-    const textpattern = /^[0-9]([0-9\s-_]*[0-9])?$/;
-
+    const textpattern = /^[0-9]+$/;
+  
     if (!values.DecimalPlaces) {
       errorMsg = "Please enter Decimal places.";
     } else if (!textpattern.test(values.DecimalPlaces)) {
-      errorMsg = "Allow only alphanumeric.";
+      errorMsg = "Allow only numeric values for Decimal Places.";
+    } else if (parseInt(values.DecimalPlaces, 10) < 0) {
+      errorMsg = "Decimal places cannot be negative.";
     }
     return errorMsg;
   };
   const ValidateMaximumvalue = () => {
     let errorMsg = "";
-    const textpattern = /^[0-9]([0-9\s-_]*[0-9])?$/;
+    const textpattern = /^\d+(\.\d+)?$/;
+  
     if (!values.Maximumvalue) {
       errorMsg = "Please enter Maximum value.";
     } else if (!textpattern.test(values.Maximumvalue)) {
-      errorMsg = "Allow only numbers.";
+      errorMsg = "Allow only numeric values for Maximum Value.";
+    } else {
+      const maxDecimals = (values.Maximumvalue.split('.')[1] || '').length;
+      if (maxDecimals > parseInt(values.DecimalPlaces, 10)) {
+        errorMsg = `Maximum value can have at most ${values.DecimalPlaces} decimal places.`;
+      } else if (parseFloat(values.Maximumvalue) <= parseFloat(values.MinimumValue)) {
+        errorMsg = "Maximum value must be greater than the Minimum value.";
+      }
     }
     return errorMsg;
   };
+  
   const ValidateMinimumValue = () => {
     let errorMsg = "";
-    const textpattern = /^[0-9]([0-9\s-_]*[0-9])?$/;
+    const textpattern = /^\d+(\.\d+)?$/;
+  
     if (!values.MinimumValue) {
-      errorMsg = "Please enter Minimum Valaue.";
+      errorMsg = "Please enter Minimum value.";
     } else if (!textpattern.test(values.MinimumValue)) {
-      errorMsg = "Allow only numbers.";
+      errorMsg = "Allow only numeric values for Minimum Value.";
+    } else {
+      const minDecimals = (values.MinimumValue.split('.')[1] || '').length;
+      if (minDecimals > parseInt(values.DecimalPlaces, 10)) {
+        errorMsg = `Minimum value can have at most ${values.DecimalPlaces} decimal places.`;
+      } else if (parseFloat(values.MinimumValue) >= parseFloat(values.Maximumvalue)) {
+        errorMsg = "Minimum value must be less than the Maximum value.";
+      }
     }
     return errorMsg;
   };
+  
+  
   const ValidateDropText = () => {
     let errorMsg = "";
     const textpattern = /^[a-zA-Z\s]+([-_0-9a-zA-Z\s]+)*[-_0-9a-zA-Z\s]$/;
@@ -430,6 +451,17 @@ const [backgroundColor,SetbackgroundColor]=useState(BgColor)
     setValues((prevValues) => ({
       ...prevValues,
       controlType: selectedOption,
+      DecimalPlaces: "",
+        UnitofMeasure:"",
+        Maximumvalue: "",
+        MinimumValue: "",
+        DropText: "",
+        DropValue: "",
+        TrueText: "",
+        TrueValues: "",
+        FalseText: "",
+        FalseValues: "",
+      
     }));
 
     setControlTypeValue(selectedOption.value);

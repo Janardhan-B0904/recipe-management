@@ -7,23 +7,34 @@ export const TagSelectionValidationSchema = Yup.object().shape({
   InputType: Yup.array().min(1, "Please select Input Type").nullable(),
   Description: Yup.string().required("Please Enter Description"),
   UnitofMeasure: Yup.string().required("Enter Unit of Measure"),
-  DecimalPlaces: Yup.string()
+  DecimalPlaces: Yup.number()
     .required("Enter Number of Decimal Places")
-    .matches(/^[0-9]+$/, "Allow Only Numbers"),
+    .integer("Decimal places must be an integer")
+    .min(0, "Decimal places must be at least 0"),
   MinimumValue: Yup.string()
     .required("Please Enter Minimum value")
-    .matches(/^[0-9]+$/, "Allow Only Numbers"),
-    Maximumvalue: Yup.string()
+    .matches(/^\d*\.?\d+$/, "Allow Only Numbers with Decimal Points"),
+  Maximumvalue: Yup.string()
     .required("Please Enter Maximum value")
-    .matches(/^[0-9]+$/, "Allow Only Numbers")
+    .matches(/^\d*\.?\d+$/, "Allow Only Numbers with Decimal Points")
     .test(
       "is-greater-than-min",
       "Maximum value must be greater than Minimum value",
-      function(value) {
+      function (value) {
         const { MinimumValue } = this.parent;
-        return parseInt(value, 10) > parseInt(MinimumValue, 10);
+        return parseFloat(value) > parseFloat(MinimumValue);
+      }
+    )
+    .test(
+      "has-correct-decimals",
+      "Maximum value must have correct number of decimal places",
+      function (value) {
+        const { DecimalPlaces } = this.parent;
+        const regex = new RegExp(`^-?\\d*(\\.\\d{0,${DecimalPlaces}})?$`);
+        return regex.test(value);
       }
     ),
+
   DropText: Yup.string().required("Please Enter Text"),
   DropValue: Yup.string()
     .required("Please Enter value")
@@ -32,7 +43,7 @@ export const TagSelectionValidationSchema = Yup.object().shape({
   TrueValues: Yup.string()
     .required("Please Enter True value")
     .oneOf(["0", "1"], "Allowed values are 0 or 1"),
-   
+
   FalseText: Yup.string().required("Please Enter False Text"),
   FalseValues: Yup.string()
     .required("Please Enter False value")
