@@ -1,6 +1,6 @@
 import React from "react";
 import { Form, Button, Row } from "react-bootstrap";
-import { Box } from "@mui/material";
+import { Box, TextField } from "@mui/material";
 import Select from "react-select";
 import swal from "sweetalert";
 import colourStyles from "../../CustomComponents/ColourStyles"
@@ -19,7 +19,9 @@ const StepTwoComponent = ({
   apiResponse,
   handleSubmit,
   handleSaveRecipe,
-  setFieldValue
+  handleExitCreate,
+  setFieldValue,
+  Review
 }) => {
 const formik = {
   values,
@@ -28,12 +30,18 @@ const formik = {
   handleSubmit,
   setFieldValue
 };
-const StepOneCreation = useSelector((state) => state.RMS.CreateSetone);
+const StepOneCreation = useSelector((state) => state.RMS.ReviewData);
+
 const ApiRecipeData = useSelector((state) => state.RMS.RecipeManagerRowData);
 console.log(JSON.stringify(ApiRecipeData),"ApiRecipeDataTwo");
+
+const ReviewStatus = Review ?apiResponse :ApiRecipeData;
 return(
   <Box>
     <Box className="ScrollContainer">
+      <Box 
+      
+      >
       <Box
         display="grid"
         gridTemplateColumns="repeat(4, 1fr)"
@@ -51,6 +59,7 @@ return(
             placeholder="Enter Recipe Name"
             value={StepOneCreation.RecipeName}
             onChange={handleChange}
+            readOnly
           />
           {errors?.RecipeName ? (
             <div
@@ -79,6 +88,7 @@ return(
             placeholder="Enter Description"
             value={StepOneCreation.Description}
             onChange={handleChange}
+            readOnly
           />
           {errors?.Description ? (
             <div
@@ -103,6 +113,7 @@ return(
             onChange={handleEquipmentChange}
             placeholder="Select Equipment"
             styles={colourStyles}
+            isDisabled
           />
           {errors?.Equipment ? (
             <div
@@ -129,6 +140,7 @@ return(
             onChange={handleProductChange}
             placeholder="Select Product"
             styles={colourStyles}
+            isDisabled
           />
           {errors?.Product ? (
             <div
@@ -145,8 +157,43 @@ return(
           )}
         </Form.Group>
       </Box>
-      <GeneralParamValueInput apiResponse={ApiRecipeData} isReadOnly={true} Edit={true} formik={formik}/>
-      <Button
+      <Box margin="20px" border={Review ?"1px dotted":""}>
+      <GeneralParamValueInput apiResponse={ReviewStatus} isReadOnly={true} Edit={true} formik={formik}/>
+      </Box>
+      </Box>
+      {
+        Review ?(
+<>
+<Form.Group as={Row} controlId="RecipeName" style={{ marginLeft: "2%", width: "96%"  }}>
+          <Form.Label className="lblHdrclass required">
+          Remarks
+          </Form.Label>
+
+          <TextField
+            
+            type="text"
+            name="RecipeName"
+            placeholder="Remarks"
+          />
+         
+        </Form.Group>
+<Button
+        color="primary"
+        variant="contained"
+        style={{
+          backgroundColor: "red",
+          width: "100px",
+          float: "right",
+          margin: "2px",
+          marginRight: "1%",
+        }}
+        onClick={() => {
+          handleExitCreate();
+        }}
+      >
+        Back
+      </Button>
+<Button
         color="danger"
         variant="contained"
         style={{
@@ -154,13 +201,13 @@ return(
           width: "100px",
           float: "right",
           margin: "2px",
-          marginRight: "7%",
+          marginRight: "1%",
         }}
         onClick={() => {
           handleSaveRecipe();
         }}
       >
-        Save
+        Approve
       </Button>
       <Button
         color="primary"
@@ -170,14 +217,54 @@ return(
           width: "100px",
           float: "right",
           margin: "2px",
-          marginRight: "7%",
+          marginRight: "1%",
         }}
         onClick={() => {
           handleBackClick();
         }}
       >
-        Back
+        Reject
       </Button>
+</>
+          
+        ):(
+          <>
+          <Button
+          color="danger"
+          variant="contained"
+          style={{
+            backgroundColor: "#70d8bd",
+            width: "100px",
+            float: "right",
+            margin: "2px",
+            marginRight: "1%",
+          }}
+          onClick={() => {
+            handleSaveRecipe();
+          }}
+        >
+          Save
+        </Button>
+        <Button
+          color="primary"
+          variant="contained"
+          style={{
+            backgroundColor: "red",
+            width: "100px",
+            float: "right",
+            margin: "2px",
+            marginRight: "1%",
+          }}
+          onClick={() => {
+            handleExitCreate();
+          }}
+        >
+          Back
+        </Button>
+          </>
+        )
+      }
+     
     </Box>
   </Box>
 );

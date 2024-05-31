@@ -241,6 +241,7 @@ const EditRecipeForm = ({ setStep, recipeId }) => {
           // handleSubmit={handleSubmit}
           handleNextClick={handleNextClick}
           editRecipeManager ={editRecipeManager}
+          edit={true}
         />
       ) : stepTwo ? (
         <StepTwoComponent

@@ -11,6 +11,7 @@ const initialState = {
   AddGroupCount:0,
   GroupNames: {} ,
   CreateSetone: {},
+  ReviewData:{},
   RecipeManagerparamValue: {},
   TemplateId: "",
   ValidationCount:1,
@@ -36,6 +37,7 @@ const initialState = {
     AMBR: "",
     CCNumber: "",
   },
+
   RecipeTest: {
     equipment: "",
     product: "",
@@ -76,6 +78,9 @@ const RecipeSlice = createSlice({
     },
     AddCreateSetone: (state, action) => {
       state.CreateSetone = action.payload;
+    },
+    AddReviewData: (state, action) => {
+      state.ReviewData = action.payload;
     },
 
     AddRecipeManagerRowData: (state, action) => {
@@ -197,7 +202,7 @@ const RecipeSlice = createSlice({
     ResetAddRecipeManger: (state) => {
 
       state.CreateSetone = initialState.CreateSetone;
-      state.AddRecipeManagerRowData = initialState.AddRecipeManagerRowData;
+      state.RecipeManagerRowData = initialState.RecipeManagerRowData;
     },
   },
    
@@ -232,6 +237,7 @@ export const {
   ResetRecipeTest,
   ResetAddRecipeTemplate,
   AddAddGroupCount,
+  AddReviewData,
     AddGroupingRowData,
     AddGroupName,
     AddSoureceStepValues,

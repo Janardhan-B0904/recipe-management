@@ -20,6 +20,7 @@ import ArchiveIcon from "@mui/icons-material/Archive";
 import BootstrapTooltip from "../../CustomComponents/BootstrapTooltip";
 import UseApi from "../../CustomComponents/UseApi";
 import EditRecipeForm from "./EditRecipeForm";
+import Swal from "sweetalert2";
 const useStyles = makeStyles({
   completedIcon: {
     color: "green !important",
@@ -165,6 +166,7 @@ const RecipeManager1 = ({ handleStepClickone }) => {
                       <IconButton
                         onClick={() => {
                           setArchiveRecipe({ RecipeId: selectedRow });
+                          ConfromArchive();
                         }}
                       >
                         <ArchiveIcon
@@ -182,6 +184,22 @@ const RecipeManager1 = ({ handleStepClickone }) => {
       ),
     },
   ];
+
+  const ConfromArchive = () => {
+    Swal.fire({
+      title: "Do you want to Archive the Template?",
+      showDenyButton: true,
+      confirmButtonText: "yes",
+      denyButtonText: "No",
+    }).then((result) => {
+      if (result.isConfirmed) {
+        setStep("main");
+      } else if (result.isDenied) {
+        setStep("main");
+      }
+    });
+  };
+
   const renderStep = () => {
     switch (step) {
       case "createRecipe":

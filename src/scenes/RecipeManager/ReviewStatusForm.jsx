@@ -8,68 +8,8 @@ const ReviewStatusForm = ({ selectedRow, setStep }) => {
   const [approveStatus, setApproveStatus] = useState(null);
   const [rejectStatus, setRejectStatus] = useState(null);
 
-  const apiResponse = {
-    "Group 1": [
-      {
-        TagName: "Speed",
-        TagAddress: "T001",
-        type: "dropdown",
-        name: "BlenderSpeed",
-        options: ["Low", "Medium", "High"],
-        ParamValue: "Medium",
-        values: {
-          Description: "Measure speed",
-          UnitofMeasure: "RPM",
-          Minimumvalue: "100",
-          Maximumvalue: "1000"
-        }
-      },
-      {
-        TagName: "Temperature",
-        TagAddress: "T002",
-        type: "text",
-        name: "TemperatureControl",
-        options: "",
-        ParamValue: "450",
-        values: {
-          Description: "Measure temperature",
-          UnitofMeasure: "°C",
-          Minimumvalue: "0",
-          Maximumvalue: "1000"
-        }
-      }
-    ],
-    "Group 2": [
-      {
-        TagName: "Pressure",
-        TagAddress: "T003",
-        type: "text",
-        name: "PressureSensor",
-        options: "",
-        ParamValue: "25",
-        values: {
-          Description: "Measure pressure",
-          UnitofMeasure: "psi",
-          Minimumvalue: "0",
-          Maximumvalue: "50"
-        }
-      },
-      {
-        TagName: "Flow",
-        TagAddress: "T004",
-        type: "dropdown",
-        name: "FlowRate",
-        options: ["Low", "Medium", "High"],
-        ParamValue: "5",
-        values: {
-          Description: "Measure flow rate",
-          UnitofMeasure: "L/min",
-          Minimumvalue: "0",
-          Maximumvalue: "10"
-        }
-      }
-    ]
-  };
+  const apiResponse ={"Group 1":[{"TagName":"Speed","TagAddress":"T001","type":"dropdown","name":"BlenderSpeed","options":["Low","Medium","High"],"ParamValue":"Medium","values":{"Description":"Measure speed","UnitofMeasure":"RPM","Minimumvalue":"100","Maximumvalue":"1000"}},{"TagName":"Temperature","TagAddress":"T002","type":"text","name":"TemperatureControl","options":"","ParamValue":"450","values":{"Description":"Measure temperature","UnitofMeasure":"°C","Minimumvalue":"0","Maximumvalue":"1000"}}],"Group 2":[{"TagName":"Pressure","TagAddress":"T003","type":"checkbox","name":"PressureSensor","options":"","ParamValue":"1","values":{"Description":"Measure pressure","UnitofMeasure":"psi","Minimumvalue":"0","Maximumvalue":"50"}},{"TagName":"Flow","TagAddress":"T004","type":"dropdown","name":"FlowRate","options":["Low","Medium","High"],"ParamValue":"Medium","values":{"Description":"Measure flow rate","UnitofMeasure":"L/min","Minimumvalue":"0","Maximumvalue":"10"}}]};
+
   const formValues ={
     RecipeName:"Recipe-1",
     Description:"Some-desc",
@@ -113,12 +53,30 @@ useEffect(()=>{
   }
 },[rejectData]);
 
+const handleExitCreate = () => {
+  setStep("main");
+  // dispatch(ResetAddRecipeManger())
+}
 
 const handleRejectClick = () =>{
+  swal({
+    title: "Complete !",
+    text: " Rejected Recipe Sucessfully!",
+    icon: "success",
+    timer: 5000,
+    buttons: false,
+  });
   setRejectStatus({ RecipeId: selectedRow });
 }
 
 const handleApproveClick = () =>{
+  swal({
+    title: "Complete !",
+    text: " Approved Recipe Sucessfully!",
+    icon: "success",
+    timer: 5000,
+    buttons: false,
+  });
   setApproveStatus({ RecipeId: selectedRow });
 }
   return (
@@ -126,6 +84,7 @@ const handleApproveClick = () =>{
           values={formValues}
           //errors={errors}
           apiResponse={apiResponse}
+          Review ={true}
           // EquipmentOptions={EquipmentOptions}
           // ProductOptions={ProductOptions}
           // AMBROptions={AMBROptions}
@@ -134,6 +93,7 @@ const handleApproveClick = () =>{
           // handleAMBRChange={handleAMBRChange}
           // handleActions={handleActions}
           // handleChange={handleChange}
+          handleExitCreate={handleExitCreate}
           handleBackClick={handleRejectClick}
           handleSaveRecipe={handleApproveClick}
           setFieldValue={setFieldValue}

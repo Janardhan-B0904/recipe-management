@@ -1,43 +1,121 @@
-import React, { useState } from "react";
-import { Form, Button } from "react-bootstrap";
+import React, { useState, useEffect } from "react";
+import { Form, Button, Row } from "react-bootstrap";
 import { Box } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
 import UseApi from "../../CustomComponents/UseApi";
 import CustomNoRowsOverlay from "../../CustomComponents/CustomNoRowsOverlay";
+import { useSelector } from "react-redux";
+import Select from "react-select";
+import colourStyles from "../../CustomComponents/ColourStyles"
 
 const ReviewHistoryForm = ({ setStep }) => {
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);  // Set initial loading state to true
+
   const handleBack = () => {
     setStep("main");
   };
+
   const columns = [
-    //{ field: 'id', headerName: 'ID', width: 90 },
-    { field: 'Action', headerName: 'Action' },
-    { field: 'Timestamp', headerName: 'Timestamp' },
-    { field: 'User', headerName: 'User ID'},
-    { field: 'UserFullName', headerName: 'User Full Name'},
-    { field: 'Remarks', headerName: 'Remarks' },
-];
-  //API calls
-  //History
+    { field: 'Action', headerName: 'Action', flex: 1, width: 100},
+    { field: 'Timestamp', headerName: 'Timestamp' ,flex: 1, width: 100},
+    { field: 'User', headerName: 'User ID' ,flex: 1, width: 50 },
+    { field: 'UserFullName', headerName: 'User Full Name', flex: 1, width: 100},
+    { field: 'Remarks', headerName: 'Remarks',flex: 1, width: 300 },
+  ];
+
+  // API call for History
   const { error: HistoryError, data: HistoryData } = UseApi("Recipes/History");
-console.log(JSON.stringify(HistoryData),"HistoryData");
+
+  // Update loading state when HistoryData is fetched
+  useEffect(() => {
+    if (HistoryData !== undefined) {
+      setLoading(false);
+    }
+  }, [HistoryData]);
+
+  console.log(JSON.stringify(HistoryData), "HistoryData");
+  const StepOneCreation = useSelector((state) => state.RMS.ReviewData);
   return (
     <Box className="ScrollContainer">
       <Form>
-        {/* Review history form fields */}
-        <Button variant="danger" onClick={handleBack}>
-          Back
-        </Button>
+     
+      <Box
+        display="grid"
+        gridTemplateColumns="repeat(4, 1fr)"
+        gap={2}
+      >
+        <Form.Group as={Row} controlId="RecipeName">
+          <Form.Label className="lblHdrclass required">
+            Recipe Name
+          </Form.Label>
+
+          <Form.Control
+            style={{ marginLeft: "10px", width: "97%" }}
+            type="text"
+            name="RecipeName"
+            placeholder="Enter Recipe Name"
+            value={StepOneCreation.RecipeName}
+            readOnly
+          />
+         
+        </Form.Group>
+        <Form.Group as={Row} controlId="Description">
+          <Form.Label className="lblHdrclass required">
+            Description
+          </Form.Label>
+
+          <Form.Control
+            style={{ marginLeft: "10px", width: "97%" }}
+            width="90%"
+            type="Description"
+            name="Description"
+            placeholder="Enter Description"
+            value={StepOneCreation.Description}
+            readOnly
+          />
+         
+        </Form.Group>
+        <Form.Group as={Row} controlId="Equipment">
+          <Form.Label className="lblHdrclass required">Equipment</Form.Label>
+
+          <Select
+            value={StepOneCreation.Equipment}
+            placeholder="Select Equipment"
+            styles={colourStyles}
+            isDisabled
+          />
+        
+        </Form.Group>
+        <Form.Group as={Row} controlId="Product">
+          <Form.Label className="lblHdrclass required">
+            Product Name/Code
+          </Form.Label>
+
+          <Select
+            value={StepOneCreation.Product}
+           
+            placeholder="Select Product"
+            styles={colourStyles}
+            isDisabled
+          />
+          
+        </Form.Group>
+      </Box>
+      
         <Box height="50vh" margin="20px">
           <DataGrid
-            rows={HistoryData}
+            rows={HistoryData || []}  // Ensure rows is always an array
             columns={columns}
+            getRowId={(row) => row.User} 
             loading={loading}
             components={{
               NoRowsOverlay: CustomNoRowsOverlay,
-            }} />
+            }}
+          />
         </Box>
+        <Button variant="danger" style={{float:"right" ,marginRight:"20px"}} onClick={handleBack}>
+          Back
+        </Button>
       </Form>
     </Box>
   );

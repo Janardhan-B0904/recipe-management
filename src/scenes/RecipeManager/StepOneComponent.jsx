@@ -8,71 +8,11 @@ import { Formik, useFormik } from "formik";
 import useApiPut from "../../CustomComponents/UseApiPut";
 import UseApi from "../../CustomComponents/UseApi";
 import { useDispatch, useSelector } from "react-redux";
-import { AddCreateSetone } from "../../Features/RecipeSlice";
+import { AddCreateSetone, AddReviewData } from "../../Features/RecipeSlice";
 import { RecipeManagerValidationSchema } from "./RecipeManagerValidationSchema";
-const apiResponse = {
-  "Group 1": [
-    {
-      TagName: "Speed",
-      TagAddress: "T001",
-      type: "dropdown",
-      name: "BlenderSpeed",
-      options: ["Low", "Medium", "High"],
-      ParamValue: "Medium",
-      values: {
-        Description: "Measure speed",
-        UnitofMeasure: "RPM",
-        Minimumvalue: "100",
-        Maximumvalue: "1000"
-      }
-    },
-    {
-      TagName: "Temperature",
-      TagAddress: "T002",
-      type: "text",
-      name: "TemperatureControl",
-      options: "",
-      ParamValue: "450",
-      values: {
-        Description: "Measure temperature",
-        UnitofMeasure: "°C",
-        Minimumvalue: "0",
-        Maximumvalue: "1000"
-      }
-    }
-  ],
-  "Group 2": [
-    {
-      TagName: "Pressure",
-      TagAddress: "T003",
-      type: "checkbox",
-      name: "PressureSensor",
-      options: "",
-      ParamValue: "25",
-      values: {
-        Description: "Measure pressure",
-        UnitofMeasure: "psi",
-        Minimumvalue: "0",
-        Maximumvalue: "50"
-      }
-    },
-    {
-      TagName: "Flow",
-      TagAddress: "T004",
-      type: "dropdown",
-      name: "FlowRate",
-      options: ["Low", "Medium", "High"],
-      ParamValue: "5",
-      values: {
-        Description: "Measure flow rate",
-        UnitofMeasure: "L/min",
-        Minimumvalue: "0",
-        Maximumvalue: "10"
-      }
-    }
-  ]
-};
-const StepOneComponent = ({ handleNextClick, handleExitCreate, recipeData, editRecipeManager }) => {
+import { object } from "yup";
+const apiResponse ={"Group 1":[{"TagName":"Speed","TagAddress":"T001","type":"dropdown","name":"BlenderSpeed","options":["Low","Medium","High"],"ParamValue":"Medium","values":{"Description":"Measure speed","UnitofMeasure":"RPM","Minimumvalue":"100","Maximumvalue":"1000"}},{"TagName":"Temperature","TagAddress":"T002","type":"text","name":"TemperatureControl","options":"","ParamValue":"450","values":{"Description":"Measure temperature","UnitofMeasure":"°C","Minimumvalue":"0","Maximumvalue":"1000"}}],"Group 2":[{"TagName":"Pressure","TagAddress":"T003","type":"checkbox","name":"PressureSensor","options":"","ParamValue":"1","values":{"Description":"Measure pressure","UnitofMeasure":"psi","Minimumvalue":"0","Maximumvalue":"50"}},{"TagName":"Flow","TagAddress":"T004","type":"dropdown","name":"FlowRate","options":["Low","Medium","High"],"ParamValue":"Medium","values":{"Description":"Measure flow rate","UnitofMeasure":"L/min","Minimumvalue":"0","Maximumvalue":"10"}}]};
+const StepOneComponent = ({ handleNextClick, handleExitCreate, recipeData, editRecipeManager ,edit}) => {
   const dispatch = useDispatch();
 
   // API calls
@@ -105,18 +45,21 @@ const StepOneComponent = ({ handleNextClick, handleExitCreate, recipeData, editR
 
   
   const StepOneCreation = useSelector((state) => state.RMS.CreateSetone);
-  console.log(StepOneCreation, "StepOneCreation12123");
+  console.log(Object.keys(StepOneCreation).length, "StepOneCreation12123");
 
   const initialValues = {
-    Product: editRecipeManager?.Product || [] ,
-    Equipment: editRecipeManager?.Equipment || [],
-    RecipeName: editRecipeManager?.RecipeName || "",
-    Description: editRecipeManager?.Description || "",
-    Template: editRecipeManager?.Template || [],
-    AMBR: editRecipeManager?.AMBR || [],
-    CCNumber: editRecipeManager?.CCNumber || "",
-    isRecipeVisible: editRecipeManager?.isRecipeVisible || false,
+    Product:  [] ,
+    Equipment:[],
+    RecipeName: "",
+    Description: "",
+    Template: [],
+    AMBR:  [],
+    CCNumber: "",
+    isRecipeVisible: false,
+
   };
+
+  
 
   const {
     values,
@@ -135,25 +78,44 @@ const StepOneComponent = ({ handleNextClick, handleExitCreate, recipeData, editR
       setSubmitting(true);
       handleNextClick();
       dispatch(AddCreateSetone(values));
+      dispatch(AddReviewData(values));
+      
       setSubmitting(false);
 
     },
   });
  
   useEffect(()=>{
-    setValues({
-    Template:StepOneCreation.Template,
-    Description:StepOneCreation. Description,
-    Equipment:StepOneCreation.Equipment,
-    Product:StepOneCreation.Product,
-    RecipeName:StepOneCreation.RecipeName,
-    isRecipeVisible:StepOneCreation.isRecipeVisible,
-    AMBR:StepOneCreation.AMBR,
-    CCNumber:StepOneCreation.CCNumber,
-    });
+    if(edit){
+      setValues({
+            Product: editRecipeManager?.Product   ,
+            Equipment: editRecipeManager?.Equipment,
+            RecipeName: editRecipeManager?.RecipeName ,
+            Description: editRecipeManager?.Description ,
+            Template: editRecipeManager?.Template ,
+            AMBR: editRecipeManager?.AMBR ,
+            CCNumber: editRecipeManager?.CCNumber ,
+            isRecipeVisible: editRecipeManager?.isRecipeVisible ,
+          });
+    }else{
+      setValues({
+        Template:StepOneCreation.Template,
+        Description:StepOneCreation. Description,
+        Equipment:StepOneCreation.Equipment,
+        Product:StepOneCreation.Product,
+        RecipeName:StepOneCreation.RecipeName,
+        isRecipeVisible:StepOneCreation.isRecipeVisible,
+        AMBR:StepOneCreation.AMBR,
+        CCNumber:StepOneCreation.CCNumber,
+        });
+    }
+   
 
-  },[StepOneCreation ])
-  console.log(StepOneCreation,"StepOneCreation12132");
+  },[StepOneCreation || editRecipeManager ])
+
+
+ const ApiRecipeData = useSelector((state) => state.RMS.RecipeManagerRowData);
+ const ApiResponseData = Object.keys(StepOneCreation).length ==0 ? apiResponse :ApiRecipeData;
   return (
     <Form onSubmit={handleSubmit}>
       <Box className="ScrollContainer">
@@ -293,7 +255,7 @@ const StepOneComponent = ({ handleNextClick, handleExitCreate, recipeData, editR
         </Box>
 
         <Box margin="20px">
-          {values.isRecipeVisible && <GeneralParamValueInput apiResponse={apiResponse} />}
+          {values.isRecipeVisible && <GeneralParamValueInput apiResponse={ApiResponseData} />}
         </Box>
 
         <Box alignItems="baseline" gap={10}>
