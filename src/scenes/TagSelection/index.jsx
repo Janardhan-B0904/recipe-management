@@ -545,6 +545,7 @@ const TagSelection = () => {
     setPropertiesShow(false)
     setTouched({
       TemplateName: true,
+      equipments:true,
       Source: true,
       equipments: true,
       Ccno: true,
@@ -1281,7 +1282,7 @@ const TagSelection = () => {
           {steps.map((label, index) => (
             <Step
               key={label}
-              onClick={() => handleStepClick(index)}
+              // onClick={() => handleStepClick(index)}
               completed={index < ActiveStep}
             >
               <StepLabel color="#70d8bd">
@@ -1298,6 +1299,7 @@ const TagSelection = () => {
           aria-labelledby="contained-modal-title-vcenter"
           centered
           show={tagSelection}
+          onHide={()=>SettagSelction(false)}
           style={{ color: "black" }}
         >
           <Modal.Header closeButton>
@@ -1454,7 +1456,7 @@ const TagSelection = () => {
                   gap={10}
                 >
                   <h5 style={{ color: "#70d8bd" }}>Selected Tags</h5>
-                  {tagAddButton && (
+                  {values?.equipments?.value && values?.Source?.value && (
                       <Button
                         color="secondary"
                         variant="contained"
