@@ -11,13 +11,14 @@ import ModeEditOutlineIcon from "@mui/icons-material/ModeEditOutline";
 import CloudDoneIcon from '@mui/icons-material/CloudDone';
 import Header from "../../components/Header";
 import { AddGroupName, AddGroupingRowData} from "../../Features/RecipeSlice";
+import { object } from "yup";
 
 const GroupRowDrag = ({ status }) => {
   const GroupingRowData = useSelector((state) => state.RMS.GroupingRowData);
   const AddGroup = useSelector((state) => state.RMS.AddGroupCount);
   const groupNames = useSelector((state) => state.RMS.GroupNames); // Read group names from Redux
   const [selectedTagsData, setSelectedTagsData] = useState([]);
-  const [groupNameShow, setGroupNameShow] = useState({});
+  const [groupNameShow, setGroupNameShow] = useState(groupNames);
   const [values, setValues] = useState({});
   const dispatch = useDispatch();
 
@@ -73,6 +74,12 @@ const GroupRowDrag = ({ status }) => {
       [index]: true,
     }));
   };
+  const handleEdit = (index) => {
+  setGroupNameShow((prevState) => ({
+    ...prevState,
+    [index]: !prevState[index], // Toggle the state value
+  }));
+};
 
   const groupComponents = [];
 
@@ -82,17 +89,18 @@ const GroupRowDrag = ({ status }) => {
 
     const filterExpr = ["Status", "=", dynamicStatus];
 
+const GroupDragName = Object.keys(groupNames).length !=0 ?groupNames :groupNameShow;
+
     groupComponents.push(
       <React.Fragment key={i}>
         <Box marginTop="10%">
-          {groupNameShow[i] || groupNames[i] ? (
+          {groupNameShow[i]  ? (
             <Box display="flex" alignItems="center" marginTop="-10%" marginBottom="-3%">
               <Header subtitle={groupNames[i] || values[i]?.TemplateName || subtitle} />
               <ModeEditOutlineIcon
                 style={{ marginTop: "-3%", color: "#0d6efd" }}
-                onClick={() =>
-                  setGroupNameShow({ ...groupNameShow, [i]: false })
-                }
+                onClick={() => handleEdit(i)}
+
               />
             </Box>
           ) : (
