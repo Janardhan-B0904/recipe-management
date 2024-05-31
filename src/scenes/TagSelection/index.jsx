@@ -164,6 +164,7 @@ const TagSelection = () => {
   const [isChecked, setIsChecked] = useState(false);
   const [GroupChecked, setGroupChecked] = useState(false);
   const [tagSelection, SettagSelction] = useState(false);
+  const [tagAddButton, SettagAddButton] = useState(false);
   const [AddGroup, setAddGroup] = useState(0);
   const classes = useStyles();
   const [selectedSource, setSelectedSource] = useState([]);
@@ -927,6 +928,7 @@ const TagSelection = () => {
     SettagSelction(false);
     dispatch(UpdateSelectedTags(uniqueData));
     dispatch(AddGroupingRowData(uniqueData));
+    SettagAddButton(true)
    
   };
   const handleDeleteRow = (tagId) => {
@@ -1200,7 +1202,7 @@ const TagSelection = () => {
   const filteredData = filterResults(GroupsearchTerm);
 
   console.log(SelectedRowProperties, "SelectedRowProperties");
-  console.log(values, "values");
+  console.log(values?.equipments?.value, "values?.equipments?.length");
   return (
     <Box marginLeft="20px">
       {TemplateShow ? (
@@ -1452,8 +1454,7 @@ const TagSelection = () => {
                   gap={10}
                 >
                   <h5 style={{ color: "#70d8bd" }}>Selected Tags</h5>
-                  {values?.equipments?.length !== 0 &&
-                    values?.Source?.length !== 0 && (
+                  {tagAddButton && (
                       <Button
                         color="secondary"
                         variant="contained"
