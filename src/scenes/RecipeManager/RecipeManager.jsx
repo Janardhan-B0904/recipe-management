@@ -187,7 +187,7 @@ const RecipeManager1 = ({ handleStepClickone }) => {
 
   const ConfromArchive = () => {
     Swal.fire({
-      title: "Do you want to Archive the Template?",
+      title: "Do you want to Archive the Recipe?",
       showDenyButton: true,
       confirmButtonText: "yes",
       denyButtonText: "No",

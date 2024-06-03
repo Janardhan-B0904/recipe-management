@@ -1,13 +1,22 @@
 import React, { useCallback, useEffect, useState } from "react";
-import DataGrid, { Column, RowDragging, Scrolling } from "devextreme-react/data-grid";
+import DataGrid, {
+  Column,
+  RowDragging,
+  Scrolling,
+} from "devextreme-react/data-grid";
 import { useDispatch, useSelector } from "react-redux";
 import { Box } from "@mui/material";
 import { Button, Col, Form } from "react-bootstrap";
 import ModeEditOutlineIcon from "@mui/icons-material/ModeEditOutline";
 import CloudDoneIcon from "@mui/icons-material/CloudDone";
 import Header from "../../components/Header";
-import { AddAddGroupCount, AddGroupName, AddGroupingRowData, DeleteProperty } from "../../Features/RecipeSlice";
-import DeleteForeverIcon from '@mui/icons-material/DeleteForever';
+import {
+  AddAddGroupCount,
+  AddGroupName,
+  AddGroupingRowData,
+  DeleteProperty,
+} from "../../Features/RecipeSlice";
+import DeleteForeverIcon from "@mui/icons-material/DeleteForever";
 
 const GroupRowDrag = ({ status }) => {
   const GroupingRowData = useSelector((state) => state.RMS.GroupingRowData);
@@ -20,7 +29,9 @@ const GroupRowDrag = ({ status }) => {
   const dispatch = useDispatch();
 
   useEffect(() => {
-    const tagsWithoutStatus = GroupingRowData.some(tag => tag.Status === undefined);
+    const tagsWithoutStatus = GroupingRowData.some(
+      (tag) => tag.Status === undefined
+    );
     if (tagsWithoutStatus) {
       const PropertyData = GroupingRowData.map((tag) => {
         if (tag.Status === undefined) {
@@ -113,8 +124,15 @@ const GroupRowDrag = ({ status }) => {
       <React.Fragment key={i}>
         <Box marginTop="10%">
           {groupNameShow[i] ? (
-            <Box display="flex" alignItems="center" marginTop="-10%" marginBottom="-3%">
-              <Header subtitle={groupNames[i] || values[i]?.TemplateName || subtitle} />
+            <Box
+              display="flex"
+              alignItems="center"
+              marginTop="-10%"
+              marginBottom="-3%"
+            >
+              <Header
+                subtitle={groupNames[i] || values[i]?.TemplateName || subtitle}
+              />
               <ModeEditOutlineIcon
                 style={{ marginTop: "-3%", color: "#0d6efd" }}
                 onClick={() => handleEdit(i)}
@@ -129,7 +147,9 @@ const GroupRowDrag = ({ status }) => {
               className="mb-2"
               style={{ display: "flex", marginTop: "-6%", marginLeft: "22%" }}
             >
-              <Form.Label className="lblHdrclass required">Group Name</Form.Label>
+              <Form.Label className="lblHdrclass required">
+                Group Name
+              </Form.Label>
               <Col sm="5" style={{ display: "flex", marginTop: "-1%" }}>
                 <Form.Control
                   width="50%"
@@ -140,7 +160,10 @@ const GroupRowDrag = ({ status }) => {
                   value={values[i]?.TemplateName || ""}
                   onChange={(e) => handleInputChange(e, i)}
                 />
-                <CloudDoneIcon style={{ color: "green", margin: "2%" }} onClick={() => handleSave(i)} />
+                <CloudDoneIcon
+                  style={{ color: "green", margin: "2%" }}
+                  onClick={() => handleSave(i)}
+                />
               </Col>
             </Form.Group>
           )}
@@ -155,7 +178,11 @@ const GroupRowDrag = ({ status }) => {
           <Scrolling mode="virtual" />
           <Column dataField="TagId" caption="Tag ID" dataType="number" />
           <Column dataField="TagName" caption="Tag Name" dataType="string" />
-          <Column dataField="TagAddress" caption="Tag Address" dataType="string" />
+          <Column
+            dataField="TagAddress"
+            caption="Tag Address"
+            dataType="string"
+          />
           <Column dataField="DataType" caption="Data Type" dataType="string" />
           <Column dataField="Status" dataType="number" visible={false} />
         </DataGrid>
@@ -165,46 +192,48 @@ const GroupRowDrag = ({ status }) => {
 
   return (
     <>
-    <Button
-                        variant="success"
-                        onClick={() => {
-                          setAddGroupcount(AddGroupcount + 1)
-                          dispatch(AddAddGroupCount(AddGroupcount));
-                        }}
-                        style={{
-                          width: "100px",
-                          height: "35px",
-                          alignItems: "center",
-                          marginLeft:"82%",
-                          marginTop:"-6%"
-                        }}
-                      >
-                        Add group
-                      </Button>
-    <Box
-     className="ScrollContainer3"
-     border="1px dotted"
-     padding="10px"
-     marginTop="35px"
-    >
-
-   
-      {groupComponents}
-      <Header subtitle="Ungrouped" />
-      <DataGrid
-        dataSource={selectedTagsData}
-        height={150}
-        showBorders={true}
-        filterValue={["Status", "=", 1]}
+      <Button
+        variant="success"
+        onClick={() => {
+          setAddGroupcount(AddGroupcount + 1);
+          dispatch(AddAddGroupCount(AddGroupcount));
+        }}
+        style={{
+          width: "100px",
+          height: "35px",
+          alignItems: "center",
+          marginLeft: "90%",
+          marginTop: "-5%",
+        }}
       >
-        <RowDragging data={1} group="tasksGroup" onAdd={onAdd} />
-        <Scrolling mode="virtual" />
-        <Column dataField="TagId" caption="Tag ID" dataType="number" />
-        <Column dataField="TagName" caption="Tag Name" dataType="string" />
-        <Column dataField="TagAddress" caption="Tag Address" dataType="string" />
-        <Column dataField="DataType" caption="Data Type" dataType="string" />
-        <Column dataField="Status" dataType="number" visible={false} />
-      </DataGrid>
+        Add group
+      </Button>
+      <Box
+        className="ScrollContainer3"
+        border="1px dotted"
+        padding="10px"
+        marginTop="0px"
+      >
+        {groupComponents}
+        <Header subtitle="Ungrouped" />
+        <DataGrid
+          dataSource={selectedTagsData}
+          height={150}
+          showBorders={true}
+          filterValue={["Status", "=", 1]}
+        >
+          <RowDragging data={1} group="tasksGroup" onAdd={onAdd} />
+          <Scrolling mode="virtual" />
+          <Column dataField="TagId" caption="Tag ID" dataType="number" />
+          <Column dataField="TagName" caption="Tag Name" dataType="string" />
+          <Column
+            dataField="TagAddress"
+            caption="Tag Address"
+            dataType="string"
+          />
+          <Column dataField="DataType" caption="Data Type" dataType="string" />
+          <Column dataField="Status" dataType="number" visible={false} />
+        </DataGrid>
       </Box>
     </>
   );
