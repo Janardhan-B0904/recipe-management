@@ -256,7 +256,7 @@ return(
             marginRight: "1%",
           }}
           onClick={() => {
-            handleExitCreate();
+            handleBackClick();
           }}
         >
           Back

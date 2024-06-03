@@ -1,17 +1,13 @@
 import React, { useCallback, useEffect, useState } from "react";
-import DataGrid, {
-  Column,
-  RowDragging,
-  Scrolling,
-} from "devextreme-react/data-grid";
+import DataGrid, { Column, RowDragging, Scrolling } from "devextreme-react/data-grid";
 import { useDispatch, useSelector } from "react-redux";
 import { Box } from "@mui/material";
 import { Button, Col, Form } from "react-bootstrap";
 import ModeEditOutlineIcon from "@mui/icons-material/ModeEditOutline";
-import CloudDoneIcon from '@mui/icons-material/CloudDone';
+import CloudDoneIcon from "@mui/icons-material/CloudDone";
 import Header from "../../components/Header";
-import { AddGroupName, AddGroupingRowData} from "../../Features/RecipeSlice";
-import { object } from "yup";
+import { AddAddGroupCount, AddGroupName, AddGroupingRowData, DeleteProperty } from "../../Features/RecipeSlice";
+import DeleteForeverIcon from '@mui/icons-material/DeleteForever';
 
 const GroupRowDrag = ({ status }) => {
   const GroupingRowData = useSelector((state) => state.RMS.GroupingRowData);
@@ -20,6 +16,7 @@ const GroupRowDrag = ({ status }) => {
   const [selectedTagsData, setSelectedTagsData] = useState([]);
   const [groupNameShow, setGroupNameShow] = useState(groupNames);
   const [values, setValues] = useState({});
+  const [AddGroupcount, setAddGroupcount] = useState(0);
   const dispatch = useDispatch();
 
   useEffect(() => {
@@ -74,33 +71,57 @@ const GroupRowDrag = ({ status }) => {
       [index]: true,
     }));
   };
+
   const handleEdit = (index) => {
-  setGroupNameShow((prevState) => ({
-    ...prevState,
-    [index]: !prevState[index], // Toggle the state value
-  }));
-};
+    setGroupNameShow((prevState) => ({
+      ...prevState,
+      [index]: !prevState[index], // Toggle the state value
+    }));
+  };
+
+  const handleDelete = (index) => {
+    // Update the Status property in selectedTagsData
+    const updatedData = selectedTagsData.map((tag) => {
+      if (tag.Status === index + 1) {
+        return { ...tag, Status: 1 };
+      }
+      return tag;
+    });
+
+    // Dispatch actions to update the Redux state
+    dispatch(AddAddGroupCount(AddGroup - 1));
+    dispatch(AddGroupingRowData(updatedData));
+    dispatch(DeleteProperty({ id: index + 1 }));
+
+    // Update local state
+    setSelectedTagsData(updatedData);
+    setGroupNameShow((prevState) => {
+      const newGroupNameShow = { ...prevState };
+      delete newGroupNameShow[index]; // Properly delete the group name from the state
+      return newGroupNameShow;
+    });
+  };
 
   const groupComponents = [];
 
   for (let i = 1; i <= AddGroup; i++) {
     const subtitle = `Group ${i}`;
     const dynamicStatus = i + 1;
-
     const filterExpr = ["Status", "=", dynamicStatus];
-
-const GroupDragName = Object.keys(groupNames).length !=0 ?groupNames :groupNameShow;
 
     groupComponents.push(
       <React.Fragment key={i}>
         <Box marginTop="10%">
-          {groupNameShow[i]  ? (
+          {groupNameShow[i] ? (
             <Box display="flex" alignItems="center" marginTop="-10%" marginBottom="-3%">
               <Header subtitle={groupNames[i] || values[i]?.TemplateName || subtitle} />
               <ModeEditOutlineIcon
                 style={{ marginTop: "-3%", color: "#0d6efd" }}
                 onClick={() => handleEdit(i)}
-
+              />
+              <DeleteForeverIcon
+                style={{ marginTop: "-3%", color: "Red" }}
+                onClick={() => handleDelete(i)}
               />
             </Box>
           ) : (
@@ -144,6 +165,30 @@ const GroupDragName = Object.keys(groupNames).length !=0 ?groupNames :groupNameS
 
   return (
     <>
+    <Button
+                        variant="success"
+                        onClick={() => {
+                          setAddGroupcount(AddGroupcount + 1)
+                          dispatch(AddAddGroupCount(AddGroupcount));
+                        }}
+                        style={{
+                          width: "100px",
+                          height: "35px",
+                          alignItems: "center",
+                          marginLeft:"82%",
+                          marginTop:"-6%"
+                        }}
+                      >
+                        Add group
+                      </Button>
+    <Box
+     className="ScrollContainer3"
+     border="1px dotted"
+     padding="10px"
+     marginTop="35px"
+    >
+
+   
       {groupComponents}
       <Header subtitle="Ungrouped" />
       <DataGrid
@@ -160,6 +205,7 @@ const GroupDragName = Object.keys(groupNames).length !=0 ?groupNames :groupNameS
         <Column dataField="DataType" caption="Data Type" dataType="string" />
         <Column dataField="Status" dataType="number" visible={false} />
       </DataGrid>
+      </Box>
     </>
   );
 };

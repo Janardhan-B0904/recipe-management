@@ -116,6 +116,10 @@ const RecipeSlice = createSlice({
       const { index, name } = action.payload;
       state.GroupNames[index] = name;
     },
+    DeleteProperty: (state, action) => { // Add this reducer to delete a property based on the id
+      const { id } = action.payload;
+      delete state.GroupNames[id];
+    },
 
     UpdateSelectedTags: (state, action) => {
       state.RecipeTemplate.selectedTags = action.payload;
@@ -242,6 +246,7 @@ export const {
     AddGroupName,
     AddSoureceStepValues,
     ResetAddRecipeManger,
+    DeleteProperty
 } = RecipeSlice.actions;
 
   

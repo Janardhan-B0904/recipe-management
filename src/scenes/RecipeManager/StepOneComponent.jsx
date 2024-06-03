@@ -2,17 +2,78 @@ import React, { useEffect } from "react";
 import { Form, Button, Row } from "react-bootstrap";
 import { Box } from "@mui/material";
 import Select from "react-select";
-import colourStyles from "../../CustomComponents/ColourStyles";
-import GeneralParamValueInput from "../../CustomComponents/GeneralParamValueInput";
-import { Formik, useFormik } from "formik";
+import { useFormik } from "formik";
 import useApiPut from "../../CustomComponents/UseApiPut";
 import UseApi from "../../CustomComponents/UseApi";
 import { useDispatch, useSelector } from "react-redux";
 import { AddCreateSetone, AddReviewData } from "../../Features/RecipeSlice";
 import { RecipeManagerValidationSchema } from "./RecipeManagerValidationSchema";
-import { object } from "yup";
-const apiResponse ={"Group 1":[{"TagName":"Speed","TagAddress":"T001","type":"dropdown","name":"BlenderSpeed","options":["Low","Medium","High"],"ParamValue":"Medium","values":{"Description":"Measure speed","UnitofMeasure":"RPM","Minimumvalue":"100","Maximumvalue":"1000"}},{"TagName":"Temperature","TagAddress":"T002","type":"text","name":"TemperatureControl","options":"","ParamValue":"450","values":{"Description":"Measure temperature","UnitofMeasure":"°C","Minimumvalue":"0","Maximumvalue":"1000"}}],"Group 2":[{"TagName":"Pressure","TagAddress":"T003","type":"checkbox","name":"PressureSensor","options":"","ParamValue":"1","values":{"Description":"Measure pressure","UnitofMeasure":"psi","Minimumvalue":"0","Maximumvalue":"50"}},{"TagName":"Flow","TagAddress":"T004","type":"dropdown","name":"FlowRate","options":["Low","Medium","High"],"ParamValue":"Medium","values":{"Description":"Measure flow rate","UnitofMeasure":"L/min","Minimumvalue":"0","Maximumvalue":"10"}}]};
-const StepOneComponent = ({ handleNextClick, handleExitCreate, recipeData, editRecipeManager ,edit}) => {
+import GeneralParamValueInput from "../../CustomComponents/GeneralParamValueInput";
+
+const apiResponse = {
+  "Group 1": [
+    {
+      "TagName": "Speed",
+      "TagAddress": "T001",
+      "type": "dropdown",
+      "name": "BlenderSpeed",
+      "options": ["Low", "Medium", "High"],
+      "ParamValue": "Medium",
+      "values": {
+        "Description": "Measure speed",
+        "UnitofMeasure": "RPM",
+        "Minimumvalue": "100",
+        "Maximumvalue": "1000"
+      }
+    },
+    {
+      "TagName": "Temperature",
+      "TagAddress": "T002",
+      "type": "text",
+      "name": "TemperatureControl",
+      "options": "",
+      "ParamValue": "450",
+      "values": {
+        "Description": "Measure temperature",
+        "UnitofMeasure": "°C",
+        "Minimumvalue": "0",
+        "Maximumvalue": "1000"
+      }
+    }
+  ],
+  "Group 2": [
+    {
+      "TagName": "Pressure",
+      "TagAddress": "T003",
+      "type": "checkbox",
+      "name": "PressureSensor",
+      "options": "",
+      "ParamValue": "1",
+      "values": {
+        "Description": "Measure pressure",
+        "UnitofMeasure": "psi",
+        "Minimumvalue": "0",
+        "Maximumvalue": "50"
+      }
+    },
+    {
+      "TagName": "Flow",
+      "TagAddress": "T004",
+      "type": "dropdown",
+      "name": "FlowRate",
+      "options": ["Low", "Medium", "High"],
+      "ParamValue": "Medium",
+      "values": {
+        "Description": "Measure flow rate",
+        "UnitofMeasure": "L/min",
+        "Minimumvalue": "0",
+        "Maximumvalue": "10"
+      }
+    }
+  ]
+};
+
+const StepOneComponent = ({ handleNextClick, handleExitCreate, recipeData, editRecipeManager, edit }) => {
   const dispatch = useDispatch();
 
   // API calls
@@ -43,35 +104,21 @@ const StepOneComponent = ({ handleNextClick, handleExitCreate, recipeData, editR
 
   const { archiveRecipeError, archiveRecipeData } = useApiPut("ArchiveRecipe");
 
-  
   const StepOneCreation = useSelector((state) => state.RMS.CreateSetone);
   console.log(Object.keys(StepOneCreation).length, "StepOneCreation12123");
 
   const initialValues = {
-    Product:  [] ,
-    Equipment:[],
+    Product: null,
+    Equipment: null,
     RecipeName: "",
     Description: "",
-    Template: [],
-    AMBR:  [],
+    Template: null,
+    AMBR: null,
     CCNumber: "",
     isRecipeVisible: false,
-
   };
 
-  
-
-  const {
-    values,
-    errors,
-    touched,
-    handleChange,
-    handleBlur,
-    handleSubmit,
-    setFieldValue,
-    setFieldTouched,
-    setValues,
-  } = useFormik({
+  const formik = useFormik({
     initialValues: initialValues,
     validationSchema: RecipeManagerValidationSchema,
     onSubmit: (values, { setSubmitting }) => {
@@ -79,45 +126,41 @@ const StepOneComponent = ({ handleNextClick, handleExitCreate, recipeData, editR
       handleNextClick();
       dispatch(AddCreateSetone(values));
       dispatch(AddReviewData(values));
-      
       setSubmitting(false);
-
     },
   });
- 
-  useEffect(()=>{
-    if(edit){
-      setValues({
-            Product: editRecipeManager?.Product   ,
-            Equipment: editRecipeManager?.Equipment,
-            RecipeName: editRecipeManager?.RecipeName ,
-            Description: editRecipeManager?.Description ,
-            Template: editRecipeManager?.Template ,
-            AMBR: editRecipeManager?.AMBR ,
-            CCNumber: editRecipeManager?.CCNumber ,
-            isRecipeVisible: editRecipeManager?.isRecipeVisible ,
-          });
-    }else{
-      setValues({
-        Template:StepOneCreation.Template,
-        Description:StepOneCreation. Description,
-        Equipment:StepOneCreation.Equipment,
-        Product:StepOneCreation.Product,
-        RecipeName:StepOneCreation.RecipeName,
-        isRecipeVisible:StepOneCreation.isRecipeVisible,
-        AMBR:StepOneCreation.AMBR,
-        CCNumber:StepOneCreation.CCNumber,
-        });
+
+  useEffect(() => {
+    if (edit) {
+      formik.setValues({
+        Product: editRecipeManager?.Product,
+        Equipment: editRecipeManager?.Equipment,
+        RecipeName: editRecipeManager?.RecipeName,
+        Description: editRecipeManager?.Description,
+        Template: editRecipeManager?.Template,
+        AMBR: editRecipeManager?.AMBR,
+        CCNumber: editRecipeManager?.CCNumber,
+        isRecipeVisible: editRecipeManager?.isRecipeVisible,
+      });
+    } else {
+      formik.setValues({
+        Template: StepOneCreation.Template,
+        Description: StepOneCreation.Description,
+        Equipment: StepOneCreation.Equipment,
+        Product: StepOneCreation.Product,
+        RecipeName: StepOneCreation.RecipeName,
+        isRecipeVisible: StepOneCreation.isRecipeVisible,
+        AMBR: StepOneCreation.AMBR,
+        CCNumber: StepOneCreation.CCNumber,
+      });
     }
-   
+  }, [StepOneCreation, editRecipeManager]);
 
-  },[StepOneCreation || editRecipeManager ])
+  const ApiRecipeData = useSelector((state) => state.RMS.RecipeManagerRowData);
+  const ApiResponseData = Object.keys(StepOneCreation).length === 0 ? apiResponse : ApiRecipeData;
 
-
- const ApiRecipeData = useSelector((state) => state.RMS.RecipeManagerRowData);
- const ApiResponseData = Object.keys(StepOneCreation).length ==0 ? apiResponse :ApiRecipeData;
   return (
-    <Form onSubmit={handleSubmit}>
+    <Form onSubmit={formik.handleSubmit}>
       <Box className="ScrollContainer">
         <Box display="grid" gridTemplateColumns="repeat(4, 1fr)" gap={2}>
           <Form.Group as={Row} controlId="RecipeName">
@@ -127,14 +170,14 @@ const StepOneComponent = ({ handleNextClick, handleExitCreate, recipeData, editR
               type="text"
               name="RecipeName"
               placeholder="Enter Recipe Name"
-              value={values.RecipeName}
-              onChange={handleChange}
-              onBlur={handleBlur}
+              value={formik.values.RecipeName}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
               autoComplete="off"
             />
-            {errors.RecipeName && touched.RecipeName && (
+            {formik.errors.RecipeName && formik.touched.RecipeName && (
               <div style={{ color: "red", paddingBottom: 10, fontWeight: "500" }}>
-                {errors.RecipeName}
+                {formik.errors.RecipeName}
               </div>
             )}
           </Form.Group>
@@ -146,14 +189,14 @@ const StepOneComponent = ({ handleNextClick, handleExitCreate, recipeData, editR
               type="text"
               name="Description"
               placeholder="Enter Description"
-              value={values.Description}
-              onChange={handleChange}
-              onBlur={handleBlur}
+              value={formik.values.Description}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
               autoComplete="off"
             />
-            {errors.Description && touched.Description && (
+            {formik.errors.Description && formik.touched.Description && (
               <div style={{ color: "red", paddingBottom: 10, fontWeight: "500" }}>
-                {errors.Description}
+                {formik.errors.Description}
               </div>
             )}
           </Form.Group>
@@ -163,16 +206,15 @@ const StepOneComponent = ({ handleNextClick, handleExitCreate, recipeData, editR
             <Select
               options={EquipmentOptions}
               onChange={(selectedOption) => {
-                setFieldValue("Equipment", selectedOption);
-                setFieldTouched("Equipment", true, false); // false to avoid validating on touch
+                formik.setFieldValue("Equipment", selectedOption);
               }}
-              value={values.Equipment}
-              onBlur={handleBlur}
+              onBlur={() => formik.setFieldTouched("Equipment", true)}
+              value={formik.values.Equipment}
               placeholder="Select Equipment"
             />
-            {errors.Equipment && touched.Equipment && (
+            {formik.errors.Equipment && formik.touched.Equipment && (
               <div style={{ color: "red", paddingBottom: 10, fontWeight: "500" }}>
-                {errors.Equipment}
+                {formik.errors.Equipment}
               </div>
             )}
           </Form.Group>
@@ -181,17 +223,16 @@ const StepOneComponent = ({ handleNextClick, handleExitCreate, recipeData, editR
             <Form.Label className="lblHdrclass required">Product Name/Code</Form.Label>
             <Select
               options={ProductOptions}
-              value={values.Product}
+              value={formik.values.Product}
               onChange={(selectedOption) => {
-                setFieldValue("Product", selectedOption);
-                setFieldTouched("Product", true, false); // false to avoid validating on touch
+                formik.setFieldValue("Product", selectedOption);
               }}
-              onBlur={handleBlur}
+              onBlur={() => formik.setFieldTouched("Product", true)}
               placeholder="Select Product"
             />
-            {errors.Product && touched.Product && (
+            {formik.errors.Product && formik.touched.Product && (
               <div style={{ color: "red", paddingBottom: 10, fontWeight: "500" }}>
-                {errors.Product}
+                {formik.errors.Product}
               </div>
             )}
           </Form.Group>
@@ -200,18 +241,17 @@ const StepOneComponent = ({ handleNextClick, handleExitCreate, recipeData, editR
             <Form.Label className="lblHdrclass required">Recipe Template</Form.Label>
             <Select
               options={TemplateOptions}
-              value={values.Template}
+              value={formik.values.Template}
               onChange={(selectedOption) => {
-                setFieldValue("Template", selectedOption);
-                setFieldTouched("Template", true, false);
-                setFieldValue("isRecipeVisible", true); // false to avoid validating on touch
+                formik.setFieldValue("Template", selectedOption);
+                formik.setFieldValue("isRecipeVisible", true);
               }}
-              onBlur={handleBlur}
+              onBlur={() => formik.setFieldTouched("Template", true)}
               placeholder="Select Template"
             />
-            {errors.Template && touched.Template && (
+            {formik.errors.Template && formik.touched.Template && (
               <div style={{ color: "red", paddingBottom: 10, fontWeight: "500" }}>
-                {errors.Template}
+                {formik.errors.Template}
               </div>
             )}
           </Form.Group>
@@ -220,17 +260,16 @@ const StepOneComponent = ({ handleNextClick, handleExitCreate, recipeData, editR
             <Form.Label className="lblHdrclass required">Associated Master Batch Record</Form.Label>
             <Select
               options={AMBROptions}
-              value={values.AMBR}
+              value={formik.values.AMBR}
               onChange={(selectedOption) => {
-                setFieldValue("AMBR", selectedOption);
-                setFieldTouched("AMBR", true, false); // false to avoid validating on touch
+                formik.setFieldValue("AMBR", selectedOption);
               }}
-              onBlur={handleBlur}
+              onBlur={() => formik.setFieldTouched("AMBR", true)}
               placeholder="Select AMBR"
             />
-            {errors.AMBR && touched.AMBR && (
+            {formik.errors.AMBR && formik.touched.AMBR && (
               <div style={{ color: "red", paddingBottom: 10, fontWeight: "500" }}>
-                {errors.AMBR}
+                {formik.errors.AMBR}
               </div>
             )}
           </Form.Group>
@@ -242,20 +281,20 @@ const StepOneComponent = ({ handleNextClick, handleExitCreate, recipeData, editR
               name="CCNumber"
               placeholder="Enter Change Control Number"
               autoComplete="off"
-              value={values.CCNumber}
-              onChange={handleChange}
-              onBlur={handleBlur}
+              value={formik.values.CCNumber}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
             />
-            {errors.CCNumber && touched.CCNumber && (
+            {formik.errors.CCNumber && formik.touched.CCNumber && (
               <div style={{ color: "red", paddingBottom: 10, fontWeight: "500" }}>
-                {errors.CCNumber}
+                {formik.errors.CCNumber}
               </div>
             )}
           </Form.Group>
         </Box>
 
         <Box margin="20px">
-          {values.isRecipeVisible && <GeneralParamValueInput apiResponse={ApiResponseData} />}
+          {formik.values.isRecipeVisible && <GeneralParamValueInput apiResponse={ApiResponseData} />}
         </Box>
 
         <Box alignItems="baseline" gap={10}>

@@ -19,10 +19,15 @@ import swal from "sweetalert";
 import { useDispatch, useSelector } from "react-redux";
 import DeleteForeverIcon from "@mui/icons-material/DeleteForever";
 import CloseIcon from "@mui/icons-material/Close";
+import ViewCozyIcon from "@mui/icons-material/ViewCozy";
 import Swal from "sweetalert2";
 import {
+  AddAddGroupCount,
+  AddGroupName,
+  AddGroupingRowData,
   AddPropertyRowData,
   AddSelectedRowProperties,
+  AddSoureceStepValues,
   AddTemplateNme,
   ResetAddRecipeTemplate,
   UpdateCCNumber,
@@ -30,6 +35,7 @@ import {
   UpdateEquipment,
   UpdateSelectedTags,
   UpdateSource,
+  UpdateValidationCount,
 } from "../../Features/RecipeSlice";
 import UseApi from "../../CustomComponents/UseApi";
 import { TagSelectionValidationSchema } from "./TagSelectionValidationSchema";
@@ -39,7 +45,9 @@ import * as AspNetData from "devextreme-aspnet-data-nojquery";
 import GroupDetailView from "./GroupDetailView";
 import useApiPost from "../../CustomComponents/UseApiPost";
 import GroupRowDrag from "./GroupRowDrag";
-
+import FormatListNumberedIcon from "@mui/icons-material/FormatListNumbered";
+import { Width } from "devextreme-react/cjs/chart";
+import ReviewGrouping from "./ReviewGrouping";
 const useStyles = makeStyles({
   completedIcon: {
     color: "green !important",
@@ -84,6 +92,68 @@ const initialValues = {
   isChecked: false,
   Description: "",
   AgreetoTerms: false,
+};
+const apiResponse = {
+  "Group 1": [
+    {
+      TagName: "Speed",
+      TagAddress: "T001",
+      type: "dropdown",
+      name: "BlenderSpeed",
+      options: ["Low", "Medium", "High"],
+      ParamValue: "High",
+      values: {
+        Description: "Measure speed",
+        UnitofMeasure: "RPM",
+        Minimumvalue: "100",
+        Maximumvalue: "1000",
+      },
+    },
+    {
+      TagName: "Temperature",
+      TagAddress: "T002",
+      type: "text",
+      name: "TemperatureControl",
+      options: "",
+      ParamValue: "451",
+      values: {
+        Description: "Measure temperature",
+        UnitofMeasure: "°C",
+        Minimumvalue: "0",
+        Maximumvalue: "1000",
+      },
+    },
+  ],
+  "Group 2": [
+    {
+      TagName: "Pressure",
+      TagAddress: "T003",
+      type: "checkbox",
+      name: "PressureSensor",
+      options: "",
+      ParamValue: "1",
+      values: {
+        Description: "Measure pressure",
+        UnitofMeasure: "psi",
+        Minimumvalue: "0",
+        Maximumvalue: "50",
+      },
+    },
+    {
+      TagName: "Flow",
+      TagAddress: "T004",
+      type: "dropdown",
+      name: "FlowRate",
+      options: ["Low", "Medium", "High"],
+      ParamValue: "Low",
+      values: {
+        Description: "Measure flow rate",
+        UnitofMeasure: "L/min",
+        Minimumvalue: "0",
+        Maximumvalue: "10",
+      },
+    },
+  ],
 };
 const EditData = {
   TemplateName: "new template",
@@ -215,17 +285,21 @@ const EditData = {
       },
     },
   ],
-  GroupingData: [],
+ 
 };
+
 const EditRecipeTemplate = () => {
   const theme = useTheme();
   const colors = tokens(theme.palette.mode);
-  const [values, setValues] = useState(initialValues);
   const [ActiveStep, setActiveStep] = useState(0);
   const [searchTerm, setSearchTerm] = useState("");
+  const [GroupsearchTerm, setGroupsearchTerm] = useState("");
+
   const [isChecked, setIsChecked] = useState(false);
   const [GroupChecked, setGroupChecked] = useState(false);
   const [tagSelection, SettagSelction] = useState(false);
+  const [tagAddButton, SettagAddButton] = useState(false);
+  const [tagSource, SettagSource] = useState(true);
   const [AddGroup, setAddGroup] = useState(0);
   const classes = useStyles();
   const [selectedSource, setSelectedSource] = useState([]);
@@ -240,7 +314,28 @@ const EditRecipeTemplate = () => {
   const [ControlTypeValue, setControlTypeValue] = useState(0);
   const [selectedControlTypes, setSelectedControlTypes] = useState({});
   const [AddPropeties, setAddPropeties] = useState("");
+  const [GroupfilteredData, setGroupfilteredData] = useState("");
   const [fields, setFields] = useState([{ DropText: "", Dropvalue: "" }]);
+  const {
+    values,
+    handleBlur,
+    handleChange,
+    handleSubmit,
+    errors,
+    touched,
+    setFieldValue,
+    setFieldTouched,
+    setTouched,
+    validateForm,
+    setValues,
+  } = useFormik({
+    initialValues: initialValues,
+    validationSchema: TagSelectionValidationSchema,
+    validateOnChange: false,
+    onSubmit: (values) => {
+      //console.log(values);
+    },
+  });
 
   const handleAddField = () => {
     setFields([...fields, { DropText: "", Dropvalue: "" }]);
@@ -330,7 +425,7 @@ const EditRecipeTemplate = () => {
 
   const dispatch = useDispatch();
 
-  const [errors, setErrors] = useState({});
+  const [errors1, setErrors] = useState({});
 
   const txthandleChange = (e) => {
     const { name, value } = e.target;
@@ -583,12 +678,33 @@ const EditRecipeTemplate = () => {
 
   const handleSourceSubmit = (event) => {
     event.preventDefault();
-    dispatch(AddTemplateNme(values.TemplateName));
-    let errors = handleFormSourceValidation();
-    if (isValid(errors)) {
-      setActiveStep(1);
-      setTemplateShow(true);
-    }
+    setPropertiesShow(false);
+    setTouched({
+      TemplateName: true,
+      equipments: true,
+      Source: true,
+      equipments: true,
+      Ccno: true,
+    });
+
+    validateForm().then((errors) => {
+      if (
+        !errors.TemplateName &&
+        !errors.Source &&
+        !errors.equipments &&
+        !errors.Ccno &&
+        selectedTagsData.length !== 0
+      ) {
+        // No errors, proceed with the next step
+        dispatch(AddTemplateNme(values.TemplateName));
+        setActiveStep(1);
+        setTemplateShow(true);
+      } else {
+        // There are errors, don't proceed
+        console.log("Validation errors:", errors);
+      }
+    });
+    dispatch(AddSoureceStepValues(values));
   };
   const handleControlSubmit = (event) => {
     event.preventDefault();
@@ -628,25 +744,27 @@ const EditRecipeTemplate = () => {
 
   const PropertieshandleChange = (e) => {
     const { name, value } = e.target;
-    setValues((prevValues) => ({
-      ...prevValues,
-      [name]: value.replace(/  +/g, " "),
-    }));
+
+    // Update the form values managed by useFormik
+    handleChange(e);
+
+    // Clean the input value by removing extra spaces
+    const cleanedValue = value.replace(/  +/g, " ");
 
     let updatedTagData;
-
     if (ControlTypeValue === 1) {
-      updatedTagData = DecimalValues;
+      updatedTagData = { ...DecimalValues, [name]: cleanedValue };
     } else if (ControlTypeValue === 2) {
-      updatedTagData = IntegerValues;
+      updatedTagData = { ...IntegerValues, [name]: cleanedValue };
     } else if (ControlTypeValue === 3) {
-      updatedTagData = BooleanValues;
+      updatedTagData = { ...BooleanValues, [name]: cleanedValue };
     }
 
     if (updatedTagData) {
       const color = areAllValuesNotEmpty(updatedTagData)
         ? "#70d8bd"
         : "#ff0000";
+
       const PropertyData = selectedTagsData.map((tag) => {
         if (tag.TagId === AddPropeties) {
           return {
@@ -661,10 +779,11 @@ const EditRecipeTemplate = () => {
 
       setSelectedTagsData(PropertyData);
       dispatch(AddPropertyRowData(PropertyData));
-      console.log(selectedTagsData, "PropertyDataselectedTagsData");
       dispatch(AddSelectedRowProperties(PropertyData));
+      console.log(selectedTagsData, "PropertyDataselectedTagsData");
     }
   };
+
   const ConstValidateData = areAllValuesNotEmpty(selectedTagsData);
   console.log(ConstValidateData, "ConstValidateData");
   const Addproperties = () => {
@@ -693,34 +812,7 @@ const EditRecipeTemplate = () => {
     setValaidateRow(checkRedColor);
   }, [selectedTagsData]);
   console.log(ValaidateRow, "ValaidateRow");
-  const {
-    // values,
-    handleBlur,
-    handleChange,
-    handleSubmit,
-    validateForm,
-    // errors,
-    setFieldValue,
-    // setValues,
-  } = useFormik({
-    initialValues: initialValues,
-    validationSchema: TagSelectionValidationSchema,
-    validateOnChange: false,
-    // validate: true,
-    onSubmit: (values) => {
-      //console.log(values);
-    },
-  });
-  const validateField = (fieldName) => {
-    validateForm(values).then((fieldErrors) => {
-      console.log();
-      if (fieldErrors[fieldName]) {
-        // Handle errors for the specific field
-      } else {
-        // Clear errors for the specific field if necessary
-      }
-    });
-  };
+
   const EditGroupingData = useSelector((state) => state.RMS.GroupRowData);
   console.log(JSON.stringify(EditGroupingData), "EditGroupingData");
 
@@ -780,8 +872,11 @@ const EditRecipeTemplate = () => {
 
   let filteredRows = [];
   if (TagRowData) {
-    filteredRows = TagRowData.filter((row) =>
-      row.TagName.toLowerCase().includes(searchTerm.toLowerCase())
+    filteredRows = TagRowData.filter(
+      (row) =>
+        row.TagName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        row.TagAddress.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        row.TagId.toString().includes(searchTerm)
     );
   }
 
@@ -809,11 +904,11 @@ const EditRecipeTemplate = () => {
   }));
 
   const renderControlTypeSelect = (params) => {
-    console.log();
     const handleControlTypeChange = (selectedOption) => {
       setControlTypeValue(selectedOption.value);
       setPropertiesShow(true);
-      let updatedTagData;
+
+      let updatedTagData = {};
 
       if (selectedOption.value === 1) {
         updatedTagData = DecimalValues;
@@ -839,8 +934,27 @@ const EditRecipeTemplate = () => {
 
       dispatch(UpdateSelectedTags(updatedData));
       dispatch(AddSelectedRowProperties(updatedData));
+
       console.log(updatedData, "selectedTagsDatacontroltype");
       console.log(selectedOption, "selectedOption");
+
+      // Reset the values object
+      setValues({
+        Source: SoureceStepValues.Source,
+        equipments: SoureceStepValues.equipments,
+        TemplateName: values.TemplateName,
+        UnitofMeasure: "",
+        DecimalPlaces: "",
+        Maximumvalue: "",
+        MinimumValue: "",
+        TrueText: "",
+        TrueValues: "",
+        FalseText: "",
+        FalseValues: "",
+      });
+
+      // Clear fields for dropdown options
+      setFields([{ DropText: "", Dropvalue: "" }]);
     };
 
     return (
@@ -849,14 +963,14 @@ const EditRecipeTemplate = () => {
           options={ControlOptions}
           onChange={handleControlTypeChange}
           value={params.row.controlType}
-          isDisabled={ActiveStep == 3}
+          isDisabled={ActiveStep === 3 || ActiveStep === 2}
           menuPortalTarget={document.body}
           styles={{
             menuPortal: (base) => ({ ...base, zIndex: 9999 }),
             control: (base, state) => ({
               ...base,
               backgroundColor: state.selectProps.menuIsOpen
-                ? params.row.color // Use row color when menu is open
+                ? params.row.colors // Use row color when menu is open
                 : null, // Use default background color when menu is closed
             }),
           }}
@@ -864,7 +978,6 @@ const EditRecipeTemplate = () => {
       </Form.Group>
     );
   };
-
   const controlColumns = [
     ...columns,
     {
@@ -874,49 +987,48 @@ const EditRecipeTemplate = () => {
       renderCell: renderControlTypeSelect,
     },
   ];
+
+  const handleBlurForSelect = (field) => () => {
+    setFieldTouched(field, true);
+  };
+
   const handleSourceChange = (selectedOption) => {
     setFieldValue("Source", selectedOption);
+    setTouched({ ...touched, Source: true });
+    SettagSource(false);
     dispatch(UpdateSource(selectedOption));
-    validateField("Source");
   };
 
   const handleEquipmentChange = (selectedOption) => {
-    setValues((prevValues) => ({
-      ...prevValues,
-      equipments: selectedOption,
-    }));
-    setErrors((prevErrors) => ({
-      ...prevErrors,
-      equipments: ValidateEquipment(selectedOption),
-    }));
-    if (values.Source && values.Source.value) {
-      SettagSelction(true);
-    }
-
+    setFieldValue("equipments", selectedOption);
+    setTouched({ ...touched, equipments: true });
     dispatch({
       type: "RMS/UpdateEquipment",
       payload: selectedOption,
       target: "RecipeTemplate",
     });
-  };
-  const CheckhandleChange = () => {
-    if (ControlTypeValue) {
-      setIsChecked(!isChecked);
-      setControlTypeValue(1);
-      setPropertiesShow(false);
-      setSelectedTagsData(SelectedRowProperties);
-      console.log(selectedTagsData, "selectedTagsData123");
-    } else {
-      swal({
-        title: "Warning!",
-        text: "Please select Control Type!",
-        icon: "warning",
-        timer: 1000, // Automatically close after 1 second
-        buttons: false, // Hide any buttons
-      });
+
+    if (values.Source && values.Source.value) {
+      SettagSelction(true);
     }
   };
 
+  const ListCheckhandleChange = () => {
+    setIsChecked(false);
+
+    setPropertiesShow(false);
+    setSelectedTagsData(SelectedRowProperties);
+  };
+  const CheckhandleChange = () => {
+    setIsChecked(true);
+    setControlTypeValue(1);
+    setPropertiesShow(false);
+    console.log(selectedTagsData, "selectedTagsData2343");
+    dispatch(AddSelectedRowProperties(selectedTagsData));
+  };
+  const ChangeBackGroungColor = () => {
+    setSelectedTagsData(SelectedRowProperties);
+  };
   const GroupCheckhandleChange = () => {
     setGroupChecked(!GroupChecked);
     setControlTypeValue(1);
@@ -944,7 +1056,13 @@ const EditRecipeTemplate = () => {
     setSelectedTagsData(uniqueData);
     SettagSelction(false);
     dispatch(UpdateSelectedTags(uniqueData));
+    dispatch(AddGroupingRowData(uniqueData));
+    SettagAddButton(true);
   };
+
+  console.log(JSON.stringify(selectedTagsData), "SelectedTagsData");
+  console.log(JSON.stringify(filteredRows), "filteredRows");
+
   const handleDeleteRow = (tagId) => {
     const updatedData = selectedTagsData.filter((row) => row.TagId !== tagId);
     setSelectedTagsData(updatedData);
@@ -958,6 +1076,7 @@ const EditRecipeTemplate = () => {
   const handleRowClick = (params) => {
     const rowData = params.row;
     setValues({
+      TemplateName: values.TemplateName,
       DecimalPlaces: rowData.DecimalPlaces,
       UnitofMeasure: rowData.UnitofMeasure,
       Maximumvalue: rowData.Maximumvalue,
@@ -968,6 +1087,20 @@ const EditRecipeTemplate = () => {
       TrueValues: rowData.TrueValues,
       FalseText: rowData.FalseText,
       FalseValues: rowData.FalseValues,
+      Source: SoureceStepValues.Source,
+      equipments: SoureceStepValues.equipments,
+    });
+    setTouched({
+      DecimalPlaces: false,
+      UnitofMeasure: false,
+      Maximumvalue: false,
+      MinimumValue: false,
+      DropText: false,
+      DropValue: false,
+      TrueText: false,
+      TrueValues: false,
+      FalseText: false,
+      FalseValues: false,
     });
     setControlTypeValue(rowData.controlType.value);
     setPropertiesShow(true);
@@ -1021,10 +1154,6 @@ const EditRecipeTemplate = () => {
         // Add more properties if needed
       },
     })),
-    GroupingData: GroupDragRowData.map((Row) => ({
-      GroupingId: Row?.targetStatus,
-      GroupData: Row?.draggedItem,
-    })),
   };
 
   const { postData, error: Saveerror, data: saveData } = useApiPost();
@@ -1033,39 +1162,131 @@ const EditRecipeTemplate = () => {
     Swal.fire({
       title: "Do you want to save the Template?",
       showDenyButton: true,
-      confirmButtonText: "Upadate",
+      confirmButtonText: "Update",
       denyButtonText: "Back",
     }).then((result) => {
       if (result.isConfirmed) {
         setActiveStep(0);
-        SaveEditTemplate();
+        SaveTemplate();
       } else if (result.isDenied) {
         setActiveStep(4);
       }
     });
   };
+  const SoureceStepValues = useSelector((state) => state.RMS.SoureceStepValues);
+  console.log(SoureceStepValues, "SoureceStepValues");
+  useEffect(() => {
+    setValues({
+      TemplateName: SoureceStepValues.TemplateName,
+      Source: SoureceStepValues.Source,
+      equipments: SoureceStepValues.equipments,
+      Ccno: SoureceStepValues.Ccno,
+    });
+  }, [ActiveStep]);
+  useEffect(() => {
+   
+    setValues((prevValues) => ({
+      ...prevValues,
+      TemplateName: EditData?.TemplateName,
+      Source: EditData?.Source,
+      equipments: EditData?.EquipmentName,
+      Ccno: EditData?.ChangeControlNumber,
+      controlType: EditData?.TemplateProperties[0].ControlType,
+      UnitofMeasure: EditData?.TemplateProperties[0].UnitofMeasure,
 
+      Maximumvalue: EditData?.TemplateProperties[0].Maximumvalue,
+
+      MinimumValue: EditData?.TemplateProperties[0].MinimumValue,
+
+      DecimalPlaces: EditData?.TemplateProperties[0].DecimalPlaces,
+
+      DropText: EditData?.TemplateProperties[0].DropText,
+      DropValue: EditData?.TemplateProperties[0].DropValue,
+      TrueText: EditData?.TemplateProperties[0].TrueText,
+      TrueValues: EditData?.TemplateProperties[0].TrueValues,
+      FalseText: EditData?.TemplateProperties[0].FalseText,
+      FalseValues: EditData?.TemplateProperties[0].FalseValues,
+    }));
+    const GroupingData = [
+      {
+        TagId: 1,
+        TagName: "speed",
+        TagAddress: "001",
+        DataType: "Int",
+        controlType: { value: 1, label: "Numeric Input" },
+        UnitofMeasure: "speedonewe121234",
+        DecimalPlaces: 2,
+        Maximumvalue: "13",
+        MinimumValue: "12",
+        colors: "#70d8bd",
+        Status: 2,
+      },
+      {
+        TagId: 2,
+        TagName: "Current",
+        TagAddress: "002",
+        DataType: "Int",
+        colors: "#70d8bd",
+        controlType: { value: 2, label: "Integer DropDown" },
+        fields: [{ DropText: "spedd", Dropvalue: "12" }],
+        Status: 3,
+      },
+      {
+        TagId: 3,
+        TagName: "Other",
+        TagAddress: "003",
+        DataType: "Int",
+        colors: "#70d8bd",
+        controlType: { value: 3, label: "Boolean" },
+        TrueText: "pass",
+        TrueValues: "1",
+        FalseText: "fail",
+        FalseValues: "0",
+        Status: 4,
+      },
+    ];
+  
+    const GroupNames = { 1: "firstGroup1", 2: "secondGroup" };
+    const GroupCount = 3;
+  
+    // Dispatch actions
+    dispatch(AddAddGroupCount(GroupCount));
+    dispatch(AddGroupingRowData(GroupingData));
+    dispatch(AddGroupName(GroupNames));
+    dispatch(UpdateSelectedTags(EditData?.EditTemplate));
+    setSelectedTagsData(EditData?.EditTemplate);
+    setAddGroup(EditData?.tags.length);
+    setControlTypeValue(EditData?.TemplateProperties[0].ControlType.value);
+    console.log(values, "TemplateBodyvalues");
+  }, [TemplateId]);
   const CLoseModel = () => {
-    setValues(IntegerValues);
+    setTouched({
+      TemplateName: false,
+      Source: false,
+      equipments: false,
+      Ccno: false,
+    });
+    setValues(initialValues);
+    setErrors(errors);
     setTemplateShow(false);
     setSelectedTagsData([]);
     setAddGroup(0);
   };
 
-  const SaveEditTemplate = () => {
-    const endpoint = "/api/Template/Edit";
+  const SaveTemplate = () => {
+    const endpoint = "Templates/SaveTemplate";
     const body = TemplateBody;
     postData(endpoint, body);
     swal({
       title: "Complete !",
-      text: "Template Update Sucessfully!",
+      text: "Template Created Sucessfully!",
       icon: "success",
       timer: 5000,
       buttons: false,
     });
     setTimeout(() => {
-      setActiveStep(0);
       CLoseModel();
+      setActiveStep(0);
       dispatch(ResetAddRecipeTemplate());
     }, [5001]);
   };
@@ -1079,10 +1300,33 @@ const EditRecipeTemplate = () => {
     }
     return "";
   };
+  const ValidationChecked = useSelector((state) => state.RMS.ValidationCount);
+  const validateRowNotification = (updatedTagsData) => {
+    const redColorCount = updatedTagsData.filter(
+      (tag) => tag.colors === "#ff0000"
+    ).length;
+    dispatch(UpdateValidationCount(redColorCount));
+    if (redColorCount !== 0) {
+      swal({
+        title: "Warning!",
+        text: `You have ${redColorCount} pending entries`,
+        icon: "warning",
+        timer: 5000,
+        buttons: false,
+      });
+    } else {
+      swal({
+        title: "Complete!",
+        text: "All entries are Validated",
+        icon: "success",
+        timer: 1000,
+        buttons: false,
+      });
+    }
+  };
 
   const validateRows = () => {
     const updatedTagsData = selectedTagsData.map((tag) => {
-      // Check if controlType is present and has a value
       let hasEmptyProperties = false;
 
       if (!tag.controlType || typeof tag.controlType.value === "undefined") {
@@ -1095,7 +1339,11 @@ const EditRecipeTemplate = () => {
             !tag.Maximumvalue ||
             !tag.MinimumValue;
         } else if (tag.controlType.value === 2) {
-          hasEmptyProperties = !tag.DropText || !tag.DropValue;
+          // Check if fields array is present and has at least one item with DropText and DropValue
+          hasEmptyProperties =
+            !tag.fields ||
+            tag.fields.length === 0 ||
+            !tag.fields.every((field) => field.DropText && field.Dropvalue);
         } else if (tag.controlType.value === 3) {
           hasEmptyProperties =
             !tag.TrueText ||
@@ -1107,63 +1355,66 @@ const EditRecipeTemplate = () => {
 
       return {
         ...tag,
-        colors: hasEmptyProperties || !tag.colors ? "#ff0000" : tag.colors,
+        colors: hasEmptyProperties ? "#ff0000" : tag.colors,
       };
     });
 
+    validateRowNotification(updatedTagsData);
     setSelectedTagsData(updatedTagsData);
+    dispatch(AddGroupingRowData(updatedTagsData));
   };
 
   const SourceTemplateName = useSelector((state) => state.RMS.TemplateNme);
   const SelectedRowProperties = useSelector(
     (state) => state.RMS.SelectedRowProperties
   );
-  console.log(SelectedRowProperties, "SelectedRowProperties");
 
- 
- // Save Template api
+  // Review page Funtionalities
+  const GroupingRowData = useSelector((state) => state.RMS.GroupingRowData);
+  const groupNames = useSelector((state) => state.RMS.GroupNames);
 
+  // Create an object to store arrays of rows grouped by status, with group names
+  const groupedArrays = Object.entries(
+    GroupingRowData.reduce((acc, row) => {
+      // Check if an array for this status already exists, if not, create one
+      if (!acc[row.Status]) {
+        acc[row.Status] = [];
+      }
+      // Push the row into the corresponding array based on its status
+      acc[row.Status].push(row);
+      return acc;
+    }, {})
+  ).map(([status, rows], index) => ({
+    groupName: groupNames[index] || "Ungrouped", // Use "Ungrouped" if groupName is undefined or empty
+    rows,
+  }));
+  const filterResults = (searchTerm) => {
+    return groupedArrays.filter((group) => {
+      // Check if the group name matches the search term
+      if (group.groupName.toLowerCase().includes(searchTerm.toLowerCase())) {
+        return true;
+      }
+      // Check if any row in the group matches the search term
+      return group.rows.some((row) => {
+        return (
+          row.TagId.toString().includes(searchTerm) ||
+          row.TagName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          row.TagAddress.toLowerCase().includes(searchTerm.toLowerCase())
+        );
+      });
+    });
+  };
+  useEffect(() => {
+    const filteredData = filterResults(GroupsearchTerm);
+    setGroupfilteredData(filteredData);
+  }, [GroupingRowData, groupNames]);
 
-
-
- 
-//  const EditGroupingData = useSelector((state) => state.RMS.GroupRowData);
- console.log(EditData?.tags.length, " EditData?.TemplateProperties");
- useEffect(() => {
-   setValues((prevValues) => ({
-     ...prevValues,
-     TemplateName: EditData?.TemplateName,
-     Source: EditData?.Source,
-     equipments: EditData?.EquipmentName,
-     Ccno: EditData?.ChangeControlNumber,
-     controlType: EditData?.TemplateProperties[0].ControlType,
-     UnitofMeasure: EditData?.TemplateProperties[0].UnitofMeasure,
-
-     Maximumvalue: EditData?.TemplateProperties[0].Maximumvalue,
-
-     MinimumValue: EditData?.TemplateProperties[0].MinimumValue,
-
-     DecimalPlaces: EditData?.TemplateProperties[0].DecimalPlaces,
-
-     DropText: EditData?.TemplateProperties[0].DropText,
-     DropValue: EditData?.TemplateProperties[0].DropValue,
-     TrueText: EditData?.TemplateProperties[0].TrueText,
-     TrueValues: EditData?.TemplateProperties[0].TrueValues,
-     FalseText: EditData?.TemplateProperties[0].FalseText,
-     FalseValues: EditData?.TemplateProperties[0].FalseValues,
-   }));
-   dispatch(UpdateSelectedTags(EditData?.EditTemplate));
-   setSelectedTagsData(EditData?.EditTemplate);
-   setAddGroup(EditData?.tags.length);
-   setControlTypeValue(EditData?.TemplateProperties[0].ControlType.value);
-   console.log(values, "TemplateBodyvalues");
- }, [TemplateId]);
   return (
     <Box marginLeft="20px">
       {TemplateShow ? (
         <Box style={{ display: "flex", marginTop: "-7%", marginLeft: "22%" }}>
           <Header subtitle="Template Name :" />{" "}
-          <Header subtitle={SourceTemplateName} />{" "}
+          <Header subtitle={values.TemplateName} />{" "}
           <ModeEditOutlineIcon onClick={() => setTemplateShow(false)} />
         </Box>
       ) : (
@@ -1182,10 +1433,11 @@ const EditRecipeTemplate = () => {
               placeholder="Template Name"
               autoComplete="off"
               value={values.TemplateName}
-              onChange={txthandleChange}
-              onKeyUp={handleSourceValidate}
+              onChange={handleChange}
+              onKeyUp={handleBlurForSelect("TemplateName")}
+              onBlur={handleBlurForSelect("TemplateName")}
             />
-            {errors.TemplateName && (
+            {errors.TemplateName && touched.TemplateName && (
               <div
                 style={{
                   color: "red",
@@ -1199,43 +1451,13 @@ const EditRecipeTemplate = () => {
           </Col>
         </Form.Group>
       )}
-      {/* <Form.Group
-        className="mb-2"
-        style={{ display: "flex", marginTop: "-6%", marginLeft: "22%" }}
-      >
-        <Form.Label className="lblHdrclass required">Template Name</Form.Label>
-        <Col sm="5" style={{ marginTop: "-1%" }}>
-          <Form.Control
-            width="50%"
-            type="text"
-            name="TemplateName"
-            placeholder="Template Name"
-            autoComplete="off"
-            value={values.TemplateName}
-            onChange={handleChange}
-          />
-          {errors.TemplateName ? (
-            <div
-              style={{
-                color: "red",
-                paddingBottom: 10,
-                fontWeight: "500",
-              }}
-            >
-              {errors.TemplateName}
-            </div>
-          ) : (
-            ""
-          )}
-        </Col>
-      </Form.Group> */}
 
       <Box sx={{ width: "100%", marginLeft: "-80px", marginBottom: "-30px" }}>
         <Stepper activeStep={ActiveStep} alternativeLabel>
           {steps.map((label, index) => (
             <Step
               key={label}
-              onClick={() => handleStepClick(index)}
+              // onClick={() => handleStepClick(index)}
               completed={index < ActiveStep}
             >
               <StepLabel color="#70d8bd">
@@ -1252,6 +1474,7 @@ const EditRecipeTemplate = () => {
           aria-labelledby="contained-modal-title-vcenter"
           centered
           show={tagSelection}
+          onHide={() => SettagSelction(false)}
           style={{ color: "black" }}
         >
           <Modal.Header closeButton>
@@ -1330,20 +1553,13 @@ const EditRecipeTemplate = () => {
                   </Form.Label>
                   <Select
                     options={SourceOptions}
-                    onChange={(selectedOption) =>
-                      setValues((prevValues) => ({
-                        ...prevValues,
-                        Source: selectedOption,
-                      }))
-                    }
+                    onChange={handleSourceChange}
                     value={values.Source}
-                    onBlur={(e) =>
-                      handleSourceValidate({ target: { name: "Source" } })
-                    }
+                    onBlur={() => setTouched({ ...touched, Source: true })}
                     placeholder="Select Source"
                     styles={colourStyles}
                   />
-                  {errors.Source && (
+                  {errors.Source && touched.Source && (
                     <div
                       style={{
                         color: "red",
@@ -1363,13 +1579,12 @@ const EditRecipeTemplate = () => {
                     options={EquipmentOptions}
                     onChange={handleEquipmentChange}
                     value={values.equipments}
-                    onBlur={(e) =>
-                      handleSourceValidate({ target: { name: "equipments" } })
-                    }
+                    onBlur={() => setTouched({ ...touched, equipments: true })}
                     placeholder="Select Equipment"
                     styles={colourStyles}
+                    isDisabled={tagSource}
                   />
-                  {errors.equipments && (
+                  {errors.equipments && touched.equipments && (
                     <div
                       style={{
                         color: "red",
@@ -1392,10 +1607,11 @@ const EditRecipeTemplate = () => {
                     placeholder="Change Control Number"
                     autoComplete="off"
                     value={values.Ccno}
-                    onChange={txthandleChange}
-                    onKeyUp={handleSourceValidate}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                    onKeyUp={handleBlur}
                   />
-                  {errors.Ccno && (
+                  {errors.Ccno && touched.Ccno && (
                     <div
                       style={{
                         color: "red",
@@ -1416,25 +1632,24 @@ const EditRecipeTemplate = () => {
                   gap={10}
                 >
                   <h5 style={{ color: "#70d8bd" }}>Selected Tags</h5>
-                  {values?.equipments?.length !== 0 &&
-                    values?.Source?.length !== 0 && (
-                      <Button
-                        color="secondary"
-                        variant="contained"
-                        style={{
-                          backgroundColor: "#70d8bd",
-                          width: "100px",
-                          float: "right",
-                          margin: "2px",
-                          marginRight: "7%",
-                        }}
-                        onClick={() => {
-                          SettagSelction(true);
-                        }}
-                      >
-                        Add Tags
-                      </Button>
-                    )}
+                  {values?.equipments?.value && values?.Source?.value && (
+                    <Button
+                      color="secondary"
+                      variant="contained"
+                      style={{
+                        backgroundColor: "#70d8bd",
+                        width: "100px",
+                        float: "right",
+                        margin: "2px",
+                        marginRight: "7%",
+                      }}
+                      onClick={() => {
+                        SettagSelction(true);
+                      }}
+                    >
+                      Add Tags
+                    </Button>
+                  )}
                 </Box>
                 <div style={{ height: 350, width: "100%" }}>
                   <DataGrid
@@ -1444,7 +1659,6 @@ const EditRecipeTemplate = () => {
                     getRowId={getRowId}
                   />
                 </div>
-
                 <Button
                   color="secondary"
                   variant="contained"
@@ -1462,8 +1676,9 @@ const EditRecipeTemplate = () => {
               </Box>
             </Box>
           )}
-          {/* Control And Validation */}
-          {ActiveStep == 1 || ActiveStep === 2 ? (
+
+          {/* Control  */}
+          {ActiveStep == 1 ? (
             <Box>
               <Box>
                 <Box display="flex" alignItems="baseline" gap={10}>
@@ -1495,27 +1710,46 @@ const EditRecipeTemplate = () => {
 
                 <Box>
                   <h5 style={{ color: "#70d8bd" }}>Selected Tags </h5>
-
-                  <Box display="flex" justifyContent="end" marginRight="32%">
-                    <Box display="flex" marginRight="12%" marginTop="-8%">
-                      <Header
-                        subtitle="List View"
-                        style={{ margin: "0 10px 0 10px" }}
-                      />
-                      <Form.Check
-                        type="switch"
-                        style={{ margin: "7px", position: "relative" }}
-                        id="custom-switch"
-                        checked={isChecked}
-                        onChange={CheckhandleChange}
-                      />
-
-                      <Header
-                        subtitle="Detail View"
-                        style={{ margin: "0 10px 0 10px" }}
-                      />
-                    </Box>
+                  <Box
+                    display="flex"
+                    justifyContent="flex-end"
+                    gap={2}
+                    margin="10px"
+                    marginTop="-4%"
+                  >
+                    {isChecked ? (
+                      <Box
+                        display="flex"
+                        onClick={ListCheckhandleChange}
+                        style={{
+                          width: "100px",
+                          height: "35px",
+                          backgroundColor: "rgb(224 221 221)",
+                          padding: "5px",
+                          borderRadius: "4px",
+                        }}
+                      >
+                        <Header subtitle="List View" />
+                        <FormatListNumberedIcon style={{ marginTop: "5px" }} />
+                      </Box>
+                    ) : (
+                      <Box
+                        display="flex"
+                        onClick={CheckhandleChange}
+                        style={{
+                          width: "110px",
+                          height: "35px",
+                          backgroundColor: "rgb(224 221 221)",
+                          padding: "5px",
+                          borderRadius: "4px",
+                        }}
+                      >
+                        <Header subtitle="Detail View" />
+                        <ViewCozyIcon style={{ marginTop: "5px" }} />
+                      </Box>
+                    )}
                   </Box>
+
                   {isChecked ? (
                     <>
                       <Box height="54vh" overflow="auto">
@@ -1527,6 +1761,7 @@ const EditRecipeTemplate = () => {
                               TagId={Row.TagId}
                               data={Row}
                               field={Row.fields}
+                              ChangeBackGroungColor={ChangeBackGroungColor}
                             />
                           );
                         })}
@@ -1542,15 +1777,7 @@ const EditRecipeTemplate = () => {
                           <Button
                             style={{ margin: "10px" }}
                             onClick={() => {
-                              setActiveStep(5);
-                            }}
-                          >
-                            Skip Review{" "}
-                          </Button>
-                          <Button
-                            style={{ margin: "10px" }}
-                            onClick={() => {
-                              setActiveStep(3);
+                              setActiveStep(2);
                             }}
                           >
                             Next
@@ -1568,7 +1795,7 @@ const EditRecipeTemplate = () => {
                             pageSize={5}
                             getRowId={(row) => row.TagId} // Adjust this to your actual row id property
                             onRowClick={handleRowClick}
-                            getRowClassName={getRowClassName}
+                            // getRowClassName={getRowClassName}
                           />
                         </div>
                         {PropertiesShow && (
@@ -1610,20 +1837,26 @@ const EditRecipeTemplate = () => {
                                             value={values.UnitofMeasure}
                                             autoComplete="off"
                                             onChange={PropertieshandleChange}
-                                            onKeyUp={handleSourceValidate}
+                                            onBlur={handleBlurForSelect(
+                                              "UnitofMeasure"
+                                            )}
+                                            onKeyUp={handleBlurForSelect(
+                                              "UnitofMeasure"
+                                            )}
                                             maxLength={30}
                                           />
-                                          {errors.UnitofMeasure && (
-                                            <div
-                                              style={{
-                                                color: "red",
-                                                paddingBottom: 10,
-                                                fontWeight: "500",
-                                              }}
-                                            >
-                                              {errors.UnitofMeasure}
-                                            </div>
-                                          )}
+                                          {errors.UnitofMeasure &&
+                                            touched.UnitofMeasure && (
+                                              <div
+                                                style={{
+                                                  color: "red",
+                                                  paddingBottom: 10,
+                                                  fontWeight: "500",
+                                                }}
+                                              >
+                                                {errors.UnitofMeasure}
+                                              </div>
+                                            )}
                                         </Form.Group>
                                         <Form.Group as={Row}>
                                           <Form.Label className="lblHdrclass required">
@@ -1637,21 +1870,27 @@ const EditRecipeTemplate = () => {
                                             value={values.DecimalPlaces}
                                             autoComplete="off"
                                             onChange={PropertieshandleChange}
-                                            onKeyUp={handleSourceValidate}
+                                            onBlur={handleBlurForSelect(
+                                              "DecimalPlaces"
+                                            )}
+                                            onKeyUp={handleBlurForSelect(
+                                              "DecimalPlaces"
+                                            )}
                                             min={0}
-                                            max={30}
+                                            max={6}
                                           />
-                                          {errors.DecimalPlaces && (
-                                            <div
-                                              style={{
-                                                color: "red",
-                                                paddingBottom: 10,
-                                                fontWeight: "500",
-                                              }}
-                                            >
-                                              {errors.DecimalPlaces}
-                                            </div>
-                                          )}
+                                          {errors.DecimalPlaces &&
+                                            touched.DecimalPlaces && (
+                                              <div
+                                                style={{
+                                                  color: "red",
+                                                  paddingBottom: 10,
+                                                  fontWeight: "500",
+                                                }}
+                                              >
+                                                {errors.DecimalPlaces}
+                                              </div>
+                                            )}
                                         </Form.Group>
                                         <Form.Group as={Row}>
                                           <Form.Label className="lblHdrclass required">
@@ -1665,20 +1904,26 @@ const EditRecipeTemplate = () => {
                                             value={values.MinimumValue}
                                             autoComplete="off"
                                             onChange={PropertieshandleChange}
-                                            onKeyUp={handleSourceValidate}
+                                            onBlur={handleBlurForSelect(
+                                              "MinimumValue"
+                                            )}
+                                            onKeyUp={handleBlurForSelect(
+                                              "MinimumValue"
+                                            )}
                                             maxLength={30}
                                           />
-                                          {errors.MinimumValue && (
-                                            <div
-                                              style={{
-                                                color: "red",
-                                                paddingBottom: 10,
-                                                fontWeight: "500",
-                                              }}
-                                            >
-                                              {errors.MinimumValue}
-                                            </div>
-                                          )}
+                                          {errors.MinimumValue &&
+                                            touched.MinimumValue && (
+                                              <div
+                                                style={{
+                                                  color: "red",
+                                                  paddingBottom: 10,
+                                                  fontWeight: "500",
+                                                }}
+                                              >
+                                                {errors.MinimumValue}
+                                              </div>
+                                            )}
                                         </Form.Group>
                                         <Form.Group as={Row}>
                                           <Form.Label className="lblHdrclass required">
@@ -1692,20 +1937,26 @@ const EditRecipeTemplate = () => {
                                             value={values.Maximumvalue}
                                             autoComplete="off"
                                             onChange={PropertieshandleChange}
-                                            onKeyUp={handleSourceValidate}
+                                            onBlur={handleBlurForSelect(
+                                              "Maximumvalue"
+                                            )}
+                                            onKeyUp={handleBlurForSelect(
+                                              "Maximumvalue"
+                                            )}
                                             maxLength={30}
                                           />
-                                          {errors.Maximumvalue && (
-                                            <div
-                                              style={{
-                                                color: "red",
-                                                paddingBottom: 10,
-                                                fontWeight: "500",
-                                              }}
-                                            >
-                                              {errors.Maximumvalue}
-                                            </div>
-                                          )}
+                                          {errors.Maximumvalue &&
+                                            touched.Maximumvalue && (
+                                              <div
+                                                style={{
+                                                  color: "red",
+                                                  paddingBottom: 10,
+                                                  fontWeight: "500",
+                                                }}
+                                              >
+                                                {errors.Maximumvalue}
+                                              </div>
+                                            )}
                                         </Form.Group>
                                       </>
                                     )}
@@ -1738,9 +1989,13 @@ const EditRecipeTemplate = () => {
                                                     event
                                                   )
                                                 }
+                                                onBlur={handleBlurForSelect(
+                                                  "DropText"
+                                                )}
                                                 maxLength={30}
                                               />
                                             </Form.Group>
+
                                             <Form.Group as={Row}>
                                               <Form.Label className="lblHdrclass required">
                                                 Value
@@ -1805,20 +2060,26 @@ const EditRecipeTemplate = () => {
                                               value={values.TrueText}
                                               autoComplete="off"
                                               onChange={PropertieshandleChange}
-                                              onKeyUp={handleSourceValidate}
+                                              onBlur={handleBlurForSelect(
+                                                "TrueText"
+                                              )}
+                                              onKeyUp={handleBlurForSelect(
+                                                "TrueText"
+                                              )}
                                               maxLength={30}
                                             />
-                                            {errors.TrueText && (
-                                              <div
-                                                style={{
-                                                  color: "red",
-                                                  paddingBottom: 10,
-                                                  fontWeight: "500",
-                                                }}
-                                              >
-                                                {errors.TrueText}
-                                              </div>
-                                            )}
+                                            {errors.TrueText &&
+                                              touched.TrueText && (
+                                                <div
+                                                  style={{
+                                                    color: "red",
+                                                    paddingBottom: 10,
+                                                    fontWeight: "500",
+                                                  }}
+                                                >
+                                                  {errors.TrueText}
+                                                </div>
+                                              )}
                                           </Form.Group>{" "}
                                           <Form.Group as={Row}>
                                             <Form.Label className="lblHdrclass required">
@@ -1833,20 +2094,26 @@ const EditRecipeTemplate = () => {
                                               value={values.TrueValues}
                                               autoComplete="off"
                                               onChange={PropertieshandleChange}
-                                              onKeyUp={handleSourceValidate}
+                                              onBlur={handleBlurForSelect(
+                                                "TrueValues"
+                                              )}
+                                              onKeyUp={handleBlurForSelect(
+                                                "TrueValues"
+                                              )}
                                               maxLength={30}
                                             />
-                                            {errors.TrueValues && (
-                                              <div
-                                                style={{
-                                                  color: "red",
-                                                  paddingBottom: 10,
-                                                  fontWeight: "500",
-                                                }}
-                                              >
-                                                {errors.TrueValues}
-                                              </div>
-                                            )}
+                                            {errors.TrueValues &&
+                                              touched.TrueValues && (
+                                                <div
+                                                  style={{
+                                                    color: "red",
+                                                    paddingBottom: 10,
+                                                    fontWeight: "500",
+                                                  }}
+                                                >
+                                                  {errors.TrueValues}
+                                                </div>
+                                              )}
                                           </Form.Group>
                                         </Box>
                                         <Box
@@ -1868,20 +2135,26 @@ const EditRecipeTemplate = () => {
                                               value={values.FalseText}
                                               autoComplete="off"
                                               onChange={PropertieshandleChange}
-                                              onKeyUp={handleSourceValidate}
+                                              onBlur={handleBlurForSelect(
+                                                "FalseText"
+                                              )}
+                                              onKeyUp={handleBlurForSelect(
+                                                "FalseText"
+                                              )}
                                               maxLength={30}
                                             />
-                                            {errors.FalseText && (
-                                              <div
-                                                style={{
-                                                  color: "red",
-                                                  paddingBottom: 10,
-                                                  fontWeight: "500",
-                                                }}
-                                              >
-                                                {errors.FalseText}
-                                              </div>
-                                            )}
+                                            {errors.FalseText &&
+                                              touched.FalseText && (
+                                                <div
+                                                  style={{
+                                                    color: "red",
+                                                    paddingBottom: 10,
+                                                    fontWeight: "500",
+                                                  }}
+                                                >
+                                                  {errors.FalseText}
+                                                </div>
+                                              )}
                                           </Form.Group>{" "}
                                           <Form.Group as={Row}>
                                             <Form.Label className="lblHdrclass required">
@@ -1896,20 +2169,26 @@ const EditRecipeTemplate = () => {
                                               value={values.FalseValues}
                                               autoComplete="off"
                                               onChange={PropertieshandleChange}
-                                              onKeyUp={handleSourceValidate}
+                                              onBlur={handleBlurForSelect(
+                                                "FalseValues"
+                                              )}
+                                              onKeyUp={handleBlurForSelect(
+                                                "FalseValues"
+                                              )}
                                               maxLength={30}
                                             />
-                                            {errors.FalseValues && (
-                                              <div
-                                                style={{
-                                                  color: "red",
-                                                  paddingBottom: 10,
-                                                  fontWeight: "500",
-                                                }}
-                                              >
-                                                {errors.FalseValues}
-                                              </div>
-                                            )}
+                                            {errors.FalseValues &&
+                                              touched.FalseValues && (
+                                                <div
+                                                  style={{
+                                                    color: "red",
+                                                    paddingBottom: 10,
+                                                    fontWeight: "500",
+                                                  }}
+                                                >
+                                                  {errors.FalseValues}
+                                                </div>
+                                              )}
                                           </Form.Group>
                                         </Box>
                                       </>
@@ -1929,35 +2208,20 @@ const EditRecipeTemplate = () => {
                               backgroundColor: "Red",
                               margin: "10px",
                             }}
-                            onClick={() => setActiveStep(0)}
+                            onClick={() => {
+                              setActiveStep(0);
+                              setPropertiesShow(false);
+                            }}
                           >
                             Back
                           </Button>
-                          <Button
-                            style={{ margin: "10px" }}
-                            onClick={(event) => {
-                              handleControlSubmit(event);
-                              Addproperties();
-                              setActiveStep(2);
-                              validateRows();
-                            }}
-                          >
-                            Validate
-                          </Button>
 
-                          <Button
-                            disabled={ValaidateRow}
-                            style={{ margin: "10px" }}
-                            onClick={() => setActiveStep(5)}
-                          >
-                            Skip Review{" "}
-                          </Button>
                           <Button
                             style={{ margin: "10px" }}
                             onClick={() => {
-                              setActiveStep(3);
+                              setActiveStep(2);
+                              setPropertiesShow(false);
                             }}
-                            disabled={ValaidateRow}
                           >
                             Next
                           </Button>
@@ -1971,8 +2235,7 @@ const EditRecipeTemplate = () => {
           ) : (
             ""
           )}
-          {/* Group */}
-          {ActiveStep === 3 && (
+          {ActiveStep === 2 ? (
             <Box>
               <Box>
                 <Box display="flex" alignItems="baseline" gap={10}>
@@ -1984,7 +2247,7 @@ const EditRecipeTemplate = () => {
                     <Select
                       placeholder="Select Source"
                       styles={colourStyles}
-                      defaultValue={selectedSource}
+                      defaultValue={values.Source}
                       isDisabled
                     />
                   </Form.Group>
@@ -1996,66 +2259,68 @@ const EditRecipeTemplate = () => {
                     <Select
                       placeholder="Select Equipment"
                       styles={colourStyles}
-                      defaultValue={selectedEquipment}
+                      defaultValue={values.equipments}
                       isDisabled
                     />
                   </Form.Group>
                 </Box>
 
-                <Box height="54vh">
+                <Box>
+                  <h5 style={{ color: "#70d8bd" }}>Selected Tags </h5>
                   <Box
                     display="flex"
-                    justifyContent="space-between"
-                    marginTop="-70px"
-                    marginRight="70px"
-                    position="relative"
-                  ></Box>
-
-                  <Box display="flex" justifyContent="end" marginRight="32%">
-                    <Box display="flex" marginRight="13%" marginTop="4%">
-                      <Header
-                        subtitle="List View"
-                        style={{ margin: "0 10px 0 10px" }}
-                      />
-                      <Form.Check
-                        type="switch"
-                        style={{ margin: "7px" }}
-                        id="custom-switch"
-                        checked={GroupChecked}
-                        onChange={GroupCheckhandleChange}
-                      />
-
-                      <Header
-                        subtitle="Detail View"
-                        style={{ margin: "0 10px 0 10px" }}
-                      />
-                    </Box>
-                    {GroupChecked && (
-                      <Button
-                        variant="success"
-                        onClick={() => setAddGroup(AddGroup + 1)}
+                    justifyContent="flex-end"
+                    gap={2}
+                    margin="10px"
+                    marginTop="-4%"
+                  >
+                    {isChecked ? (
+                      <Box
+                        display="flex"
+                        onClick={() => setIsChecked(false)}
                         style={{
-                          position: "absolute",
-                          width: "50px",
-                          height: "40px",
-                          alignItems: "center",
-                          marginRight: "3%",
-                          marginTop: "2%",
+                          width: "100px",
+                          height: "35px",
+                          backgroundColor: "rgb(224 221 221)",
+                          padding: "5px",
+                          borderRadius: "4px",
                         }}
                       >
-                        Add group
-                      </Button>
+                        <Header subtitle="List View" />
+                        <FormatListNumberedIcon style={{ marginTop: "5px" }} />
+                      </Box>
+                    ) : (
+                      <Box
+                        display="flex"
+                        onClick={CheckhandleChange}
+                        style={{
+                          width: "110px",
+                          height: "35px",
+                          backgroundColor: "rgb(224 221 221)",
+                          padding: "5px",
+                          borderRadius: "4px",
+                        }}
+                      >
+                        <Header subtitle="Detail View" />
+                        <ViewCozyIcon style={{ marginTop: "5px" }} />
+                      </Box>
                     )}
                   </Box>
-                  {GroupChecked ? (
+                  {isChecked ? (
                     <>
-                      <Box
-                        className="ScrollContainer3"
-                        border="1px dotted"
-                        padding="10px"
-                        marginTop="-20px"
-                      >
-                        <GroupRowDrag AddGroup={AddGroup} />
+                      <Box height="54vh" overflow="auto">
+                        {selectedTagsData.map((Row) => {
+                          const BgColor = Row.colors ? Row.colors : "red";
+                          return (
+                            <DeatilView
+                              BgColor={BgColor}
+                              TagId={Row.TagId}
+                              data={Row}
+                              field={Row.fields}
+                              Review={true}
+                            />
+                          );
+                        })}
                       </Box>
 
                       <Box>
@@ -2066,20 +2331,19 @@ const EditRecipeTemplate = () => {
                           }}
                         >
                           <Button
-                            color="secondary"
-                            variant="contained"
-                            style={{
-                              backgroundColor: "Red",
-                              margin: "10px",
+                            style={{ margin: "10px" }}
+                            onClick={() => {
+                              setActiveStep(5);
+                              setPropertiesShow(false);
                             }}
-                            onClick={() => setActiveStep(2)}
                           >
-                            Back
+                            Skip Review{" "}
                           </Button>
                           <Button
                             style={{ margin: "10px" }}
                             onClick={() => {
-                              setActiveStep(4);
+                              setActiveStep(3);
+                              setPropertiesShow(false);
                             }}
                           >
                             Next
@@ -2089,20 +2353,17 @@ const EditRecipeTemplate = () => {
                     </>
                   ) : (
                     <Box>
-                      <Box
-                        display="flex"
-                        gap="10px"
-                        height="50Vh"
-                        width="100%"
-                        marginTop="10px"
-                      >
-                        <DataGrid
-                          rows={selectedTagsData}
-                          pageSize={5}
-                          getRowId={getRowId}
-                          onRowClick={handleRowClick}
-                          columns={controlColumns}
-                        />
+                      <Box display="flex" gap="10px">
+                        <div style={{ height: 350, width: TableWidth }}>
+                          <DataGrid
+                            rows={selectedTagsData}
+                            pageSize={5}
+                            getRowId={getRowId}
+                            onRowClick={handleRowClick}
+                            columns={controlColumns}
+                            getRowClassName={getRowClassName}
+                          />
+                        </div>
                         {PropertiesShow && (
                           <>
                             <Box
@@ -2146,17 +2407,6 @@ const EditRecipeTemplate = () => {
                                             maxLength={30}
                                             readOnly
                                           />
-                                          {errors.UnitofMeasure && (
-                                            <div
-                                              style={{
-                                                color: "red",
-                                                paddingBottom: 10,
-                                                fontWeight: "500",
-                                              }}
-                                            >
-                                              {errors.UnitofMeasure}
-                                            </div>
-                                          )}
                                         </Form.Group>
                                         <Form.Group as={Row}>
                                           <Form.Label className="lblHdrclass required">
@@ -2175,17 +2425,6 @@ const EditRecipeTemplate = () => {
                                             max={30}
                                             readOnly
                                           />
-                                          {errors.DecimalPlaces && (
-                                            <div
-                                              style={{
-                                                color: "red",
-                                                paddingBottom: 10,
-                                                fontWeight: "500",
-                                              }}
-                                            >
-                                              {errors.DecimalPlaces}
-                                            </div>
-                                          )}
                                         </Form.Group>
                                         <Form.Group as={Row}>
                                           <Form.Label className="lblHdrclass required">
@@ -2203,17 +2442,6 @@ const EditRecipeTemplate = () => {
                                             maxLength={30}
                                             readOnly
                                           />
-                                          {errors.MinimumValue && (
-                                            <div
-                                              style={{
-                                                color: "red",
-                                                paddingBottom: 10,
-                                                fontWeight: "500",
-                                              }}
-                                            >
-                                              {errors.MinimumValue}
-                                            </div>
-                                          )}
                                         </Form.Group>
                                         <Form.Group as={Row}>
                                           <Form.Label className="lblHdrclass required">
@@ -2231,17 +2459,6 @@ const EditRecipeTemplate = () => {
                                             maxLength={30}
                                             readOnly
                                           />
-                                          {errors.Maximumvalue && (
-                                            <div
-                                              style={{
-                                                color: "red",
-                                                paddingBottom: 10,
-                                                fontWeight: "500",
-                                              }}
-                                            >
-                                              {errors.Maximumvalue}
-                                            </div>
-                                          )}
                                         </Form.Group>
                                       </>
                                     )}
@@ -2249,7 +2466,7 @@ const EditRecipeTemplate = () => {
                                   {ControlTypeValue &&
                                     ControlTypeValue === 2 && (
                                       <div>
-                                        {fields.map((field, index) => (
+                                        {fields?.map((field, index) => (
                                           <Box
                                             display="flex"
                                             justifyContent="space-between"
@@ -2343,17 +2560,6 @@ const EditRecipeTemplate = () => {
                                               maxLength={30}
                                               readOnly
                                             />
-                                            {errors.TrueText && (
-                                              <div
-                                                style={{
-                                                  color: "red",
-                                                  paddingBottom: 10,
-                                                  fontWeight: "500",
-                                                }}
-                                              >
-                                                {errors.TrueText}
-                                              </div>
-                                            )}
                                           </Form.Group>{" "}
                                           <Form.Group as={Row}>
                                             <Form.Label className="lblHdrclass required">
@@ -2372,17 +2578,6 @@ const EditRecipeTemplate = () => {
                                               maxLength={30}
                                               readOnly
                                             />
-                                            {errors.TrueValues && (
-                                              <div
-                                                style={{
-                                                  color: "red",
-                                                  paddingBottom: 10,
-                                                  fontWeight: "500",
-                                                }}
-                                              >
-                                                {errors.TrueValues}
-                                              </div>
-                                            )}
                                           </Form.Group>
                                         </Box>
                                         <Box
@@ -2408,17 +2603,6 @@ const EditRecipeTemplate = () => {
                                               maxLength={30}
                                               readOnly
                                             />
-                                            {errors.FalseText && (
-                                              <div
-                                                style={{
-                                                  color: "red",
-                                                  paddingBottom: 10,
-                                                  fontWeight: "500",
-                                                }}
-                                              >
-                                                {errors.FalseText}
-                                              </div>
-                                            )}
                                           </Form.Group>{" "}
                                           <Form.Group as={Row}>
                                             <Form.Label className="lblHdrclass required">
@@ -2437,17 +2621,468 @@ const EditRecipeTemplate = () => {
                                               maxLength={30}
                                               readOnly
                                             />
-                                            {errors.FalseValues && (
-                                              <div
-                                                style={{
-                                                  color: "red",
-                                                  paddingBottom: 10,
-                                                  fontWeight: "500",
-                                                }}
-                                              >
-                                                {errors.FalseValues}
-                                              </div>
-                                            )}
+                                          </Form.Group>
+                                        </Box>
+                                      </>
+                                    )}
+                                </Box>
+                              </Form>
+                            </Box>
+                          </>
+                        )}
+                      </Box>
+                      <Box>
+                        <ButtonToolbar style={{ float: "right" }}>
+                          <Button
+                            color="secondary"
+                            variant="contained"
+                            style={{
+                              backgroundColor: "Red",
+                              margin: "10px",
+                            }}
+                            onClick={() => {
+                              setActiveStep(1);
+                              dispatch(UpdateValidationCount(1));
+                            }}
+                          >
+                            Back
+                          </Button>
+                          <Button
+                            style={{ margin: "10px" }}
+                            onClick={(event) => {
+                              handleControlSubmit(event);
+                              // Addproperties();
+                              setPropertiesShow(false);
+                              setActiveStep(2);
+                              validateRows();
+                            }}
+                          >
+                            Validate
+                          </Button>
+
+                          <Button
+                            disabled={ValidationChecked != 0}
+                            style={{ margin: "10px" }}
+                            onClick={() => {
+                              SaveStep();
+                              setActiveStep(5);
+                              setPropertiesShow(false);
+                            }}
+                          >
+                            Skip Review{" "}
+                          </Button>
+                          <Button
+                            style={{ margin: "10px" }}
+                            onClick={() => {
+                              setActiveStep(3);
+                              setPropertiesShow(false);
+                            }}
+                            disabled={ValidationChecked != 0}
+                          >
+                            Next
+                          </Button>
+                        </ButtonToolbar>
+                      </Box>
+                    </Box>
+                  )}
+                </Box>
+              </Box>
+            </Box>
+          ) : (
+            ""
+          )}
+
+          {/* Group */}
+          {ActiveStep === 3 && (
+            <Box>
+              <Box>
+                <Box display="flex" alignItems="baseline" gap={10}>
+                  <Form.Group as={Row}>
+                    <Form.Label className="lblHdrclass required">
+                      Source
+                    </Form.Label>
+
+                    <Select
+                      placeholder="Select Source"
+                      styles={colourStyles}
+                      defaultValue={values.Source}
+                      isDisabled
+                    />
+                  </Form.Group>
+                  <Form.Group as={Row}>
+                    <Form.Label className="lblHdrclass required">
+                      Equipment
+                    </Form.Label>
+
+                    <Select
+                      placeholder="Select Equipment"
+                      styles={colourStyles}
+                      defaultValue={values.equipments}
+                      isDisabled
+                    />
+                  </Form.Group>
+                </Box>
+
+                <Box height="54vh">
+                  <Box
+                    display="flex"
+                    justifyContent="space-between"
+                    marginTop="-70px"
+                    marginRight="70px"
+                    position="relative"
+                  ></Box>
+
+                  <Box
+                    display="flex"
+                    justifyContent="flex-end"
+                    gap={2}
+                    margin="10px"
+                  >
+                    {GroupChecked ? (
+                      <Box
+                        display="flex"
+                        onClick={() => setGroupChecked(false)}
+                        style={{
+                          width: "100px",
+                          height: "35px",
+                          backgroundColor: "rgb(224 221 221)",
+                          padding: "5px",
+                          borderRadius: "4px",
+                        }}
+                      >
+                        <Header subtitle="List View" />
+                        <FormatListNumberedIcon style={{ marginTop: "5px" }} />
+                      </Box>
+                    ) : (
+                      <Box
+                        display="flex"
+                        onClick={() => setGroupChecked(true)}
+                        style={{
+                          width: "110px",
+                          height: "35px",
+                          backgroundColor: "rgb(224 221 221)",
+                          padding: "5px",
+                          borderRadius: "4px",
+                        }}
+                      >
+                        <Header subtitle="Detail View" />
+                        <ViewCozyIcon style={{ marginTop: "5px" }} />
+                      </Box>
+                    )}
+                  </Box>
+
+                  {GroupChecked ? (
+                    <>
+                      <Box>
+                        <GroupRowDrag />
+                      </Box>
+
+                      <Box>
+                        <ButtonToolbar
+                          style={{
+                            marginLeft: "-8px",
+                            justifyContent: "flex-end",
+                          }}
+                        >
+                          <Button
+                            color="secondary"
+                            variant="contained"
+                            style={{
+                              backgroundColor: "Red",
+                              margin: "10px",
+                            }}
+                            onClick={() => {
+                              setPropertiesShow(false);
+                              setActiveStep(2);
+                            }}
+                          >
+                            Back
+                          </Button>
+                          <Button
+                            style={{ margin: "10px" }}
+                            onClick={() => {
+                              setActiveStep(4);
+                              setPropertiesShow(false);
+                            }}
+                          >
+                            Next
+                          </Button>
+                        </ButtonToolbar>
+                      </Box>
+                    </>
+                  ) : (
+                    <Box>
+                      <Box
+                        display="flex"
+                        gap="10px"
+                        height="50Vh"
+                        width="100%"
+                        marginTop="35px"
+                      >
+                        <DataGrid
+                          rows={selectedTagsData}
+                          pageSize={5}
+                          getRowId={getRowId}
+                          onRowClick={handleRowClick}
+                          columns={controlColumns}
+                        />
+                        {PropertiesShow && (
+                          <>
+                            <Box
+                              display="block"
+                              alignItems="baseline"
+                              gap={10}
+                              width="30%"
+                              className="ScrollContainer3"
+                            >
+                              <Form style={{ marginBottom: "20px" }}>
+                                <Box
+                                  display="flex"
+                                  justifyContent="space-between"
+                                  marginBottom="-40px"
+                                >
+                                  <Header subtitle="Properties" />
+                                  <CloseIcon
+                                    color="red"
+                                    onClick={() => setPropertiesShow(false)}
+                                  />
+                                </Box>
+
+                                <hr />
+                                <Box marginRight={5} marginLeft={2}>
+                                  {ControlTypeValue &&
+                                    ControlTypeValue === 1 && (
+                                      <>
+                                        <Form.Group as={Row}>
+                                          <Form.Label className="lblHdrclass required">
+                                            Unit of Measure
+                                          </Form.Label>
+                                          <Form.Control
+                                            style={{ marginLeft: "10px" }}
+                                            type="text"
+                                            name="UnitofMeasure"
+                                            placeholder="Enter Unit of Measure"
+                                            value={values.UnitofMeasure}
+                                            autoComplete="off"
+                                            onChange={PropertieshandleChange}
+                                            onKeyUp={handleSourceValidate}
+                                            maxLength={30}
+                                            readOnly
+                                          />
+                                        </Form.Group>
+                                        <Form.Group as={Row}>
+                                          <Form.Label className="lblHdrclass required">
+                                            Number of Decimal Places
+                                          </Form.Label>
+                                          <Form.Control
+                                            style={{ marginLeft: "10px" }}
+                                            type="number"
+                                            name="DecimalPlaces"
+                                            placeholder="Select Number of Decimal Places"
+                                            value={values.DecimalPlaces}
+                                            autoComplete="off"
+                                            onChange={PropertieshandleChange}
+                                            onKeyUp={handleSourceValidate}
+                                            min={0}
+                                            max={30}
+                                            readOnly
+                                          />
+                                        </Form.Group>
+                                        <Form.Group as={Row}>
+                                          <Form.Label className="lblHdrclass required">
+                                            Minimum Value
+                                          </Form.Label>
+                                          <Form.Control
+                                            style={{ marginLeft: "10px" }}
+                                            type="text"
+                                            name="MinimumValue"
+                                            placeholder="Enter Minimum Value"
+                                            value={values.MinimumValue}
+                                            autoComplete="off"
+                                            onChange={PropertieshandleChange}
+                                            onKeyUp={handleSourceValidate}
+                                            maxLength={30}
+                                            readOnly
+                                          />
+                                        </Form.Group>
+                                        <Form.Group as={Row}>
+                                          <Form.Label className="lblHdrclass required">
+                                            Maximum Value
+                                          </Form.Label>
+                                          <Form.Control
+                                            style={{ marginLeft: "10px" }}
+                                            type="text"
+                                            name="Maximumvalue"
+                                            placeholder="Enter Maximum Value"
+                                            value={values.Maximumvalue}
+                                            autoComplete="off"
+                                            onChange={PropertieshandleChange}
+                                            onKeyUp={handleSourceValidate}
+                                            maxLength={30}
+                                            readOnly
+                                          />
+                                        </Form.Group>
+                                      </>
+                                    )}
+
+                                  {ControlTypeValue &&
+                                    ControlTypeValue === 2 && (
+                                      <div>
+                                        {fields?.map((field, index) => (
+                                          <Box
+                                            display="flex"
+                                            justifyContent="space-between"
+                                            gap={5}
+                                            marginRight={3}
+                                            key={index}
+                                          >
+                                            <Form.Group as={Row}>
+                                              <Form.Label className="lblHdrclass required">
+                                                Text
+                                              </Form.Label>
+                                              <Form.Control
+                                                style={{ marginLeft: "10px" }}
+                                                type="text"
+                                                name="DropText"
+                                                placeholder="Enter your description"
+                                                value={field.DropText}
+                                                autoComplete="off"
+                                                onChange={(event) =>
+                                                  FiledhandleChange(
+                                                    index,
+                                                    event
+                                                  )
+                                                }
+                                                maxLength={30}
+                                                readOnly
+                                              />
+                                            </Form.Group>
+                                            <Form.Group as={Row}>
+                                              <Form.Label className="lblHdrclass required">
+                                                Value
+                                              </Form.Label>
+                                              <Form.Control
+                                                style={{ marginLeft: "10px" }}
+                                                type="text"
+                                                name="Dropvalue"
+                                                placeholder="Enter your Value"
+                                                value={field.Dropvalue}
+                                                autoComplete="off"
+                                                onChange={(event) =>
+                                                  FiledhandleChange(
+                                                    index,
+                                                    event
+                                                  )
+                                                }
+                                                maxLength={30}
+                                                readOnly
+                                              />
+                                            </Form.Group>
+                                            <Box
+                                              display="flex"
+                                              justifyContent="end"
+                                              gap={2}
+                                              marginRight="10px"
+                                              marginTop="35px"
+                                            >
+                                              <AddCircleIcon
+                                                style={{ color: "green" }}
+                                              />
+                                              <DeleteIcon
+                                                style={{ color: "red" }}
+                                              />
+                                            </Box>
+                                          </Box>
+                                        ))}
+                                      </div>
+                                    )}
+                                  {ControlTypeValue &&
+                                    ControlTypeValue === 3 && (
+                                      <>
+                                        <Box
+                                          display="flex"
+                                          justifyContent="space-between"
+                                          gap={10}
+                                          marginRight={10}
+                                        >
+                                          <Form.Group as={Row}>
+                                            <Form.Label className="lblHdrclass required">
+                                              True Text
+                                            </Form.Label>
+
+                                            <Form.Control
+                                              style={{ marginLeft: "10px" }}
+                                              type="text"
+                                              name="TrueText"
+                                              placeholder="Enter your description"
+                                              value={values.TrueText}
+                                              autoComplete="off"
+                                              onChange={PropertieshandleChange}
+                                              onKeyUp={handleSourceValidate}
+                                              maxLength={30}
+                                              readOnly
+                                            />
+                                          </Form.Group>{" "}
+                                          <Form.Group as={Row}>
+                                            <Form.Label className="lblHdrclass required">
+                                              Value
+                                            </Form.Label>
+
+                                            <Form.Control
+                                              style={{ marginLeft: "10px" }}
+                                              type="text"
+                                              name="TrueValues"
+                                              placeholder="Enter your Value"
+                                              value={values.TrueValues}
+                                              autoComplete="off"
+                                              onChange={PropertieshandleChange}
+                                              onKeyUp={handleSourceValidate}
+                                              maxLength={30}
+                                              readOnly
+                                            />
+                                          </Form.Group>
+                                        </Box>
+                                        <Box
+                                          display="flex"
+                                          justifyContent="space-between"
+                                          gap={10}
+                                          marginRight={10}
+                                        >
+                                          <Form.Group as={Row}>
+                                            <Form.Label className="lblHdrclass required">
+                                              False Text
+                                            </Form.Label>
+
+                                            <Form.Control
+                                              style={{ marginLeft: "10px" }}
+                                              type="text"
+                                              name="FalseText"
+                                              placeholder="Enter your description"
+                                              value={values.FalseText}
+                                              autoComplete="off"
+                                              onChange={PropertieshandleChange}
+                                              onKeyUp={handleSourceValidate}
+                                              maxLength={30}
+                                              readOnly
+                                            />
+                                          </Form.Group>{" "}
+                                          <Form.Group as={Row}>
+                                            <Form.Label className="lblHdrclass required">
+                                              Value
+                                            </Form.Label>
+
+                                            <Form.Control
+                                              style={{ marginLeft: "10px" }}
+                                              type="text"
+                                              name="FalseValues"
+                                              placeholder="Enter your Value"
+                                              value={values.FalseValues}
+                                              autoComplete="off"
+                                              onChange={PropertieshandleChange}
+                                              onKeyUp={handleSourceValidate}
+                                              maxLength={30}
+                                              readOnly
+                                            />
                                           </Form.Group>
                                         </Box>
                                       </>
@@ -2469,7 +3104,10 @@ const EditRecipeTemplate = () => {
                               backgroundColor: "Red",
                               margin: "10px",
                             }}
-                            onClick={() => setActiveStep(2)}
+                            onClick={() => {
+                              setActiveStep(2);
+                              setPropertiesShow(false);
+                            }}
                           >
                             Back
                           </Button>
@@ -2477,6 +3115,7 @@ const EditRecipeTemplate = () => {
                             style={{ margin: "10px" }}
                             onClick={() => {
                               setActiveStep(4);
+                              setPropertiesShow(false);
                             }}
                           >
                             Next
@@ -2493,10 +3132,12 @@ const EditRecipeTemplate = () => {
           {ActiveStep === 4 && (
             <Box marginTop="20px">
               <Box
-                display="flex"
+                display="grid"
+                gridTemplateColumns="repeat(4, 1fr)"
                 alignItems="baseline"
-                gap={10}
-                marginBottom="20px"
+                gap={5}
+                marginLeft="2%"
+                marginBottom="5px"
               >
                 <Form.Group as={Row}>
                   <Form.Label className="lblHdrclass required">
@@ -2508,7 +3149,7 @@ const EditRecipeTemplate = () => {
                     // onChange={this.SamplingMethodhandleChange}
                     placeholder="Select Source"
                     styles={colourStyles}
-                    defaultValue={selectedSource}
+                    defaultValue={values.Source}
                     isDisabled
                   />
                 </Form.Group>
@@ -2522,49 +3163,31 @@ const EditRecipeTemplate = () => {
                     // onChange={this.SamplingMethodhandleChange}
                     placeholder="Select Equipment"
                     styles={colourStyles}
-                    defaultValue={selectedEquipment}
+                    defaultValue={values.equipments}
                     isDisabled
                   />
                 </Form.Group>
-                {/* <Box
-                  display="flex"
-                  justifyContent="end"
-                  marginRight="32%"
-                  width="1000px"
-                  position="absolute"
-                  marginTop="35px"
-                >
-                  <Header
-                    subtitle="List View"
-                    style={{ margin: "0 10px 0 10px" }}
-                  />
-                  <Form.Check
-                    type="switch"
-                    style={{ margin: "7px" }}
-                    id="custom-switch"
-                    checked={isChecked}
-                    onChange={handleChange}
-                  />
+                <Form.Group as={Row}>
+                  <Form.Label className="lblHdrclass required"></Form.Label>
 
-                  <Header
-                    subtitle="Detail View"
-                    style={{ margin: "0 10px 0 10px" }}
+                  <Form.Control
+                    type="text"
+                    name="GroupsearchTerm"
+                    autoComplete="off"
+                    maxLength={30}
+                    placeholder="Search"
+                    width="15%"
+                    value={GroupsearchTerm}
+                    onChange={(e) => setGroupsearchTerm(e.target.value)}
                   />
-                </Box> */}
+                </Form.Group>
               </Box>
-              <Box className="ScrollContainer3">
-                {selectedTagsData.map((Row) => {
-                  const BgColor = Row.colors ? Row.colors : "red";
-                  return (
-                    <DeatilView
-                      BgColor={BgColor}
-                      TagId={Row.TagId}
-                      data={Row}
-                      Review={true}
-                    />
-                  );
-                })}
-              </Box>
+
+              <ReviewGrouping
+                groupedArrays={GroupfilteredData}
+                isReadOnly={true}
+              />
+
               <Box>
                 <ButtonToolbar
                   style={{ marginLeft: "-8px", justifyContent: "flex-end" }}

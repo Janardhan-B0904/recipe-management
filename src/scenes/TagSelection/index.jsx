@@ -180,6 +180,7 @@ const TagSelection = () => {
   const [ControlTypeValue, setControlTypeValue] = useState(0);
   const [selectedControlTypes, setSelectedControlTypes] = useState({});
   const [AddPropeties, setAddPropeties] = useState("");
+  const [GroupfilteredData, setGroupfilteredData] = useState("");
   const [fields, setFields] = useState([{ DropText: "", Dropvalue: "" }]);
   const {
     values,
@@ -557,9 +558,8 @@ const TagSelection = () => {
         !errors.TemplateName &&
         !errors.Source &&
         !errors.equipments &&
-        !errors.Ccno&&
-        selectedTagsData.length !==0
-     
+        !errors.Ccno &&
+        selectedTagsData.length !== 0
       ) {
         // No errors, proceed with the next step
         dispatch(AddTemplateNme(values.TemplateName));
@@ -861,7 +861,7 @@ const TagSelection = () => {
   const handleSourceChange = (selectedOption) => {
     setFieldValue("Source", selectedOption);
     setTouched({ ...touched, Source: true });
-    SettagSource(false)
+    SettagSource(false);
     dispatch(UpdateSource(selectedOption));
   };
 
@@ -889,9 +889,8 @@ const TagSelection = () => {
     setIsChecked(true);
     setControlTypeValue(1);
     setPropertiesShow(false);
-    console.log(selectedTagsData,"selectedTagsData2343");
+    console.log(selectedTagsData, "selectedTagsData2343");
     dispatch(AddSelectedRowProperties(selectedTagsData));
-   
   };
   const ChangeBackGroungColor = () => {
     setSelectedTagsData(SelectedRowProperties);
@@ -927,8 +926,8 @@ const TagSelection = () => {
     SettagAddButton(true);
   };
 
-  console.log(JSON.stringify(selectedTagsData),"SelectedTagsData");
-  console.log(JSON.stringify(filteredRows),"filteredRows")
+  console.log(JSON.stringify(selectedTagsData), "SelectedTagsData");
+  console.log(JSON.stringify(filteredRows), "filteredRows");
 
   const handleDeleteRow = (tagId) => {
     const updatedData = selectedTagsData.filter((row) => row.TagId !== tagId);
@@ -1167,28 +1166,27 @@ const TagSelection = () => {
   const GroupingRowData = useSelector((state) => state.RMS.GroupingRowData);
   const groupNames = useSelector((state) => state.RMS.GroupNames);
 
-  // Create an object to store arrays of rows grouped by status, with group names
+  console.log(JSON.stringify(GroupingRowData), "GroupingRowData");
+  console.log(JSON.stringify(groupNames), "GroupingRowData");
+
   const groupedArrays = Object.entries(
     GroupingRowData.reduce((acc, row) => {
-      // Check if an array for this status already exists, if not, create one
       if (!acc[row.Status]) {
         acc[row.Status] = [];
       }
-      // Push the row into the corresponding array based on its status
       acc[row.Status].push(row);
       return acc;
     }, {})
   ).map(([status, rows], index) => ({
-    groupName: groupNames[index] || "Ungrouped", // Use "Ungrouped" if groupName is undefined or empty
+    groupName: groupNames[index] || "Ungrouped",
     rows,
   }));
+
   const filterResults = (searchTerm) => {
     return groupedArrays.filter((group) => {
-      // Check if the group name matches the search term
       if (group.groupName.toLowerCase().includes(searchTerm.toLowerCase())) {
         return true;
       }
-      // Check if any row in the group matches the search term
       return group.rows.some((row) => {
         return (
           row.TagId.toString().includes(searchTerm) ||
@@ -1199,9 +1197,10 @@ const TagSelection = () => {
     });
   };
 
-  // Use the filtered data in your component
-  const filteredData = filterResults(GroupsearchTerm);
-
+  useEffect(() => {
+    const filteredData = filterResults(GroupsearchTerm);
+    setGroupfilteredData(filteredData);
+  }, [GroupsearchTerm, GroupingRowData, groupNames]);
   console.log(SelectedRowProperties, "SelectedRowProperties");
   console.log(values?.equipments?.value, "values?.equipments?.length");
   return (
@@ -1246,7 +1245,6 @@ const TagSelection = () => {
           </Col>
         </Form.Group>
       )}
-      
 
       <Box sx={{ width: "100%", marginLeft: "-80px", marginBottom: "-30px" }}>
         <Stepper activeStep={ActiveStep} alternativeLabel>
@@ -2565,36 +2563,12 @@ const TagSelection = () => {
                         <ViewCozyIcon style={{ marginTop: "5px" }} />
                       </Box>
                     )}
-
-                    {GroupChecked && (
-                      <Button
-                        variant="success"
-                        onClick={() => {
-                          setAddGroup(AddGroup + 1);
-                          dispatch(AddAddGroupCount(AddGroup));
-                        }}
-                        style={{
-                          position: "absolute",
-                          width: "100px",
-                          height: "35px",
-                          alignItems: "center",
-                          marginRight: "15%",
-                        }}
-                      >
-                        Add group
-                      </Button>
-                    )}
                   </Box>
 
                   {GroupChecked ? (
                     <>
-                      <Box
-                        className="ScrollContainer3"
-                        border="1px dotted"
-                        padding="10px"
-                        marginTop="35px"
-                      >
-                        <GroupRowDrag AddGroup={AddGroup} />
+                      <Box>
+                        <GroupRowDrag />
                       </Box>
 
                       <Box>
@@ -3003,7 +2977,10 @@ const TagSelection = () => {
                 </Form.Group>
               </Box>
 
-              <ReviewGrouping groupedArrays={filteredData} isReadOnly={true} />
+              <ReviewGrouping
+                groupedArrays={GroupfilteredData}
+                isReadOnly={true}
+              />
 
               <Box>
                 <ButtonToolbar
