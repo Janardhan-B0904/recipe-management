@@ -102,7 +102,7 @@ const GroupRowDrag = ({ status }) => {
     // Dispatch actions to update the Redux state
     dispatch(AddAddGroupCount(AddGroup - 1));
     dispatch(AddGroupingRowData(updatedData));
-    dispatch(DeleteProperty({ id: index + 1 }));
+    dispatch(DeleteProperty({ id: index  }));
 
     // Update local state
     setSelectedTagsData(updatedData);

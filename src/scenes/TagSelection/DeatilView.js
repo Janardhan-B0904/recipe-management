@@ -137,7 +137,7 @@ const [backgroundColor,SetbackgroundColor]=useState(BgColor)
     setSelectedTagsData(updatedPropertyData);
     dispatch(AddPropertyRowData(updatedPropertyData));
     dispatch(AddSelectedRowProperties(updatedPropertyData));
-    SetbackgroundColor(color)
+    // SetbackgroundColor(color)
     console.log(updatedPropertyData, "updatedPropertyData");
   };
 
@@ -426,7 +426,7 @@ const [backgroundColor,SetbackgroundColor]=useState(BgColor)
 
       // Dispatch action with the updated data
       dispatch(AddSelectedRowProperties(PropertyData));
-      SetbackgroundColor(color)
+      // SetbackgroundColor(color)
       // Log the updated data if needed
       console.log(PropertyData, "Updated selectedTagsData");
      

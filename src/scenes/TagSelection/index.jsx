@@ -183,6 +183,7 @@ const TagSelection = () => {
   const [RowPropetiesTagName, setRowPropetiesTagName] = useState("");
   const [RowPropetiesTagAddress, setRowPropetiesTagAddress] = useState("");
   const [GroupfilteredData, setGroupfilteredData] = useState("");
+  const [SaveGroupfilteredData, setSaveGroupfilteredData] = useState(null);
   const [fields, setFields] = useState([{ DropText: "", Dropvalue: "" }]);
   const {
     values,
@@ -736,7 +737,9 @@ const TagSelection = () => {
   // Api Calls
 
   // Tag data
-  const { error: Tagerror, data: TagData } = UseApi("SourceMapping/Tags");
+  const { error: Tagerror, data: TagData } = UseApi(
+    `Tags?sourceId=${values?.Source?.value}&equipmentId=${values?.equipments?.value}`
+  );
   const TagRowData = TagData?.ObjectResult;
 
   let filteredRows = [];
@@ -750,23 +753,22 @@ const TagSelection = () => {
   }
 
   // Source
-  const { error: Sourceerror, data: SourceData } = UseApi(
-    "SourceMapping/Sources"
-  );
+  const { error: Sourceerror, data: SourceData } = UseApi("Sources");
   const SourceOptions = SourceData?.ObjectResult.map((item) => ({
     value: item.SourceId,
     label: item.SourceName,
   }));
   // Equipment
-  const { error: Equipmenterror, data: EquipmentData } = UseApi("Equipments");
+
+  const { error: Equipmenterror, data: EquipmentData } = UseApi(
+    `Equipments?sourceId=${values?.Source?.value}`
+  );
   const EquipmentOptions = EquipmentData?.ObjectResult.map((item) => ({
     value: item.EquipmentId,
     label: item.EquipmentName,
   }));
   // Control type
-  const { error: Controlerror, data: ControlData } = UseApi(
-    "SourceMapping/ControlTypes"
-  );
+  const { error: Controlerror, data: ControlData } = UseApi("ControlTypes");
   const ControlOptions = ControlData?.ObjectResult?.map((item) => ({
     value: item.ControlTypeId,
     label: item.ControlTypeName,
@@ -1000,35 +1002,47 @@ const TagSelection = () => {
   };
 
   // Save Template api
+  console.log(JSON.stringify(SaveGroupfilteredData), "SaveGroupfilteredData");
 
   const TemplateBody = {
+    userId: 0,
     TemplateName: values?.TemplateName,
-    Source: values?.Source?.label,
-    EquipmentName: values?.equipments?.label,
-    ChangeControlNumber: values?.Ccno,
-    tags: selectedTagsData?.map((Tag) => ({
-      tagId: Tag?.TagId,
-      tagName: Tag?.TagName,
-      tagAddress: Tag?.TagAddress,
-      dataType: Tag?.DataType,
-      controlType: Tag?.controlType?.value,
-      properties: {
-        UnitofMeasure: Tag?.values?.UnitofMeasure,
-        DecimalPlaces: Tag?.values?.DecimalPlaces,
-        DropText: Tag?.values?.DropText,
-        DropValue: Tag?.values?.DropValue,
-        Maximumvalue: Tag?.values?.Maximumvalue,
-        MinimumValue: Tag?.values?.MinimumValue,
-        TrueText: Tag?.values?.TrueText,
-        TrueValues: Tag?.values?.TrueValues,
-        FalseText: Tag?.values?.FalseText,
-        FalseValues: Tag?.values?.FalseValues,
-        // Add more properties if needed
-      },
-    })),
-    GroupingData: GroupDragRowData.map((Row) => ({
-      GroupingId: Row?.targetStatus,
-      GroupData: Row?.draggedItem,
+    sourceId: values?.Source?.value,
+    equipmentId: values?.equipments?.value,
+    ccNumber: values?.Ccno,
+    templateDetails: SaveGroupfilteredData?.map((group, idx) => ({
+      groupName: group.groupName,
+      tags: group.rows.map((Tag) => ({
+        tagId: Tag?.TagId,
+        controlTypeId: Tag?.controlType?.value,
+        tagName: Tag?.TagName,
+        tagAddress: Tag?.TagAddress,
+        dataType: Tag?.DataType,
+        properties: [
+          ...(Tag?.controlType?.value === 1
+            ? [
+                { PropertyId: 8, PropertyValue: Tag?.UnitofMeasure },
+                { PropertyId: 9, PropertyValue: Tag?.DecimalPlaces },
+                { PropertyId: 11, PropertyValue: Tag?.MinimumValue },
+                { PropertyId: 12, PropertyValue: Tag?.Maximumvalue },
+              ]
+            : Tag?.controlType?.value === 2
+            ? [
+              { PropertyId: 1, PropertyValue: Tag?.fields[0]?.TrueText },
+                { PropertyId: 2, PropertyValue: Tag?.fields[0]?.TrueValues },
+              // Tag?.fields?.map((field,idx)=>({
+              //       PropertyId: idx, PropertyValue: field?.DropText,
+              //       PropertyId: idx, PropertyValue: field?.DropValue
+              //     }))
+              ]
+            : [
+                { PropertyId: 4, PropertyValue: Tag?.TrueText },
+                { PropertyId: 6, PropertyValue: Tag?.TrueValues },
+                { PropertyId: 5, PropertyValue: Tag?.FalseText },
+                { PropertyId: 7, PropertyValue: Tag?.FalseValues },
+              ]),
+        ],
+      })),
     })),
   };
 
@@ -1075,9 +1089,11 @@ const TagSelection = () => {
   };
 
   const SaveTemplate = () => {
-    const endpoint = "Templates/SaveTemplate";
+    const endpoint = "Template/Create";
     const body = TemplateBody;
     postData(endpoint, body);
+    console.log(saveData, "Saveerror");
+    console.log(Saveerror, "Saveerror");
     swal({
       title: "Complete !",
       text: "Template Created Sucessfully!",
@@ -1179,14 +1195,14 @@ const TagSelection = () => {
 
   const groupedArrays = Object.entries(
     GroupingRowData.reduce((acc, row) => {
-      if (!acc[row.Status]) {
-        acc[row.Status] = [];
+      if (!acc[row.Status + 1]) {
+        acc[row.Status + 1] = [];
       }
-      acc[row.Status].push(row);
+      acc[row.Status + 1].push(row);
       return acc;
     }, {})
   ).map(([status, rows], index) => ({
-    groupName: groupNames[index] || "Ungrouped",
+    groupName: groupNames[index + 1] || "Ungrouped",
     rows,
   }));
 
@@ -1207,9 +1223,11 @@ const TagSelection = () => {
 
   useEffect(() => {
     const filteredData = filterResults(GroupsearchTerm);
+    const filteredData1 = filterResults("");
+    setSaveGroupfilteredData(filteredData1);
     setGroupfilteredData(filteredData);
   }, [GroupsearchTerm, GroupingRowData, groupNames]);
-  console.log(SelectedRowProperties, "SelectedRowProperties");
+  console.log(JSON.stringify(SaveGroupfilteredData), "SaveGroupfilteredData");
   console.log(values?.equipments?.value, "values?.equipments?.length");
   return (
     <Box marginLeft="20px">

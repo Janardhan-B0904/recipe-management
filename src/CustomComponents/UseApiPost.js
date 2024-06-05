@@ -8,16 +8,15 @@ const useApiPost = (endpoint) => {
   
     
       const postData = async (endpoint,body) => {
-        setError(null);
-        setData(null);
-
+       
         try {
           const response = await axios.post(
             `${RecipeAPIBaseUrl}${endpoint}`,body
           );
           setData(response.data);
-        } catch (error) {
-          setError(error);
+        } catch (errors) {
+          console.log(errors,"errorsasddsd");
+          setError(errors);
         }
       };
   

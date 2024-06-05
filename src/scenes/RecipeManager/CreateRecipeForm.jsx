@@ -11,6 +11,7 @@ import useApiPost from "../../CustomComponents/UseApiPost";
 import swal from "sweetalert";
 import { isValidDate } from "@fullcalendar/core";
 import { ResetAddRecipeManger } from "../../Features/RecipeSlice";
+import axios from "axios";
 
 const CreateRecipeForm = ({ setStep }) => {
   const [stepOne, setStepOne] = useState(true);
@@ -104,30 +105,64 @@ console.log(JSON.stringify(values),"values");
       setProductData(ProductData);
     }
   }, [ProductData]);
- 
-  
+  const RecipeId = useSelector((state) => state.RMS.RecipeID);
+  const { postData, error: Saveerror, data: saveData } = useApiPost();
 
-  const handleSaveRecipe = () => {
-    console.log(errors.length,"isValidDate(errors123)");
-    // if (!errors) {
-      swal({
-        title: "Complete !",
-        text: "Created Recipe Sucessfully!",
-        icon: "success",
-        timer: 5000,
-        buttons: false,
-      });
-      handleBackClick();
-    // } else {
-    //   swal({
-    //     title: "Failed !",
-    //     text: "Something went wrong! Please try again",
-    //     icon: "failure",
-    //     timer: 5000,
-    //     buttons: false,
-    //   });
-    // }
-  }
+  const TemplateBody = {
+  
+      recipeId: RecipeId,
+      recipeName: "string",
+      description: "string",
+      recipeTemplateId: 0,
+      productId: 0,
+      equipmentId: 0,
+      ambrId: 0,
+      ccNumber: "string",
+      userId: 0,
+      tags: [
+        {
+          tagId: 0,
+          value: "string"
+        }
+      ]
+      }
+
+ 
+      const handleSaveRecipe = () => {
+        handleSubmit();
+        const response =  axios.post(
+          "http://ec2-15-207-209-96.ap-south-1.compute.amazonaws.com:16700/api/Recipe/Save"
+         
+        );
+    
+        const EditData = response.data;
+        console.log(response.data, "approveData");
+    
+        if (EditData.StatusCode === 1) {
+          swal({
+            title: "Complete!",
+            text: "Recipe Saved Successfully!",
+            icon: "success",
+            timer: 5000,
+            buttons: false,
+          });
+        } else {
+          swal({
+            title: "Error!",
+            text: "An error occurred in Recipe Saved .",
+            icon: "error",
+            timer: 5000,
+            buttons: false,
+          });
+        }
+        setTimeout(() => {
+          
+          handleBackClick();
+        }, [5001]);
+      };
+    
+
+ 
 
   const apiResponse = {
     "Group 1": [

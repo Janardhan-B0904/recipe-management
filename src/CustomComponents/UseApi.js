@@ -11,7 +11,7 @@ const UseApi = (url,params={},execute) => {
     const fetchData = async () => {
       try {
         const response = await axios.get(
-          `https://ywqqcim8yf.execute-api.us-east-1.amazonaws.com/dev/api/${url}`,{params}
+          `https://4mb6nsna60.execute-api.ap-south-1.amazonaws.com/dev/api/${url}`,{params}
         );
         setData(response.data);
       } catch (error) {
@@ -21,7 +21,7 @@ const UseApi = (url,params={},execute) => {
 
     fetchData();
     }
-  }, [executed]);
+  }, [executed,url]);
 
   return { error, data };
 

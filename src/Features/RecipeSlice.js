@@ -29,6 +29,7 @@ const initialState = {
     equipment: "",
     controlTypes: [],
   },
+  RecipeID:"",
   RecipeManager: {
     recipeName: "",
     description: "",
@@ -120,7 +121,9 @@ const RecipeSlice = createSlice({
       const { id } = action.payload;
       delete state.GroupNames[id];
     },
-
+    AddRecipeID: (state, action) => {
+      state.RecipeID= action.payload;
+    },
     UpdateSelectedTags: (state, action) => {
       state.RecipeTemplate.selectedTags = action.payload;
     },
@@ -230,6 +233,7 @@ export const {
   AddMainMenu,
   AddGroupRowData,
   AddPropertyRowData,
+  AddRecipeID,
   UpdateSelectedTags,
   UpdateCCNumber,
   UpdateEquipment,

@@ -21,6 +21,9 @@ import BootstrapTooltip from "../../CustomComponents/BootstrapTooltip";
 import UseApi from "../../CustomComponents/UseApi";
 import EditRecipeForm from "./EditRecipeForm";
 import Swal from "sweetalert2";
+import { useDispatch } from "react-redux";
+import { AddRecipeID } from "../../Features/RecipeSlice";
+
 const useStyles = makeStyles({
   completedIcon: {
     color: "green !important",
@@ -34,6 +37,7 @@ const RecipeManager1 = ({ handleStepClickone }) => {
   const [reviewHistory, setReviewHistory] = useState(false);
   const [archiveRecipe, setArchiveRecipe] = useState(null);
   const [editRecipe, setEditRecipe] = useState(false);
+  const dispatch = useDispatch();
 
   const handleActions = (selection) => {
     setSelectedRow(selection[0]);
@@ -42,49 +46,20 @@ const RecipeManager1 = ({ handleStepClickone }) => {
   const handleReviewRecipe = () => {
     setReviewStatus(true);
     setStep("reviewStatus");
-  }
+  };
+
   const handleEditRecipe = () => {
     setEditRecipe(true);
     setStep("editRecipe");
-  }
+  };
+
   const handleCreateRecipe = () => {
     setStep("createRecipe");
   };
 
-  //Api calls
-  // Recipes
-  const { error: RecipeError, data: RecipeData } = UseApi("Recipes");
-  const RecipeOptions = RecipeData?.ObjectResult.map((item) => {
-    return{
-    value: item.RecipeId,
-    label: item.RecipeName,
-}});
-  const rows = [
-    {
-      id: 1,
-      Status: "Draft",
-      RecipeName: "Ibuprofen",
-      Description: "Tablet",
-      ProductName: "PC001",
-      EquipmentName: "RMG",
-    },
-    {
-      id: 2,
-      Status: "In-Approval",
-      RecipeName: "Iphenac-P",
-      Description: "Tablet",
-      ProductName: "PC002",
-      EquipmentName: "BLENDER",
-    },
-    {
-      id: 3,
-      Status: "Approved",
-      RecipeName: "Paracetamol",
-      Description: "Tablet",
-      ProductName: "PC003",
-      EquipmentName: "FBD",
-    },
-  ];
+  const { error: error, data: Templatedata } = UseApi("Recipe/Recipes");
+  const rows1 = Templatedata?.ObjectResult;
+  console.log(rows1,"rows1");
 
   const columns = [
     { field: "Status", headerName: "Status" },
@@ -101,16 +76,14 @@ const RecipeManager1 = ({ handleStepClickone }) => {
       field: "Action",
       headerName: "Action",
       flex: 1,
-      renderCell: (row) => (
+      renderCell: (params) => (
         <PopupState variant="popover" popupId="demo-popup-menu">
           {(popupState) => (
             <React.Fragment>
               <ButtonToolbar>
-                {" "}
                 <BootstrapTooltip title="Menu">
                   <IconButton {...bindTrigger(popupState)}>
                     <FontAwesomeIcon
-                      // style={{ color: grey[900]  }}
                       icon={faEllipsisV}
                       variant="contained"
                     />
@@ -125,9 +98,10 @@ const RecipeManager1 = ({ handleStepClickone }) => {
                       <IconButton
                         onClick={() => {
                           handleEditRecipe();
+                          dispatch(AddRecipeID(params.row.RecipeId));
                         }}
                       >
-                        <EditIcon sx={{ color: blue[500] }} title={"EDIT"} />{" "}
+                        <EditIcon sx={{ color: blue[500] }} title={"EDIT"} />
                       </IconButton>
                     </BootstrapTooltip>
                   </ButtonToolbar>
@@ -138,9 +112,10 @@ const RecipeManager1 = ({ handleStepClickone }) => {
                       <IconButton
                         onClick={() => {
                           handleReviewRecipe();
+                          dispatch(AddRecipeID(params.row.RecipeId));
                         }}
                       >
-                        <ReviewsIcon sx={{ color: blue[500] }} title={"ADD"} />{" "}
+                        <ReviewsIcon sx={{ color: blue[500] }} title={"ADD"} />
                       </IconButton>
                     </BootstrapTooltip>
                   </ButtonToolbar>
@@ -151,11 +126,12 @@ const RecipeManager1 = ({ handleStepClickone }) => {
                       <IconButton
                         onClick={() => {
                           setReviewHistory(true);
-                          handleActions(selectedRow);
+                          handleActions(params.row.RecipeId);
                           setStep("reviewHistory");
+                          dispatch(AddRecipeID(params.row.RecipeId));
                         }}
                       >
-                        <GavelIcon sx={{ color: blue[500] }} title={"ADD"} />{" "}
+                        <GavelIcon sx={{ color: blue[500] }} title={"ADD"} />
                       </IconButton>
                     </BootstrapTooltip>
                   </ButtonToolbar>
@@ -165,14 +141,15 @@ const RecipeManager1 = ({ handleStepClickone }) => {
                     <BootstrapTooltip title="Archive Recipe">
                       <IconButton
                         onClick={() => {
-                          setArchiveRecipe({ RecipeId: selectedRow });
+                          setArchiveRecipe({ RecipeId: params.row.RecipeId });
                           ConfromArchive();
+                          dispatch(AddRecipeID(params.row.RecipeId));
                         }}
                       >
                         <ArchiveIcon
                           sx={{ color: blue[500] }}
                           title={"ARCHIVE"}
-                        />{" "}
+                        />
                       </IconButton>
                     </BootstrapTooltip>
                   </ButtonToolbar>
@@ -184,7 +161,32 @@ const RecipeManager1 = ({ handleStepClickone }) => {
       ),
     },
   ];
-
+  // const rows = [
+  //   {
+  //     id: 1,
+  //     Status: "Draft",
+  //     RecipeName: "Ibuprofen",
+  //     Description: "Tablet",
+  //     ProductName: "PC001",
+  //     EquipmentName: "RMG",
+  //   },
+  //   {
+  //     id: 2,
+  //     Status: "In-Approval",
+  //     RecipeName: "Iphenac-P",
+  //     Description: "Tablet",
+  //     ProductName: "PC002",
+  //     EquipmentName: "BLENDER",
+  //   },
+  //   {
+  //     id: 3,
+  //     Status: "Approved",
+  //     RecipeName: "Paracetamol",
+  //     Description: "Tablet",
+  //     ProductName: "PC003",
+  //     EquipmentName: "FBD",
+  //   },
+  // ];
   const ConfromArchive = () => {
     Swal.fire({
       title: "Do you want to Archive the Recipe?",
@@ -209,38 +211,41 @@ const RecipeManager1 = ({ handleStepClickone }) => {
       case "reviewStatus":
         return <ReviewStatusForm selectedRow={selectedRow} setStep={setStep} />;
       case "reviewHistory":
-        return <ReviewHistoryForm setStep={setStep} recipeId={selectedRow}/>;
+        return <ReviewHistoryForm setStep={setStep} recipeId={selectedRow} />;
       default:
         return (
-          <>
-            <Box>
-              <Box
-                display="flex"
-                flexDirection="row-reverse"
-                alignItems="baseline"
-                justifyContent="space-between"
-                gap={10}
-                style={{ paddingBottom: '10px' }}
-              >
-                <Box>
-
-                  <Button
-                    variant="success"
-                    onClick={() => {
-                      handleCreateRecipe();
-                    }}
-                  >
-                    Create
-                  </Button>
-                </Box>
-              </Box>
-
-              <Box height="75vh">
-                <DataGrid rows={rows} columns={columns} slots={{ toolbar: GridToolbar }}
-                  onRowSelectionModelChange={handleActions} />
+          <Box>
+            <Box
+              display="flex"
+              flexDirection="row-reverse"
+              alignItems="baseline"
+              justifyContent="space-between"
+              gap={10}
+              style={{ paddingBottom: "10px" }}
+            >
+              <Box>
+                <Button
+                  variant="success"
+                  onClick={() => {
+                    handleCreateRecipe();
+                  }}
+                >
+                  Create
+                </Button>
               </Box>
             </Box>
-          </>
+
+            <Box height="75vh">
+              <DataGrid
+                rows={ rows1 ||[]}
+                columns={columns}
+                slots={{ toolbar: GridToolbar }}
+                onRowSelectionModelChange={handleActions}
+                getRowId={(row) => row.RecipeId} 
+                //  getRowId={(row) => row.id} 
+              />
+            </Box>
+          </Box>
         );
     }
   };

@@ -90,11 +90,18 @@ const StepOneComponent = ({ handleNextClick, handleExitCreate, recipeData, editR
     label: item.ProductName,
   })) || [];
 
-  const { error: AMBRError, data: AMBRData } = UseApi("AMBR");
-  const AMBROptions = AMBRData?.ObjectResult.map((item) => ({
-    value: item.AMBRId,
-    label: item.AMBRName,
-  })) || [];
+  // const { error: AMBRError, data: AMBRData } = UseApi("AMBR");
+  // const AMBROptions = AMBRData?.ObjectResult.map((item) => ({
+  //   value:"1",
+  //   label: "AMBr",
+  // })) || [];
+  const AMBROptions =[{
+    value:"1",
+    label: "AMBR",
+  },{
+    value:"2",
+    label: "AMBR1",
+  }]
 
   const { error: TemplateError, data: TemplateData } = UseApi("Templates");
   const TemplateOptions = TemplateData?.ObjectResult.map((item) => ({
@@ -129,16 +136,20 @@ const StepOneComponent = ({ handleNextClick, handleExitCreate, recipeData, editR
       setSubmitting(false);
     },
   });
-
+console.log(JSON.stringify(editRecipeManager),"editRecipeManager");
   useEffect(() => {
     if (edit) {
       formik.setValues({
-        Product: editRecipeManager?.Product,
-        Equipment: editRecipeManager?.Equipment,
+        Product:editRecipeManager?.Product
+         ,
+        Equipment:editRecipeManager?.Equipment
+        ,
         RecipeName: editRecipeManager?.RecipeName,
         Description: editRecipeManager?.Description,
-        Template: editRecipeManager?.Template,
-        AMBR: editRecipeManager?.AMBR,
+        Template: editRecipeManager?.RecipeId
+        ,
+        AMBR:editRecipeManager?.AMBR
+        ,
         CCNumber: editRecipeManager?.CCNumber,
         isRecipeVisible: editRecipeManager?.isRecipeVisible,
       });
@@ -157,7 +168,7 @@ const StepOneComponent = ({ handleNextClick, handleExitCreate, recipeData, editR
   }, [StepOneCreation, editRecipeManager]);
 
   const ApiRecipeData = useSelector((state) => state.RMS.RecipeManagerRowData);
-  const ApiResponseData = Object.keys(StepOneCreation).length === 0 ? apiResponse : ApiRecipeData;
+  const ApiResponseData = Object.keys(StepOneCreation).length === 0 ? editRecipeManager : ApiRecipeData;
 
   return (
     <Form onSubmit={formik.handleSubmit}>

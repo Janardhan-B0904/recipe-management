@@ -1,24 +1,33 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Box } from '@mui/material';
 import ParamValueInput from './ParamValueInput';
 import { useDispatch } from 'react-redux';
-import { useEffect } from 'react';
 import { AddRecipeManagerRowData } from '../Features/RecipeSlice';
 
-const GeneralParamValueInput= ({ apiResponse,isReadOnly,formik }) => {
-const dispatch = useDispatch();
-useEffect(()=>{
-  dispatch(AddRecipeManagerRowData(apiResponse))
-},[apiResponse])
+const GeneralParamValueInput = ({ apiResponse, isReadOnly, formik }) => {
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    if (apiResponse) {
+      dispatch(AddRecipeManagerRowData(apiResponse));
+    }
+  }, [apiResponse, dispatch]);
+
+  console.log(JSON.stringify(apiResponse), "apiResponse");
 
   return (
     <Box className="ScrollContainer1">
-      {Object.entries(apiResponse).map(([group, data]) => ( 
-        <div key={group}>
-          <h5 style={{ color: "#70d8bd" }}>{group}</h5>
-          {data.map((item, index) => (
-            
-            <ParamValueInput BgColor="#70d8bd" key={index} data={item} isReadOnly={isReadOnly} formik={formik} />
+      {apiResponse?.Groups?.map((group, groupIndex) => (
+        <div key={groupIndex}>
+          <h5 style={{ color: "#70d8bd" }}>{group.GroupName}</h5>
+          {group.Tags.map((tag, tagIndex) => (
+            <ParamValueInput
+              BgColor="#70d8bd"
+              key={tagIndex}
+              data={tag}
+              isReadOnly={isReadOnly}
+              formik={formik}
+            />
           ))}
         </div>
       ))}

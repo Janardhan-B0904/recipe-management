@@ -22,19 +22,19 @@ const ReviewHistoryForm = ({ setStep }) => {
     { field: 'UserFullName', headerName: 'User Full Name', flex: 1, width: 100},
     { field: 'Remarks', headerName: 'Remarks',flex: 1, width: 300 },
   ];
-
+  const RecipeId = useSelector((state) => state.RMS.RecipeID);
   // API call for History
-  const { error: HistoryError, data: HistoryData } = UseApi("Recipes/History");
-
+  const { error: HistoryError, data: HistoryData1 } = UseApi(`Recipe/History/${RecipeId}`);
+  const HistoryData=HistoryData1?.ObjectResult;
   // Update loading state when HistoryData is fetched
   useEffect(() => {
     if (HistoryData !== undefined) {
       setLoading(false);
     }
   }, [HistoryData]);
-
-  console.log(JSON.stringify(HistoryData), "HistoryData");
-  const StepOneCreation = useSelector((state) => state.RMS.ReviewData);
+  const { error: recipeError, data: recipeData } = UseApi(`Recipe/${RecipeId}`);
+  const RecipeRowData = recipeData?.ObjectResult;
+  
   return (
     <Box className="ScrollContainer">
       <Form>
@@ -54,7 +54,7 @@ const ReviewHistoryForm = ({ setStep }) => {
             type="text"
             name="RecipeName"
             placeholder="Enter Recipe Name"
-            value={StepOneCreation.RecipeName}
+            value={RecipeRowData?.RecipeName}
             readOnly
           />
          
@@ -70,7 +70,7 @@ const ReviewHistoryForm = ({ setStep }) => {
             type="Description"
             name="Description"
             placeholder="Enter Description"
-            value={StepOneCreation.Description}
+            value={RecipeRowData?.Description}
             readOnly
           />
          
@@ -79,7 +79,7 @@ const ReviewHistoryForm = ({ setStep }) => {
           <Form.Label className="lblHdrclass required">Equipment</Form.Label>
 
           <Select
-            value={StepOneCreation.Equipment}
+            value={RecipeRowData?.Equipment}
             placeholder="Select Equipment"
             styles={colourStyles}
             isDisabled
@@ -92,7 +92,7 @@ const ReviewHistoryForm = ({ setStep }) => {
           </Form.Label>
 
           <Select
-            value={StepOneCreation.Product}
+            value={RecipeRowData?.Product}
            
             placeholder="Select Product"
             styles={colourStyles}

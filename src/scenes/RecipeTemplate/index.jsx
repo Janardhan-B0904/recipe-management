@@ -40,6 +40,7 @@ const RecipeTemplates = () => {
   const handleRowSelectionChange = (selectionModel) => {
     const selectedRowId = selectionModel[0];
     setTemplateId(selectedRowId)
+    alert(selectedRowId)
   dispatch(AddTemplateId(selectedRowId))
   };
   

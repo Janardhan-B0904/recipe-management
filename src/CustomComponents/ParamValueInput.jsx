@@ -5,6 +5,7 @@ import { useDispatch, useSelector } from "react-redux";
 import DynamicParamValue from "./DynamicParamValue";
 
 function ParamValueInput({ BgColor, data, isReadOnly,formik }) {
+  console.log(data);
 
   return (
     <Box
@@ -65,6 +66,18 @@ function ParamValueInput({ BgColor, data, isReadOnly,formik }) {
             autoComplete="off"
             maxLength={30}
             value={data?.values?.UnitofMeasure}
+            readOnly
+          />
+        </Form.Group>
+        <Form.Group as={Row} controlId="UnitOfMeasure">
+          <Form.Label className="lblHdrclass required">ParamValue</Form.Label>
+
+          <Form.Control
+            type="text"
+            name="MaterialName"
+            autoComplete="off"
+            maxLength={30}
+            value={data?.ParamValue}
             readOnly
           />
         </Form.Group>

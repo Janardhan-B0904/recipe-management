@@ -155,138 +155,138 @@ const apiResponse = {
     },
   ],
 };
-const EditData = {
-  TemplateName: "new template",
-  Source: { value: 2, label: "FBD" },
-  EquipmentName: { value: 2, label: "RMG" },
-  ChangeControlNumber: "new",
-  EditTemplate: [
-    {
-      TagId: 1,
-      TagName: "speed",
-      TagAddress: "001",
-      DataType: "Int",
-      Value: 50,
-    },
-  ],
-  TemplateProperties: [
-    {
-      TagId: 1,
-      TagName: "speed",
-      TagAddress: "001",
-      DataType: "Int",
-      ControlType: { value: 2, label: "Decimal Input" },
-      value: 1,
-      label: "Decimal Input",
-      TemplateName: "",
-      Source: "",
-      controlType: "",
-      UnitofMeasure: "new",
-      DecimalPlaces: "12",
-      Maximumvalue: "23",
-      MinimumValue: "23",
-      DropText: "121",
-      DropValue: "ada",
-      TrueText: "sds",
-      TrueValues: "sd",
-      FalseText: "sd",
-      FalseValues: "sd",
-      DetailInputType: "sd",
-      Ccno: "sd",
-      isChecked: false,
-      Description: "sd",
-      AgreetoTerms: false,
-    },
-    {
-      TagId: 1,
-      TagName: "speed",
-      TagAddress: "001",
-      DataType: "Int",
-      ControlType: { value: 2, label: "Decimal Input" },
-      value: 1,
-      label: "Decimal Input",
-      TemplateName: "",
-      Source: "",
-      controlType: "",
-      UnitofMeasure: "new",
-      DecimalPlaces: "12",
-      Maximumvalue: "23",
-      MinimumValue: "23",
-      DropText: "",
-      DropValue: "",
-      TrueText: "",
-      TrueValues: "",
-      FalseText: "",
-      FalseValues: "",
-      DetailInputType: "",
-      Ccno: "",
-      isChecked: false,
-      Description: "",
-      AgreetoTerms: false,
-    },
-  ],
+// const EditData = {
+//   TemplateName: "new template",
+//   Source: { value: 2, label: "FBD" },
+//   EquipmentName: { value: 2, label: "RMG" },
+//   ChangeControlNumber: "new",
+//   EditTemplate: [
+//     {
+//       TagId: 1,
+//       TagName: "speed",
+//       TagAddress: "001",
+//       DataType: "Int",
+//       Value: 50,
+//     },
+//   ],
+//   TemplateProperties: [
+//     {
+//       TagId: 1,
+//       TagName: "speed",
+//       TagAddress: "001",
+//       DataType: "Int",
+//       ControlType: { value: 2, label: "Decimal Input" },
+//       value: 1,
+//       label: "Decimal Input",
+//       TemplateName: "",
+//       Source: "",
+//       controlType: "",
+//       UnitofMeasure: "new",
+//       DecimalPlaces: "12",
+//       Maximumvalue: "23",
+//       MinimumValue: "23",
+//       DropText: "121",
+//       DropValue: "ada",
+//       TrueText: "sds",
+//       TrueValues: "sd",
+//       FalseText: "sd",
+//       FalseValues: "sd",
+//       DetailInputType: "sd",
+//       Ccno: "sd",
+//       isChecked: false,
+//       Description: "sd",
+//       AgreetoTerms: false,
+//     },
+//     {
+//       TagId: 1,
+//       TagName: "speed",
+//       TagAddress: "001",
+//       DataType: "Int",
+//       ControlType: { value: 2, label: "Decimal Input" },
+//       value: 1,
+//       label: "Decimal Input",
+//       TemplateName: "",
+//       Source: "",
+//       controlType: "",
+//       UnitofMeasure: "new",
+//       DecimalPlaces: "12",
+//       Maximumvalue: "23",
+//       MinimumValue: "23",
+//       DropText: "",
+//       DropValue: "",
+//       TrueText: "",
+//       TrueValues: "",
+//       FalseText: "",
+//       FalseValues: "",
+//       DetailInputType: "",
+//       Ccno: "",
+//       isChecked: false,
+//       Description: "",
+//       AgreetoTerms: false,
+//     },
+//   ],
 
-  tags: [
-    {
-      tagId: 1,
-      tagName: "speed",
-      tagAddress: "001",
-      dataType: "Int",
-      controlType: { value: 2, label: "Decimal" },
-      properties: {
-        UnitofMeasure: "new data",
-        DecimalPlaces: "12",
-        DropText: "212",
-        DropValue: "12",
-        Maximumvalue: "23",
-        MinimumValue: "12",
-        TrueText: "test",
-        TrueValues: "1",
-        FalseText: "test",
-        FalseValues: "2",
-      },
-    },
-    {
-      tagId: 2,
-      tagName: "Current",
-      tagAddress: "002",
-      dataType: "Int",
-      controlType: { value: 2, label: "Decimal" },
-      properties: {
-        UnitofMeasure: "new data",
-        DecimalPlaces: "12",
-        DropText: "212",
-        DropValue: "12",
-        Maximumvalue: "23",
-        MinimumValue: "12",
-        TrueText: "test",
-        TrueValues: "1",
-        FalseText: "test",
-        FalseValues: "2",
-      },
-    },
-    {
-      tagId: 3,
-      tagName: "Other",
-      tagAddress: "003",
-      dataType: "Int",
-      controlType: { value: 2, label: "Decimal" },
-      properties: {
-        UnitofMeasure: "new data",
-        DecimalPlaces: "12",
-        DropText: "212",
-        DropValue: "12",
-        Maximumvalue: "23",
-        MinimumValue: "12",
-        TrueText: "test",
-        TrueValues: "1",
-        FalseText: "test",
-        FalseValues: "2",
-      },
-    },
-  ],
+//   tags: [
+//     {
+//       tagId: 1,
+//       tagName: "speed",
+//       tagAddress: "001",
+//       dataType: "Int",
+//       controlType: { value: 2, label: "Decimal" },
+//       properties: {
+//         UnitofMeasure: "new data",
+//         DecimalPlaces: "12",
+//         DropText: "212",
+//         DropValue: "12",
+//         Maximumvalue: "23",
+//         MinimumValue: "12",
+//         TrueText: "test",
+//         TrueValues: "1",
+//         FalseText: "test",
+//         FalseValues: "2",
+//       },
+//     },
+//     {
+//       tagId: 2,
+//       tagName: "Current",
+//       tagAddress: "002",
+//       dataType: "Int",
+//       controlType: { value: 2, label: "Decimal" },
+//       properties: {
+//         UnitofMeasure: "new data",
+//         DecimalPlaces: "12",
+//         DropText: "212",
+//         DropValue: "12",
+//         Maximumvalue: "23",
+//         MinimumValue: "12",
+//         TrueText: "test",
+//         TrueValues: "1",
+//         FalseText: "test",
+//         FalseValues: "2",
+//       },
+//     },
+//     {
+//       tagId: 3,
+//       tagName: "Other",
+//       tagAddress: "003",
+//       dataType: "Int",
+//       controlType: { value: 2, label: "Decimal" },
+//       properties: {
+//         UnitofMeasure: "new data",
+//         DecimalPlaces: "12",
+//         DropText: "212",
+//         DropValue: "12",
+//         Maximumvalue: "23",
+//         MinimumValue: "12",
+//         TrueText: "test",
+//         TrueValues: "1",
+//         FalseText: "test",
+//         FalseValues: "2",
+//       },
+//     },
+//   ],
  
-};
+// };
 
 const EditRecipeTemplate = () => {
   const theme = useTheme();
@@ -316,6 +316,7 @@ const EditRecipeTemplate = () => {
   const [AddPropeties, setAddPropeties] = useState("");
   const [GroupfilteredData, setGroupfilteredData] = useState("");
   const [fields, setFields] = useState([{ DropText: "", Dropvalue: "" }]);
+  const [SaveGroupfilteredData, setSaveGroupfilteredData] = useState(null);
   const {
     values,
     handleBlur,
@@ -866,8 +867,7 @@ const EditRecipeTemplate = () => {
 
   // Api Calls
 
-  // Tag data
-  const { error: Tagerror, data: TagData } = UseApi("SourceMapping/Tags");
+  const { error: Tagerror, data: TagData } = UseApi(`Tags?sourceId=${values?.Source?.value}&equipmentId=${values?.equipments?.value}`);
   const TagRowData = TagData?.ObjectResult;
 
   let filteredRows = [];
@@ -882,21 +882,22 @@ const EditRecipeTemplate = () => {
 
   // Source
   const { error: Sourceerror, data: SourceData } = UseApi(
-    "SourceMapping/Sources"
+    "Sources"
   );
   const SourceOptions = SourceData?.ObjectResult.map((item) => ({
     value: item.SourceId,
     label: item.SourceName,
   }));
   // Equipment
-  const { error: Equipmenterror, data: EquipmentData } = UseApi("Equipments");
+
+  const { error: Equipmenterror, data: EquipmentData } = UseApi(`Equipments?sourceId=${values?.Source?.value}`);
   const EquipmentOptions = EquipmentData?.ObjectResult.map((item) => ({
     value: item.EquipmentId,
     label: item.EquipmentName,
   }));
   // Control type
   const { error: Controlerror, data: ControlData } = UseApi(
-    "SourceMapping/ControlTypes"
+    "ControlTypes"
   );
   const ControlOptions = ControlData?.ObjectResult?.map((item) => ({
     value: item.ControlTypeId,
@@ -1130,31 +1131,44 @@ const EditRecipeTemplate = () => {
   const TemplateId = useSelector((state) => state.RMS.TemplateId);
   const TemplateBody = {
     TemplateId: TemplateId,
+    userId: 0,
     TemplateName: values?.TemplateName,
-    Source: values?.Source?.label,
-    EquipmentName: values?.equipments?.label,
-    ChangeControlNumber: values?.Ccno,
-    tags: selectedTagsData?.map((Tag) => ({
-      tagId: Tag?.TagId,
-      tagName: Tag?.TagName,
-      tagAddress: Tag?.TagAddress,
-      dataType: Tag?.DataType,
-      controlType: Tag?.controlType?.value,
-      properties: {
-        UnitofMeasure: Tag?.values?.UnitofMeasure,
-        DecimalPlaces: Tag?.values?.DecimalPlaces,
-        DropText: Tag?.values?.DropText,
-        DropValue: Tag?.values?.DropValue,
-        Maximumvalue: Tag?.values?.Maximumvalue,
-        MinimumValue: Tag?.values?.MinimumValue,
-        TrueText: Tag?.values?.TrueText,
-        TrueValues: Tag?.values?.TrueValues,
-        FalseText: Tag?.values?.FalseText,
-        FalseValues: Tag?.values?.FalseValues,
-        // Add more properties if needed
-      },
+    sourceId: values?.Source?.value,
+    equipmentId: values?.equipments?.value,
+    ccNumber: values?.Ccno,
+    templateDetails: SaveGroupfilteredData?.map((group, idx) => ({
+      groupId: idx + 1,
+      groupName:group.groupName,
+      tags: group.rows.map((Tag) => ({
+        tagId: Tag?.TagId,
+        controlTypeId: Tag?.controlType?.value,
+        tagName: Tag?.TagName,
+        tagAddress: Tag?.TagAddress,
+        dataType: Tag?.DataType,
+        properties: [
+          ...(Tag?.controlType?.value === 1
+            ? [
+                { PropertyId: 1, PropertyValue: Tag?.UnitofMeasure },
+                { PropertyId: 2, PropertyValue: Tag?.DecimalPlaces },
+                { PropertyId: 3, PropertyValue: Tag?.MinimumValue },
+                { PropertyId: 4, PropertyValue: Tag?.Maximumvalue },
+              ]
+            : Tag?.controlType?.value === 2
+            ? [
+                { PropertyId: 5, PropertyValue: Tag?.fields?.[0]?.DropText },
+                { PropertyId: 6, PropertyValue: Tag?.fields?.[0]?.Dropvalue },
+                { PropertyId: 7, PropertyValue: Tag?.TrueText },
+              ]
+            : [
+                { PropertyId: 8, PropertyValue: Tag?.TrueValues },
+                { PropertyId: 9, PropertyValue: Tag?.FalseText },
+                { PropertyId: 10, PropertyValue: Tag?.FalseValues },
+              ]),
+        ],
+      })),
     })),
   };
+ 
 
   const { postData, error: Saveerror, data: saveData } = useApiPost();
 
@@ -1174,7 +1188,10 @@ const EditRecipeTemplate = () => {
     });
   };
   const SoureceStepValues = useSelector((state) => state.RMS.SoureceStepValues);
-  console.log(SoureceStepValues, "SoureceStepValues");
+  const TemplateID =useSelector((state) => state.RMS.TemplateId);
+  const { error: error, data: Templatedata } = UseApi(`Template/${TemplateID}`);
+  const EditData = Templatedata?.ObjectResult;
+  console.log(JSON.stringify(EditData),"EditData");
   useEffect(() => {
     setValues({
       TemplateName: SoureceStepValues.TemplateName,
@@ -1369,32 +1386,30 @@ const EditRecipeTemplate = () => {
     (state) => state.RMS.SelectedRowProperties
   );
 
-  // Review page Funtionalities
   const GroupingRowData = useSelector((state) => state.RMS.GroupingRowData);
   const groupNames = useSelector((state) => state.RMS.GroupNames);
 
-  // Create an object to store arrays of rows grouped by status, with group names
+  console.log(JSON.stringify(GroupingRowData), "GroupingRowData");
+  console.log(JSON.stringify(groupNames), "GroupingRowData");
+
   const groupedArrays = Object.entries(
     GroupingRowData.reduce((acc, row) => {
-      // Check if an array for this status already exists, if not, create one
-      if (!acc[row.Status]) {
-        acc[row.Status] = [];
+      if (!acc[row.Status+1]) {
+        acc[row.Status+1] = [];
       }
-      // Push the row into the corresponding array based on its status
-      acc[row.Status].push(row);
+      acc[row.Status+1].push(row);
       return acc;
     }, {})
   ).map(([status, rows], index) => ({
-    groupName: groupNames[index] || "Ungrouped", // Use "Ungrouped" if groupName is undefined or empty
+    groupName: groupNames[index+1] || "Ungrouped",
     rows,
   }));
+
   const filterResults = (searchTerm) => {
     return groupedArrays.filter((group) => {
-      // Check if the group name matches the search term
       if (group.groupName.toLowerCase().includes(searchTerm.toLowerCase())) {
         return true;
       }
-      // Check if any row in the group matches the search term
       return group.rows.some((row) => {
         return (
           row.TagId.toString().includes(searchTerm) ||
@@ -1404,10 +1419,15 @@ const EditRecipeTemplate = () => {
       });
     });
   };
+
   useEffect(() => {
     const filteredData = filterResults(GroupsearchTerm);
+    const filteredData1 = filterResults("");
+    setSaveGroupfilteredData(filteredData1)
     setGroupfilteredData(filteredData);
-  }, [GroupingRowData, groupNames]);
+  }, [GroupsearchTerm, GroupingRowData, groupNames]);
+  console.log(JSON.stringify(SaveGroupfilteredData), "SaveGroupfilteredData");
+  console.log(values?.equipments?.value, "values?.equipments?.length");
 
   return (
     <Box marginLeft="20px">
@@ -1457,7 +1477,7 @@ const EditRecipeTemplate = () => {
           {steps.map((label, index) => (
             <Step
               key={label}
-              // onClick={() => handleStepClick(index)}
+              onClick={() => handleStepClick(index)}
               completed={index < ActiveStep}
             >
               <StepLabel color="#70d8bd">
