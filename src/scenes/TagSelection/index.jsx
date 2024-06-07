@@ -1003,6 +1003,7 @@ const TagSelection = () => {
 
   // Save Template api
   console.log(JSON.stringify(SaveGroupfilteredData), "SaveGroupfilteredData");
+  console.log(JSON.stringify(selectedTagsData), "SaveGroupfilteredData");
 
   const TemplateBody = {
     userId: 0,
@@ -1011,41 +1012,43 @@ const TagSelection = () => {
     equipmentId: values?.equipments?.value,
     ccNumber: values?.Ccno,
     templateDetails: SaveGroupfilteredData?.map((group, idx) => ({
+      groupId: idx + 1,
       groupName: group.groupName,
-      tags: group.rows.map((Tag) => ({
-        tagId: Tag?.TagId,
-        controlTypeId: Tag?.controlType?.value,
-        tagName: Tag?.TagName,
-        tagAddress: Tag?.TagAddress,
-        dataType: Tag?.DataType,
-        properties: [
-          ...(Tag?.controlType?.value === 1
-            ? [
-                { PropertyId: 8, PropertyValue: Tag?.UnitofMeasure },
-                { PropertyId: 9, PropertyValue: Tag?.DecimalPlaces },
-                { PropertyId: 11, PropertyValue: Tag?.MinimumValue },
-                { PropertyId: 12, PropertyValue: Tag?.Maximumvalue },
-              ]
-            : Tag?.controlType?.value === 2
-            ? [
-              { PropertyId: 1, PropertyValue: Tag?.fields[0]?.TrueText },
-                { PropertyId: 2, PropertyValue: Tag?.fields[0]?.TrueValues },
-              // Tag?.fields?.map((field,idx)=>({
-              //       PropertyId: idx, PropertyValue: field?.DropText,
-              //       PropertyId: idx, PropertyValue: field?.DropValue
-              //     }))
-              ]
-            : [
-                { PropertyId: 4, PropertyValue: Tag?.TrueText },
-                { PropertyId: 6, PropertyValue: Tag?.TrueValues },
-                { PropertyId: 5, PropertyValue: Tag?.FalseText },
-                { PropertyId: 7, PropertyValue: Tag?.FalseValues },
-              ]),
-        ],
-      })),
+      tags: group.rows.map((Tag) => {
+        let properties = [];
+  
+        if (Tag?.controlType?.value === 1) {
+          properties = [
+            { PropertyId: 1, PropertyValue: Tag?.UnitofMeasure },
+            { PropertyId: 2, PropertyValue: Tag?.DecimalPlaces },
+            { PropertyId: 3, PropertyValue: Tag?.MinimumValue },
+            { PropertyId: 4, PropertyValue: Tag?.Maximumvalue },
+          ];
+        } else if (Tag?.controlType?.value === 2) {
+          properties = Tag?.fields?.map((field, index) => [
+            { PropertyId: 1 + index * 0, PropertyValue: field?.DropText },
+            { PropertyId: 2 + index * 0, PropertyValue: field?.Dropvalue },
+          ]).flat();
+        } else if (Tag?.controlType?.value === 3) {
+          properties = [
+            { PropertyId: 8, PropertyValue: Tag?.TrueValues },
+            { PropertyId: 9, PropertyValue: Tag?.FalseText },
+            { PropertyId: 10, PropertyValue: Tag?.FalseValues },
+          ];
+        }
+  
+        return {
+          tagId: Tag?.TagId,
+          controlTypeId: Tag?.controlType?.value,
+          tagName: Tag?.TagName,
+          tagAddress: Tag?.TagAddress,
+          dataType: Tag?.DataType,
+          properties,
+        };
+      }),
     })),
   };
-
+  
   const { postData, error: Saveerror, data: saveData } = useApiPost();
 
   const SaveStep = () => {

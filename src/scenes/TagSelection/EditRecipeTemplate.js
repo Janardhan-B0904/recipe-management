@@ -732,10 +732,15 @@ const EditRecipeTemplate = () => {
     DropValue: values.DropValue,
   };
   const areAllValuesNotEmpty = (obj) => {
+    if (obj === undefined || obj === null) {
+      return false;
+    }
+  
     return Object.values(obj).every(
       (value) => value !== undefined && value !== null && value !== ""
     );
   };
+  
   const BooleanValues = {
     TrueText: values.TrueText,
     TrueValues: values.TrueValues,
@@ -807,7 +812,7 @@ const EditRecipeTemplate = () => {
   const [ValaidateRow, setValaidateRow] = useState(false);
 
   useEffect(() => {
-    const checkRedColor = selectedTagsData.some(
+    const checkRedColor = selectedTagsData?.some(
       (tag) => tag.colors === "#ff0000"
     );
     setValaidateRow(checkRedColor);
@@ -1075,6 +1080,8 @@ const EditRecipeTemplate = () => {
     setSelectedTags(selectionModel);
   };
   const handleRowClick = (params) => {
+    console.log(JSON.stringify(params.row),"rowData122312");
+
     const rowData = params.row;
     setValues({
       TemplateName: values.TemplateName,
@@ -1137,38 +1144,42 @@ const EditRecipeTemplate = () => {
     equipmentId: values?.equipments?.value,
     ccNumber: values?.Ccno,
     templateDetails: SaveGroupfilteredData?.map((group, idx) => ({
-      groupId: idx + 1,
-      groupName:group.groupName,
-      tags: group.rows.map((Tag) => ({
-        tagId: Tag?.TagId,
-        controlTypeId: Tag?.controlType?.value,
-        tagName: Tag?.TagName,
-        tagAddress: Tag?.TagAddress,
-        dataType: Tag?.DataType,
-        properties: [
-          ...(Tag?.controlType?.value === 1
-            ? [
-                { PropertyId: 1, PropertyValue: Tag?.UnitofMeasure },
-                { PropertyId: 2, PropertyValue: Tag?.DecimalPlaces },
-                { PropertyId: 3, PropertyValue: Tag?.MinimumValue },
-                { PropertyId: 4, PropertyValue: Tag?.Maximumvalue },
-              ]
-            : Tag?.controlType?.value === 2
-            ? [
-                { PropertyId: 5, PropertyValue: Tag?.fields?.[0]?.DropText },
-                { PropertyId: 6, PropertyValue: Tag?.fields?.[0]?.Dropvalue },
-                { PropertyId: 7, PropertyValue: Tag?.TrueText },
-              ]
-            : [
-                { PropertyId: 8, PropertyValue: Tag?.TrueValues },
-                { PropertyId: 9, PropertyValue: Tag?.FalseText },
-                { PropertyId: 10, PropertyValue: Tag?.FalseValues },
-              ]),
-        ],
-      })),
+      groupName: group.groupName,
+      tags: group.rows.map((Tag) => {
+        let properties = [];
+  
+        if (Tag?.controlType?.value === 1) {
+          properties = [
+            { PropertyId: 1, PropertyValue: Tag?.UnitofMeasure },
+            { PropertyId: 2, PropertyValue: Tag?.DecimalPlaces },
+            { PropertyId: 3, PropertyValue: Tag?.MinimumValue },
+            { PropertyId: 4, PropertyValue: Tag?.Maximumvalue },
+          ];
+        } else if (Tag?.controlType?.value === 2) {
+          properties = Tag?.fields?.map((field, index) => [
+            { PropertyId: 1 + index * 0, PropertyValue: field?.DropText },
+            { PropertyId: 2 + index * 0, PropertyValue: field?.Dropvalue },
+          ]).flat();
+        } else if (Tag?.controlType?.value === 3) {
+          properties = [
+            { PropertyId: 8, PropertyValue: Tag?.TrueValues },
+            { PropertyId: 9, PropertyValue: Tag?.FalseText },
+            { PropertyId: 10, PropertyValue: Tag?.FalseValues },
+          ];
+        }
+  
+        return {
+          tagId: Tag?.TagId,
+          controlTypeId: Tag?.controlType?.value,
+          tagName: Tag?.TagName,
+          tagAddress: Tag?.TagAddress,
+          dataType: Tag?.DataType,
+          properties,
+        };
+      }),
     })),
   };
- 
+  
 
   const { postData, error: Saveerror, data: saveData } = useApiPost();
 
@@ -1189,40 +1200,23 @@ const EditRecipeTemplate = () => {
   };
   const SoureceStepValues = useSelector((state) => state.RMS.SoureceStepValues);
   const TemplateID =useSelector((state) => state.RMS.TemplateId);
+
+
   const { error: error, data: Templatedata } = UseApi(`Template/${TemplateID}`);
   const EditData = Templatedata?.ObjectResult;
-  console.log(JSON.stringify(EditData),"EditData");
+
+  console.log(JSON.stringify(EditData),"EditDataapi");
+
+
   useEffect(() => {
-    setValues({
-      TemplateName: SoureceStepValues.TemplateName,
-      Source: SoureceStepValues.Source,
-      equipments: SoureceStepValues.equipments,
-      Ccno: SoureceStepValues.Ccno,
-    });
-  }, [ActiveStep]);
-  useEffect(() => {
-   
+   console.log(EditData?.TemplateName,"EditData?.TemplateName");
     setValues((prevValues) => ({
       ...prevValues,
       TemplateName: EditData?.TemplateName,
       Source: EditData?.Source,
-      equipments: EditData?.EquipmentName,
-      Ccno: EditData?.ChangeControlNumber,
-      controlType: EditData?.TemplateProperties[0].ControlType,
-      UnitofMeasure: EditData?.TemplateProperties[0].UnitofMeasure,
-
-      Maximumvalue: EditData?.TemplateProperties[0].Maximumvalue,
-
-      MinimumValue: EditData?.TemplateProperties[0].MinimumValue,
-
-      DecimalPlaces: EditData?.TemplateProperties[0].DecimalPlaces,
-
-      DropText: EditData?.TemplateProperties[0].DropText,
-      DropValue: EditData?.TemplateProperties[0].DropValue,
-      TrueText: EditData?.TemplateProperties[0].TrueText,
-      TrueValues: EditData?.TemplateProperties[0].TrueValues,
-      FalseText: EditData?.TemplateProperties[0].FalseText,
-      FalseValues: EditData?.TemplateProperties[0].FalseValues,
+      equipments: EditData?.Equipment,
+      Ccno: EditData?.CCNumber,
+      
     }));
     const GroupingData = [
       {
@@ -1265,17 +1259,73 @@ const EditRecipeTemplate = () => {
   
     const GroupNames = { 1: "firstGroup1", 2: "secondGroup" };
     const GroupCount = 3;
-  
+    const EditGroupName =EditData?.TemplateDetails.flatMap((Tags)=>Tags.GroupName);
+    console.log(EditGroupName,"EditGroupName");
+    const Editselecteddata = EditData?.TemplateDetails.flatMap((Tags) =>
+      Tags.Tags.map((Tag, idx) => {
+        const baseObject = {
+          TagId: Tag.TagId,
+          TagName: Tag.TagName,
+          TagAddress: Tag.TagAddress,
+          DataType: Tag.DataType,
+          controlType: ControlOptions[Tag.ControlTypeId-1],
+          Status: 2,
+          id: Tag.TagId, // Adding the id property for DataGrid
+        };
+    
+        let conditionalProperties = {};
+    
+        if (Tag.ControlTypeId == 1) {
+          conditionalProperties = {
+            UnitofMeasure: Tag.Properties.find((Pro) => Pro.PropertyId === 8)?.PropertyValue,
+            DecimalPlaces: Tag.Properties.find((Pro) => Pro.PropertyId === 9)?.PropertyValue,
+            Maximumvalue: Tag.Properties.find((Pro) => Pro.PropertyId === 12)?.PropertyValue,
+            MinimumValue: Tag.Properties.find((Pro) => Pro.PropertyId === 11)?.PropertyValue,
+          };
+        } else if (Tag.ControlTypeId == 2) {
+          conditionalProperties = {
+            DropText: Tag.Properties.find((Pro) => Pro.PropertyId === 1)?.PropertyValue,
+            DropValue: Tag.Properties.find((Pro) => Pro.PropertyId === 2)?.PropertyValue,
+          };
+          
+        } else if (Tag.ControlTypeId == 3) {
+          conditionalProperties = {
+            TrueText: Tag.Properties.find((Pro) => Pro.PropertyId === 4)?.PropertyValue,
+            TrueValues: Tag.Properties.find((Pro) => Pro.PropertyId === 6)?.PropertyValue,
+            FalseText: Tag.Properties.find((Pro) => Pro.PropertyId === 5)?.PropertyValue,
+            FalseValues: Tag.Properties.find((Pro) => Pro.PropertyId === 7)?.PropertyValue,
+          };
+        
+        }
+    
+        return { ...baseObject, ...conditionalProperties };
+      })
+    );
+    
+    console.log(JSON.stringify(Editselecteddata),"Editselecteddata");
     // Dispatch actions
     dispatch(AddAddGroupCount(GroupCount));
     dispatch(AddGroupingRowData(GroupingData));
-    dispatch(AddGroupName(GroupNames));
-    dispatch(UpdateSelectedTags(EditData?.EditTemplate));
-    setSelectedTagsData(EditData?.EditTemplate);
-    setAddGroup(EditData?.tags.length);
-    setControlTypeValue(EditData?.TemplateProperties[0].ControlType.value);
-    console.log(values, "TemplateBodyvalues");
-  }, [TemplateId]);
+    EditGroupName?.forEach((name, index) => {
+      dispatch(AddGroupName(index, name));
+    });
+    dispatch(UpdateSelectedTags(Editselecteddata));
+    setSelectedTagsData(Editselecteddata);
+    // // setAddGroup(EditData?.tags.length);
+    // setControlTypeValue(EditData?.TemplateProperties[0]?.ControlType.value);
+    console.log(JSON.stringify(selectedTagsData), "TemplateBodyvaluesselectedTagsData");
+  }, [EditData ]);
+
+
+  useEffect(() => {
+    setValues({
+      TemplateName: SoureceStepValues.TemplateName,
+      Source: SoureceStepValues.Source,
+      equipments: SoureceStepValues.equipments,
+      Ccno: SoureceStepValues.Ccno,
+    });
+  }, [ActiveStep]);
+
   const CLoseModel = () => {
     setTouched({
       TemplateName: false,
@@ -1519,7 +1569,7 @@ const EditRecipeTemplate = () => {
 
             <div style={{ height: 400, width: "100%" }}>
               <DataGrid
-                rows={filteredRows}
+                rows={filteredRows ||[]}
                 columns={columns}
                 pageSize={5}
                 getRowId={getRowId}
@@ -1673,7 +1723,7 @@ const EditRecipeTemplate = () => {
                 </Box>
                 <div style={{ height: 350, width: "100%" }}>
                   <DataGrid
-                    rows={selectedTagsData}
+                    rows={selectedTagsData ||[]}
                     columns={Tagcolumns}
                     pageSize={5}
                     getRowId={getRowId}
@@ -1810,7 +1860,7 @@ const EditRecipeTemplate = () => {
                       <Box display="flex" gap="10px">
                         <div style={{ height: 350, width: TableWidth }}>
                           <DataGrid
-                            rows={selectedTagsData}
+                            rows={selectedTagsData ||[]}
                             columns={controlColumns}
                             pageSize={5}
                             getRowId={(row) => row.TagId} // Adjust this to your actual row id property
@@ -2376,7 +2426,7 @@ const EditRecipeTemplate = () => {
                       <Box display="flex" gap="10px">
                         <div style={{ height: 350, width: TableWidth }}>
                           <DataGrid
-                            rows={selectedTagsData}
+                            rows={selectedTagsData || []}
                             pageSize={5}
                             getRowId={getRowId}
                             onRowClick={handleRowClick}
@@ -2840,7 +2890,7 @@ const EditRecipeTemplate = () => {
                         marginTop="35px"
                       >
                         <DataGrid
-                          rows={selectedTagsData}
+                          rows={selectedTagsData || []}
                           pageSize={5}
                           getRowId={getRowId}
                           onRowClick={handleRowClick}
