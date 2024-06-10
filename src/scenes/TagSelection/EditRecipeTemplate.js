@@ -1220,46 +1220,8 @@ const EditRecipeTemplate = () => {
       equipments: EditData?.Equipment,
       Ccno: EditData?.CCNumber,
     }));
-    const GroupingData = [
-      {
-        TagId: 1,
-        TagName: "speed",
-        TagAddress: "001",
-        DataType: "Int",
-        controlType: { value: 1, label: "Numeric Input" },
-        UnitofMeasure: "speedonewe121234",
-        DecimalPlaces: 2,
-        Maximumvalue: "13",
-        MinimumValue: "12",
-        colors: "#70d8bd",
-        Status: 2,
-      },
-      {
-        TagId: 2,
-        TagName: "Current",
-        TagAddress: "002",
-        DataType: "Int",
-        colors: "#70d8bd",
-        controlType: { value: 2, label: "Integer DropDown" },
-        fields: [{ DropText: "spedd", Dropvalue: "12" }],
-        Status: 3,
-      },
-      {
-        TagId: 3,
-        TagName: "Other",
-        TagAddress: "003",
-        DataType: "Int",
-        colors: "#70d8bd",
-        controlType: { value: 3, label: "Boolean" },
-        TrueText: "pass",
-        TrueValues: "1",
-        FalseText: "fail",
-        FalseValues: "0",
-        Status: 4,
-      },
-    ];
+   
 
-    const GroupNames = { 1: "firstGroup1", 2: "secondGroup" };
     let groupCount = {};
     let GroupCount = 0;
     
@@ -1272,10 +1234,10 @@ const EditRecipeTemplate = () => {
       GroupCount = Object.keys(groupCount).length;
     }
     
-    console.log(GroupCount, "GroupCount");
+    console.log(GroupCount, "EditGroupName");
     
     const EditGroupName = EditData?.TemplateDetails.reduce((acc, item, idx) => {
-      acc[idx] = item.GroupName;
+      acc[idx+1] = item.GroupName;
       return acc;
     }, {});
     
@@ -1293,7 +1255,7 @@ const EditRecipeTemplate = () => {
           TagAddress: Tag.TagAddress,
           DataType: Tag.DataType,
           controlType: ControlOptions[Tag.ControlTypeId - 1],
-          Status: EditStatus,
+          Status: idx+2,
           id: Tag.TagId, // Adding the id property for DataGrid
           colors:"#70d8bd",
         };
@@ -1340,9 +1302,12 @@ const EditRecipeTemplate = () => {
     dispatch(AddAddGroupCount(GroupCount));
     dispatch(AddGroupingRowData(Editselecteddata));
   
-    EditData?.TemplateDetails.forEach((item, idx) => {
-      dispatch(AddGroupName({ index: idx+1, name: item.GroupName }));
-    });
+   
+    if (EditGroupName && typeof EditGroupName === 'object') {
+      Object.entries(EditGroupName).forEach(([index, name]) => {
+        dispatch(AddGroupName({ index, name }));
+      });
+    } 
     
    
     dispatch(UpdateSelectedTags(Editselecteddata));
@@ -1380,7 +1345,7 @@ const EditRecipeTemplate = () => {
 
   const SaveTemplate = () => {
     const endpoint =
-      "http://ec2-15-207-209-96.ap-south-1.compute.amazonaws.com:16700/api/Templates/SaveTemplate";
+      "http://ec2-15-207-209-96.ap-south-1.compute.amazonaws.com:16700/api/Template/Edit";
     const body = TemplateBody;
 
     axios
@@ -1507,7 +1472,7 @@ const EditRecipeTemplate = () => {
   const groupedArrays = GroupingRowData
   ? Object.entries(
       GroupingRowData.reduce((acc, row) => {
-        const statusKey = row.Status + 1;
+        const statusKey = row.Status ;
         if (!acc[statusKey]) {
           acc[statusKey] = [];
         }
@@ -1515,14 +1480,14 @@ const EditRecipeTemplate = () => {
         return acc;
       }, {})
     ).map(([status, rows], index) => ({
-      groupName: groupNames[status] || "Ungrouped",
+      groupName: groupNames[status-1] || "Ungrouped",
       rows,
     }))
   : [];
 
   const filterResults = (searchTerm) => {
     return groupedArrays.filter((group) => {
-      if (group.groupName.toLowerCase().includes(searchTerm.toLowerCase())) {
+      if (group?.groupName?.toLowerCase().includes(searchTerm.toLowerCase())) {
         return true;
       }
       return group.rows.some((row) => {

@@ -57,7 +57,8 @@ const RecipeManager1 = ({ handleStepClickone }) => {
     setStep("createRecipe");
   };
 
-  
+  const { error: error, data: Recipedata } = UseApi("Recipe/Recipes");
+  const RecipeRowData = Recipedata?.ObjectResult;
 
   const columns = [
     { field: "Status", headerName: "Status" },
@@ -235,7 +236,7 @@ const RecipeManager1 = ({ handleStepClickone }) => {
 
             <Box height="75vh">
               <DataGrid
-                rows={ rows ||[]}
+                rows={ RecipeRowData ||[]}
                 columns={columns}
                 slots={{ toolbar: GridToolbar }}
                 onRowSelectionModelChange={handleActions}

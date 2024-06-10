@@ -15,7 +15,14 @@ import DeatilView from "./DeatilView";
 const ReviewGrouping = ({ groupedArrays, isReadOnly, formik }) => {
   const dispatch = useDispatch();
  
-console.log(groupedArrays);
+
+
+  const GroupingRowData = useSelector((state) => state.RMS.GroupingRowData);
+  const groupNames = useSelector((state) => state.RMS.GroupNames);
+
+  console.log(JSON.stringify(GroupingRowData), "GroupingRowData");
+  console.log(JSON.stringify(groupNames), "GroupingRowData");
+console.log(JSON.stringify(groupedArrays),"groupedArrays");
   return (
     <Box>
       {groupedArrays.map((data, index) => (
