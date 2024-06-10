@@ -58,7 +58,6 @@ const RecipeManager1 = ({ handleStepClickone }) => {
   };
 
   
-  console.log(rows1,"rows1");
 
   const columns = [
     { field: "Status", headerName: "Status" },
@@ -160,32 +159,32 @@ const RecipeManager1 = ({ handleStepClickone }) => {
       ),
     },
   ];
-  // const rows = [
-  //   {
-  //     id: 1,
-  //     Status: "Draft",
-  //     RecipeName: "Ibuprofen",
-  //     Description: "Tablet",
-  //     ProductName: "PC001",
-  //     EquipmentName: "RMG",
-  //   },
-  //   {
-  //     id: 2,
-  //     Status: "In-Approval",
-  //     RecipeName: "Iphenac-P",
-  //     Description: "Tablet",
-  //     ProductName: "PC002",
-  //     EquipmentName: "BLENDER",
-  //   },
-  //   {
-  //     id: 3,
-  //     Status: "Approved",
-  //     RecipeName: "Paracetamol",
-  //     Description: "Tablet",
-  //     ProductName: "PC003",
-  //     EquipmentName: "FBD",
-  //   },
-  // ];
+  const rows = [
+    {
+      id: 1,
+      Status: "Draft",
+      RecipeName: "Ibuprofen",
+      Description: "Tablet",
+      ProductName: "PC001",
+      EquipmentName: "RMG",
+    },
+    {
+      id: 2,
+      Status: "In-Approval",
+      RecipeName: "Iphenac-P",
+      Description: "Tablet",
+      ProductName: "PC002",
+      EquipmentName: "BLENDER",
+    },
+    {
+      id: 3,
+      Status: "Approved",
+      RecipeName: "Paracetamol",
+      Description: "Tablet",
+      ProductName: "PC003",
+      EquipmentName: "FBD",
+    },
+  ];
   const ConfromArchive = () => {
     Swal.fire({
       title: "Do you want to Archive the Recipe?",
@@ -236,7 +235,7 @@ const RecipeManager1 = ({ handleStepClickone }) => {
 
             <Box height="75vh">
               <DataGrid
-                rows={ rows1 ||[]}
+                rows={ rows ||[]}
                 columns={columns}
                 slots={{ toolbar: GridToolbar }}
                 onRowSelectionModelChange={handleActions}
