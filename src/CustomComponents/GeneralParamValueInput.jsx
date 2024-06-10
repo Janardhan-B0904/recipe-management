@@ -13,11 +13,22 @@ const GeneralParamValueInput = ({ apiResponse, isReadOnly, formik }) => {
     }
   }, [apiResponse, dispatch]);
 
-  console.log(JSON.stringify(apiResponse), "apiResponse");
+  const transformApiResponse = (apiResponse) => {
+    return Object.keys(apiResponse).map((groupKey) => {
+      return {
+        GroupName: groupKey,
+        Tags: apiResponse[groupKey]
+      };
+    });
+  };
+
+  const transformedResponse = transformApiResponse(apiResponse);
+
+  console.log(JSON.stringify(transformedResponse), "transformedResponse");
 
   return (
     <Box className="ScrollContainer1">
-      {apiResponse?.Groups?.map((group, groupIndex) => (
+      {transformedResponse?.map((group, groupIndex) => (
         <div key={groupIndex}>
           <h5 style={{ color: "#70d8bd" }}>{group.GroupName}</h5>
           {group.Tags.map((tag, tagIndex) => (

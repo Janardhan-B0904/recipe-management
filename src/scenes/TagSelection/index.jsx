@@ -47,6 +47,7 @@ import GroupRowDrag from "./GroupRowDrag";
 import FormatListNumberedIcon from "@mui/icons-material/FormatListNumbered";
 import { Width } from "devextreme-react/cjs/chart";
 import ReviewGrouping from "./ReviewGrouping";
+import axios from "axios";
 const useStyles = makeStyles({
   completedIcon: {
     color: "green !important",
@@ -1019,10 +1020,10 @@ const TagSelection = () => {
   
         if (Tag?.controlType?.value === 1) {
           properties = [
-            { PropertyId: 1, PropertyValue: Tag?.UnitofMeasure },
-            { PropertyId: 2, PropertyValue: Tag?.DecimalPlaces },
-            { PropertyId: 3, PropertyValue: Tag?.MinimumValue },
-            { PropertyId: 4, PropertyValue: Tag?.Maximumvalue },
+            { PropertyId: 8, PropertyValue: Tag?.UnitofMeasure },
+            { PropertyId: 9, PropertyValue: Tag?.DecimalPlaces },
+            { PropertyId: 12, PropertyValue: Tag?.MinimumValue },
+            { PropertyId: 11, PropertyValue: Tag?.Maximumvalue },
           ];
         } else if (Tag?.controlType?.value === 2) {
           properties = Tag?.fields?.map((field, index) => [
@@ -1031,9 +1032,11 @@ const TagSelection = () => {
           ]).flat();
         } else if (Tag?.controlType?.value === 3) {
           properties = [
-            { PropertyId: 8, PropertyValue: Tag?.TrueValues },
-            { PropertyId: 9, PropertyValue: Tag?.FalseText },
-            { PropertyId: 10, PropertyValue: Tag?.FalseValues },
+            { PropertyId: 4, PropertyValue: Tag?.TrueText },
+            { PropertyId: 6, PropertyValue: Tag?.TrueValues },
+            { PropertyId: 5, PropertyValue: Tag?.FalseText },
+            { PropertyId: 7, PropertyValue: Tag?.FalseValues },
+           
           ];
         }
   
@@ -1092,23 +1095,43 @@ const TagSelection = () => {
   };
 
   const SaveTemplate = () => {
-    const endpoint = "Template/Create";
-    const body = TemplateBody;
-    postData(endpoint, body);
-    console.log(saveData, "Saveerror");
-    console.log(Saveerror, "Saveerror");
-    swal({
-      title: "Complete !",
-      text: "Template Created Sucessfully!",
-      icon: "success",
-      timer: 5000,
-      buttons: false,
+  const endpoint = "http://ec2-15-207-209-96.ap-south-1.compute.amazonaws.com:16700/api/Template/Create";
+  const body = TemplateBody;
+
+  axios.post(endpoint, body)
+    .then(response => {
+      console.log(response.data,"responseData"); 
+      swal({
+        title: "Complete!",
+        text: "Template Created Successfully!",
+        icon: "success",
+        timer: 5000,
+        buttons: false,
+      });
+      setTimeout(() => {
+        CLoseModel();
+        setActiveStep(0);
+        dispatch(ResetAddRecipeTemplate());
+      }, 5001);
+    })
+    .catch(error => {
+      console.error(error); // Log the error if needed
+      // Handle error actions here
+      swal({
+        title: "Error!",
+        text: "Failed to create template!",
+        icon: "error",
+        timer: 5000,
+        buttons: false,
+      });
     });
-    setTimeout(() => {
-      CLoseModel();
-      setActiveStep(0);
-      dispatch(ResetAddRecipeTemplate());
-    }, [5001]);
+
+
+    // setTimeout(() => {
+    //   CLoseModel();
+    //   setActiveStep(0);
+    //   dispatch(ResetAddRecipeTemplate());
+    // }, [5001]);
   };
   const TableWidth = PropertiesShow ? "70%" : "100%";
 

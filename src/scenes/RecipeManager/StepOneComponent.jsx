@@ -146,7 +146,7 @@ console.log(JSON.stringify(editRecipeManager),"editRecipeManager");
         ,
         RecipeName: editRecipeManager?.RecipeName,
         Description: editRecipeManager?.Description,
-        Template: editRecipeManager?.RecipeId
+        Template: editRecipeManager?.Template
         ,
         AMBR:editRecipeManager?.AMBR
         ,
@@ -305,7 +305,7 @@ console.log(JSON.stringify(editRecipeManager),"editRecipeManager");
         </Box>
 
         <Box margin="20px">
-          {formik.values.isRecipeVisible && <GeneralParamValueInput apiResponse={ApiResponseData} />}
+          {formik.values.isRecipeVisible && <GeneralParamValueInput apiResponse={apiResponse} />}
         </Box>
 
         <Box alignItems="baseline" gap={10}>

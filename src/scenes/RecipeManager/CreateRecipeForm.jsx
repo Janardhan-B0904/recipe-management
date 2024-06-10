@@ -32,8 +32,16 @@ const CreateRecipeForm = ({ setStep }) => {
     CCNumber: "",
   };
 
-
-  const { values, handleBlur, handleChange, handleSubmit, errors, setFieldValue, isValidating, setSubmitting } = useFormik({
+  const {
+    values,
+    handleBlur,
+    handleChange,
+    handleSubmit,
+    errors,
+    setFieldValue,
+    isValidating,
+    setSubmitting,
+  } = useFormik({
     initialValues: initialValues,
     validationSchema: RecipeManagerValidationSchema,
     onSubmit: (values) => {
@@ -59,7 +67,7 @@ const CreateRecipeForm = ({ setStep }) => {
     },
   });
   const dispatch = useDispatch();
-console.log(JSON.stringify(values),"values");
+  console.log(JSON.stringify(values), "values");
   const { recipeError, recipeData } = useApiPost("/Recipes/Save", values);
   const handleNextClick = () => {
     //handleSubmit();
@@ -84,8 +92,8 @@ console.log(JSON.stringify(values),"values");
 
   const handleExitCreate = () => {
     setStep("main");
-    dispatch(ResetAddRecipeManger())
-  }
+    dispatch(ResetAddRecipeManger());
+  };
 
   //Api calls
   // Equipment
@@ -95,11 +103,15 @@ console.log(JSON.stringify(values),"values");
     label: item.EquipmentName,
   }));
   // Product
-  const equipmentId = useSelector((state) => state.RMS.RecipeManager.equipment.value);
-  const { error: ProductError, data: ProductData } = UseApi("Products", { equipmentId });
-  console.log(ProductData, "Product data")
-  console.log(equipmentId, "EquipmentId")
-  console.log("Equipment", equipmentId)
+  const equipmentId = useSelector(
+    (state) => state.RMS.RecipeManager.equipment.value
+  );
+  const { error: ProductError, data: ProductData } = UseApi("Products", {
+    equipmentId,
+  });
+  console.log(ProductData, "Product data");
+  console.log(equipmentId, "EquipmentId");
+  console.log("Equipment", equipmentId);
   useEffect(() => {
     if (ProductData) {
       setProductData(ProductData);
@@ -107,62 +119,72 @@ console.log(JSON.stringify(values),"values");
   }, [ProductData]);
   const RecipeId = useSelector((state) => state.RMS.RecipeID);
   const { postData, error: Saveerror, data: saveData } = useApiPost();
-
+  const StepOneCreation = useSelector((state) => state.RMS.CreateSetone);
   const TemplateBody = {
-  
-      recipeId: RecipeId,
-      recipeName: "string",
-      description: "string",
-      recipeTemplateId: 0,
-      productId: 0,
-      equipmentId: 0,
-      ambrId: 0,
-      ccNumber: "string",
-      userId: 0,
-      tags: [
-        {
-          tagId: 0,
-          value: "string"
-        }
-      ]
+    recipeId: RecipeId,
+    userId: 0,
+    recipeName: StepOneCreation?.RecipeName,
+    description: StepOneCreation?.Description,
+    recipeTemplateId: StepOneCreation?.Template?.value,
+   
+    equipmentId: StepOneCreation?.Equipment?.value,
+    productId: StepOneCreation?.Product?.value,
+   
+    ambrId: StepOneCreation?.AMBR?.value,
+    ccNumber: StepOneCreation?.CCNumber,
+    tags: [
+      {
+        tagId: 0,
+        value: "string",
+      },
+    ],
+  };
+
+  const handleSaveRecipe = async () => {
+    handleSubmit();
+    try {
+      const response = await axios.post(
+        "http://ec2-15-207-209-96.ap-south-1.compute.amazonaws.com:16700/api/Recipe/Save",
+        TemplateBody
+      );
+
+      const EditData = response.data;
+      console.log(response.data, "approveData");
+
+      if (EditData.StatusCode === 1) {
+        swal({
+          title: "Complete!",
+          text: "Recipe Saved Successfully!",
+          icon: "success",
+          timer: 5000,
+          buttons: false,
+        });
+        handleExitCreate();
+        
+      } else {
+        swal({
+          title: "Error!",
+          text: "An error occurred in Recipe Saved.",
+          icon: "error",
+          timer: 5000,
+          buttons: false,
+        });
       }
+    } catch (error) {
+      console.error("Error saving recipe:", error);
+      swal({
+        title: "Error!",
+        text: "An error occurred in Recipe Saved.",
+        icon: "error",
+        timer: 5000,
+        buttons: false,
+      });
+    }
 
- 
-      const handleSaveRecipe = () => {
-        handleSubmit();
-        const response =  axios.post(
-          "http://ec2-15-207-209-96.ap-south-1.compute.amazonaws.com:16700/api/Recipe/Save"
-         
-        );
-    
-        const EditData = response.data;
-        console.log(response.data, "approveData");
-    
-        if (EditData.StatusCode === 1) {
-          swal({
-            title: "Complete!",
-            text: "Recipe Saved Successfully!",
-            icon: "success",
-            timer: 5000,
-            buttons: false,
-          });
-        } else {
-          swal({
-            title: "Error!",
-            text: "An error occurred in Recipe Saved .",
-            icon: "error",
-            timer: 5000,
-            buttons: false,
-          });
-        }
-        setTimeout(() => {
-          
-          handleBackClick();
-        }, [5001]);
-      };
-    
-
- 
+    setTimeout(() => {
+      handleBackClick();
+    }, 5001);
+  };
 
   const apiResponse = {
     "Group 1": [
@@ -177,8 +199,8 @@ console.log(JSON.stringify(values),"values");
           Description: "Measure speed",
           UnitofMeasure: "RPM",
           Minimumvalue: "100",
-          Maximumvalue: "1000"
-        }
+          Maximumvalue: "1000",
+        },
       },
       {
         TagName: "Temperature",
@@ -191,9 +213,9 @@ console.log(JSON.stringify(values),"values");
           Description: "Measure temperature",
           UnitofMeasure: "°C",
           Minimumvalue: "0",
-          Maximumvalue: "1000"
-        }
-      }
+          Maximumvalue: "1000",
+        },
+      },
     ],
     "Group 2": [
       {
@@ -207,8 +229,8 @@ console.log(JSON.stringify(values),"values");
           Description: "Measure pressure",
           UnitofMeasure: "psi",
           Minimumvalue: "0",
-          Maximumvalue: "50"
-        }
+          Maximumvalue: "50",
+        },
       },
       {
         TagName: "Flow",
@@ -221,29 +243,24 @@ console.log(JSON.stringify(values),"values");
           Description: "Measure flow rate",
           UnitofMeasure: "L/min",
           Minimumvalue: "0",
-          Maximumvalue: "10"
-        }
-      }
-    ]
+          Maximumvalue: "10",
+        },
+      },
+    ],
   };
-
-
   return (
     <>
       {stepOne ? (
         <StepOneComponent
-         
           apiResponse={apiResponse}
-          
           handleExitCreate={handleExitCreate}
           // handleSubmit={handleSubmit}
           handleNextClick={handleNextClick}
         />
       ) : stepTwo ? (
         <StepTwoComponent
-          
           apiResponse={apiResponse}
-         
+          StepOneCreation={StepOneCreation}
           handleBackClick={handleBackClick}
           handleSaveRecipe={handleSaveRecipe}
         />

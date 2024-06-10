@@ -38,8 +38,15 @@ const EditRecipeForm = ({ setStep, recipeId }) => {
     AMBR: { value: "AMBR1", label: "AMBR 1" },
     Template: { value: "Template2", label: "Template 2" },
     CCNumber: "CC-123",
-  }
-  const { values, handleBlur, handleChange, handleSubmit, errors, setFieldValue } = useFormik({
+  };
+  const {
+    values,
+    handleBlur,
+    handleChange,
+    handleSubmit,
+    errors,
+    setFieldValue,
+  } = useFormik({
     initialValues: formValues,
     validationSchema: RecipeManagerValidationSchema,
     onSubmit: (values) => {
@@ -64,11 +71,11 @@ const EditRecipeForm = ({ setStep, recipeId }) => {
     },
   });
   const dispatch = useDispatch();
-  const RecipeId =  useSelector((state) => state.RMS.RecipeID);
-  const {error: recipeError,data: recipeData } = UseApi(`Recipe/${RecipeId}`);
+  const RecipeId = useSelector((state) => state.RMS.RecipeID);
+  const { error: recipeError, data: recipeData } = UseApi(`Recipe/${RecipeId}`);
   const RecipeRowData = recipeData?.ObjectResult;
 
-  console.log(RecipeRowData,"RecipeRowData");
+  console.log(RecipeRowData, "RecipeRowData");
   const handleNextClick = () => {
     setStepOne(false);
     setStepTwo(true);
@@ -83,88 +90,154 @@ const EditRecipeForm = ({ setStep, recipeId }) => {
 
   const handleExitEdit = () => {
     setStep("main");
-  }
+  };
+  const apiResponse = {
+    "Group 1": [
+      {
+        TagName: "Speed",
+        TagAddress: "T001",
+        type: "dropdown",
+        name: "BlenderSpeed",
+        options: ["Low", "Medium", "High"],
+        ParamValue: "Medium",
+        values: {
+          Description: "Measure speed",
+          UnitofMeasure: "RPM",
+          Minimumvalue: "100",
+          Maximumvalue: "1000",
+        },
+      },
+      {
+        TagName: "Temperature",
+        TagAddress: "T002",
+        type: "text",
+        name: "TemperatureControl",
+        options: "",
+        ParamValue: "450",
+        values: {
+          Description: "Measure temperature",
+          UnitofMeasure: "°C",
+          Minimumvalue: "0",
+          Maximumvalue: "1000",
+        },
+      },
+    ],
+    "Group 2": [
+      {
+        TagName: "Pressure",
+        TagAddress: "T003",
+        type: "text",
+        name: "PressureSensor",
+        options: "",
+        ParamValue: "25",
+        values: {
+          Description: "Measure pressure",
+          UnitofMeasure: "psi",
+          Minimumvalue: "0",
+          Maximumvalue: "50",
+        },
+      },
+      {
+        TagName: "Flow",
+        TagAddress: "T004",
+        type: "dropdown",
+        name: "FlowRate",
+        options: ["Low", "Medium", "High"],
+        ParamValue: "5",
+        values: {
+          Description: "Measure flow rate",
+          UnitofMeasure: "L/min",
+          Minimumvalue: "0",
+          Maximumvalue: "10",
+        },
+      },
+    ],
+  };
 
   //Api calls
   // Equipment
   const { error: EquipmentError, data: RecipeData } = UseApi("Equipments");
   const EditRecipeData = RecipeData?.ObjectResult;
-  
- 
-
-  
 
   const { postData, error: Saveerror, data: saveData } = useApiPost();
-const EditResponse=saveData;
-console.log(EditResponse,"EditResponse");
+  const EditResponse = saveData;
+  console.log(EditResponse, "EditResponse");
+  const StepOneCreation = useSelector((state) => state.RMS.CreateSetone);
   const TemplateBody = {
-  
-      recipeId: RecipeId,
-      recipeName: "string",
-      description: "string",
-      recipeTemplateId: 0,
-      productId: 0,
-      equipmentId: 0,
-      ambrId: 0,
-      ccNumber: "string",
-      userId: 0,
-      tags: [
-        {
-          tagId: 0,
-          value: "string"
-        }
-      ]
+    recipeId: RecipeId,
+    userId: 0,
+    recipeName: StepOneCreation?.RecipeName,
+    description: StepOneCreation?.Description,
+    recipeTemplateId: StepOneCreation?.Template?.value,
+   
+    equipmentId: StepOneCreation?.Equipment?.value,
+    productId: StepOneCreation?.Product,
+   
+    ambrId: StepOneCreation?.AMBR?.value,
+    ccNumber: StepOneCreation?.CCNumber,
+    tags: [
+      {
+        tagId: 0,
+        value: "string",
+      },
+    ],
+  };
+
+  const handleSaveRecipe = async () => {
+    handleSubmit();
+    try {
+      const response = await axios.post(
+        "http://ec2-15-207-209-96.ap-south-1.compute.amazonaws.com:16700/api/Recipe/Edit",
+        TemplateBody
+      );
+
+      const EditData = response.data;
+      console.log(response.data, "approveData");
+
+      if (EditData.StatusCode === 1) {
+        swal({
+          title: "Complete!",
+          text: "Recipe Saved Successfully!",
+          icon: "success",
+          timer: 5000,
+          buttons: false,
+        });
+      } else {
+        swal({
+          title: "Error!",
+          text: "An error occurred in Recipe Saved.",
+          icon: "error",
+          timer: 5000,
+          buttons: false,
+        });
       }
+    } catch (error) {
+      console.error("Error saving recipe:", error);
+      swal({
+        title: "Error!",
+        text: "An error occurred in Recipe Saved.",
+        icon: "error",
+        timer: 5000,
+        buttons: false,
+      });
+    }
 
- 
-      const handleSaveRecipe = () => {
-        handleSubmit();
-        const response =  axios.post(
-          "http://ec2-15-207-209-96.ap-south-1.compute.amazonaws.com:16700/api/Recipe/Edit"
-         
-        );
-    
-        const EditData = response.data;
-        console.log(EditData, "approveData");
-    
-        if (EditData.StatusCode === 1) {
-          swal({
-            title: "Complete!",
-            text: "Recipe Edited Successfully!",
-            icon: "success",
-            timer: 5000,
-            buttons: false,
-          });
-        } else {
-          swal({
-            title: "Error!",
-            text: "An error occurred in Recipe Edited .",
-            icon: "error",
-            timer: 5000,
-            buttons: false,
-          });
-        }
-        setTimeout(() => {
-          
-          handleBackClick();
-        }, [5001]);
-      };
-    
-     
- 
-
- 
+    setTimeout(() => {
+      handleBackClick();
+    }, 5001);
+  };
 
   return (
     <>
       {stepOne ? (
         <StepOneComponent
+        apiResponse={apiResponse}
           // apiResponse={RecipeRowData}
           handleExitCreate={handleExitEdit}
           // editRecipeData={RecipeRowData}
           // handleSubmit={handleSubmit}
           handleNextClick={handleNextClick}
-          editRecipeManager ={RecipeRowData}
+          editRecipeManager={RecipeRowData}
           edit={true}
         />
       ) : stepTwo ? (

@@ -57,8 +57,7 @@ const RecipeManager1 = ({ handleStepClickone }) => {
     setStep("createRecipe");
   };
 
-  const { error: error, data: Templatedata } = UseApi("Recipe/Recipes");
-  const rows1 = Templatedata?.ObjectResult;
+  
   console.log(rows1,"rows1");
 
   const columns = [
