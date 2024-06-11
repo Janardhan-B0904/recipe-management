@@ -3,18 +3,30 @@ import { Box } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 
 const GeneralDataGrid = ({ apiResponse }) => {
+  const { ObjectResult } = apiResponse;
+  const groupsArray = ObjectResult.Groups.map(group => ({
+    GroupName: group.GroupName,
+    Tags: group.Tags
+  }));
+
   return (
     <Box className="ScrollContainer2">
-      {Object.entries(apiResponse).map(([group, data]) => (
-        <div key={group}>
-          <h5 style={{ color: "#70d8bd" }}>{group}</h5>
+      {console.log(groupsArray,"Grps mock")}
+      {groupsArray.map((group, groupIndex) => (
+        <div key={groupIndex}>
+          <h5 style={{ color: "#70d8bd" }}>{group.GroupName}</h5>
           <div style={{ height: 300, width: "100%" }}>
             <DataGrid
-              rows={data}
+              rows={group.Tags.map((tag, tagIndex) => ({
+                id: tagIndex,
+                parameter: tag.TagName,
+                value: tag.ParamValue,
+                liveValue: tag.LiveValue,
+                status: tag.Status,
+              }))}
               columns={[
                 { field: 'parameter', headerName: 'Parameter Name', flex: 1 },
                 { field: 'value', headerName: 'Parameter Value', flex: 1 },
-                { field: 'unit', headerName: 'Unit Of Measure', flex: 1 },
                 { field: 'liveValue', headerName: 'Live Value', flex: 1 },
                 { field: 'status', headerName: 'Write Status', flex: 1 },
               ]}

@@ -169,7 +169,12 @@ const RecipeSlice = createSlice({
     },
 
     UpdateRecipe: (state, action) => {
-      state.RecipeTest.recipe = action.payload;
+      const { target, payload } = action;
+      if (target === "RecipeLoad") {
+        state.RecipeLoad.recipe = payload;
+      } else if (target === "RecipeTest") {
+        state.RecipeTest.recipe = payload;
+      }
     },
     UpdateValidationCount: (state, action) => {
       state.ValidationCount = action.payload;
@@ -177,6 +182,15 @@ const RecipeSlice = createSlice({
     
     ResetRecipeTest: (state) => {
       state.RecipeTest = {
+        equipment: "",
+        product: "",
+        batchNumber: "",
+        lotNumber: "",
+        recipe: "",
+      };
+    },
+    ResetRecipeLoad: (state) => {
+      state.RecipeLoad = {
         equipment: "",
         product: "",
         batchNumber: "",
@@ -243,6 +257,7 @@ export const {
   UpdateAMBR,
   UpdateValidationCount,
   ResetRecipeTest,
+  ResetRecipeLoad,
   ResetAddRecipeTemplate,
   AddAddGroupCount,
   AddReviewData,
