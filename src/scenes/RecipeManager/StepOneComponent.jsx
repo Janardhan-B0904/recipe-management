@@ -170,6 +170,9 @@ console.log(JSON.stringify(editRecipeManager),"editRecipeManager");
   const ApiRecipeData = useSelector((state) => state.RMS.RecipeManagerRowData);
   const ApiResponseData = Object.keys(StepOneCreation).length === 0 ? editRecipeManager : ApiRecipeData;
 
+  const { error: Templateerror, data: TemplateRowData } = UseApi(`Template/${formik?.values?.Template?.value}`);
+  const ApiResponse = TemplateRowData?.ObjectResult;
+
   return (
     <Form onSubmit={formik.handleSubmit}>
       <Box className="ScrollContainer">

@@ -21,8 +21,10 @@ import BootstrapTooltip from "../../CustomComponents/BootstrapTooltip";
 import UseApi from "../../CustomComponents/UseApi";
 import EditRecipeForm from "./EditRecipeForm";
 import Swal from "sweetalert2";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { AddRecipeID } from "../../Features/RecipeSlice";
+import swal from "sweetalert";
+import axios from "axios";
 
 const useStyles = makeStyles({
   completedIcon: {
@@ -37,6 +39,7 @@ const RecipeManager1 = ({ handleStepClickone }) => {
   const [reviewHistory, setReviewHistory] = useState(false);
   const [archiveRecipe, setArchiveRecipe] = useState(null);
   const [editRecipe, setEditRecipe] = useState(false);
+  const [RowData,setRowData]=useState(null)
   const dispatch = useDispatch();
 
   const handleActions = (selection) => {
@@ -142,6 +145,8 @@ const RecipeManager1 = ({ handleStepClickone }) => {
                         onClick={() => {
                           setArchiveRecipe({ RecipeId: params.row.RecipeId });
                           ConfromArchive();
+                          setRowData(params.row)
+                          dispatch(AddRecipeID(params.row.RecipeId));
                           dispatch(AddRecipeID(params.row.RecipeId));
                         }}
                       >
@@ -160,6 +165,9 @@ const RecipeManager1 = ({ handleStepClickone }) => {
       ),
     },
   ];
+
+
+  console.log(RowData,"RowData");
   const rows = [
     {
       id: 1,
@@ -186,6 +194,8 @@ const RecipeManager1 = ({ handleStepClickone }) => {
       EquipmentName: "FBD",
     },
   ];
+  const RecipeId = useSelector((state) => state.RMS.RecipeID);
+
   const ConfromArchive = () => {
     Swal.fire({
       title: "Do you want to Archive the Recipe?",
@@ -194,9 +204,38 @@ const RecipeManager1 = ({ handleStepClickone }) => {
       denyButtonText: "No",
     }).then((result) => {
       if (result.isConfirmed) {
-        setStep("main");
-      } else if (result.isDenied) {
-        setStep("main");
+        const endpoint =
+        `http://ec2-15-207-209-96.ap-south-1.compute.amazonaws.com:16700/api/Recipe/Archive?recipeId=${RecipeId}&userId=0`;
+     
+  
+      axios
+        .put(endpoint)
+        .then((response) => {
+          console.log(response.data);
+          swal({
+            title: "Complete!",
+            text: "Recipe Rrchived Successfully!",
+            icon: "success",
+            timer: 5000,
+            buttons: false,
+          });
+          setTimeout(() => {
+            setStep("main");
+          }, 5000);
+        })
+        .catch((error) => {
+          console.error(error); // Log the error if needed
+          // Handle error actions here
+          swal({
+            title: "Error!",
+            text: "Failed to Archive the Recipe!",
+            icon: "error",
+            timer: 5000,
+            buttons: false,
+          });
+          setStep("main");
+        });
+       
       }
     });
   };

@@ -1247,55 +1247,56 @@ const EditRecipeTemplate = () => {
 
     const EditStatus = EditData?.TemplateDetails.reduce((acc, item, idx) =>idx+1);
 
-    const Editselecteddata = EditData?.TemplateDetails.flatMap((Tags) =>
+    const Editselecteddata = EditData?.TemplateDetails?.flatMap((Tags) =>
       Tags.Tags.map((Tag, idx) => {
         const baseObject = {
           TagId: Tag.TagId,
           TagName: Tag.TagName,
           TagAddress: Tag.TagAddress,
           DataType: Tag.DataType,
-          controlType: ControlOptions[Tag.ControlTypeId - 1],
-          Status: idx+2,
+          controlType: ControlOptions[Tag?.ControlTypeId - 1],
+          Status: idx + 2,
           id: Tag.TagId, // Adding the id property for DataGrid
-          colors:"#70d8bd",
+          colors: "#70d8bd",
         };
-
+    
         let conditionalProperties = {};
-
-        if (Tag.ControlTypeId == 1) {
+    
+        if (Tag?.ControlTypeId == 1) {
           conditionalProperties = {
-            UnitofMeasure: Tag.Properties.find((Pro) => Pro.PropertyId === 8)
-              ?.PropertyValue,
-            DecimalPlaces: Tag.Properties.find((Pro) => Pro.PropertyId === 9)
-              ?.PropertyValue,
-            Maximumvalue: Tag.Properties.find((Pro) => Pro.PropertyId === 12)
-              ?.PropertyValue,
-            MinimumValue: Tag.Properties.find((Pro) => Pro.PropertyId === 11)
-              ?.PropertyValue,
+            UnitofMeasure: Tag.Properties.find((Pro) => Pro.PropertyId === 8)?.PropertyValue,
+            DecimalPlaces: Tag.Properties.find((Pro) => Pro.PropertyId === 9)?.PropertyValue,
+            Maximumvalue: Tag.Properties.find((Pro) => Pro.PropertyId === 12)?.PropertyValue,
+            MinimumValue: Tag.Properties.find((Pro) => Pro.PropertyId === 11)?.PropertyValue,
           };
-        } else if (Tag.ControlTypeId == 2) {
+        } else if (Tag?.ControlTypeId === 2) {
+          const fields = Tag.Properties.map((Pro) => ({
+            DropText: Pro.PropertyId === 1 ? Pro.PropertyValue : "",
+            Dropvalue: Pro.PropertyId === 2 ? Pro.PropertyValue : "",
+          })).filter((field) => field.DropText || field.DropValue);
+    
+          console.log(fields, "Fields");
+    
+          // Update fields state if ControlTypeId is 2
+          setFields(fields);
+    
           conditionalProperties = {
-            DropText: Tag.Properties.find((Pro) => Pro.PropertyId === 1)
-              ?.PropertyValue,
-            DropValue: Tag.Properties.find((Pro) => Pro.PropertyId === 2)
-              ?.PropertyValue,
+            fields,
           };
-        } else if (Tag.ControlTypeId == 3) {
+        } else if (Tag?.ControlTypeId == 3) {
           conditionalProperties = {
-            TrueText: Tag.Properties.find((Pro) => Pro.PropertyId === 4)
-              ?.PropertyValue,
-            TrueValues: Tag.Properties.find((Pro) => Pro.PropertyId === 6)
-              ?.PropertyValue,
-            FalseText: Tag.Properties.find((Pro) => Pro.PropertyId === 5)
-              ?.PropertyValue,
-            FalseValues: Tag.Properties.find((Pro) => Pro.PropertyId === 7)
-              ?.PropertyValue,
+            TrueText: Tag.Properties.find((Pro) => Pro.PropertyId === 4)?.PropertyValue,
+            TrueValues: Tag.Properties.find((Pro) => Pro.PropertyId === 6)?.PropertyValue,
+            FalseText: Tag.Properties.find((Pro) => Pro.PropertyId === 5)?.PropertyValue,
+            FalseValues: Tag.Properties.find((Pro) => Pro.PropertyId === 7)?.PropertyValue,
           };
         }
-
+    
         return { ...baseObject, ...conditionalProperties };
       })
     );
+    
+    
 
     console.log(JSON.stringify(Editselecteddata), "Editselecteddata");
     // Dispatch actions
