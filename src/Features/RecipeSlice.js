@@ -87,6 +87,7 @@ const RecipeSlice = createSlice({
     AddRecipeManagerRowData: (state, action) => {
       state.RecipeManagerRowData = action.payload;
     },
+
     AddRecipeManagerparamValue: (state, action) => {
       state.RecipeManagerparamValue = action.payload;
     },
@@ -211,6 +212,9 @@ const RecipeSlice = createSlice({
       state.CreateSetone = initialState.CreateSetone;
       state.RecipeManagerRowData = initialState.RecipeManagerRowData;
     },
+    ResetRecipeManagerRowData:(state)=>{
+      state.RecipeManagerRowData = initialState.RecipeManagerRowData;
+    }
   },
    
 
@@ -250,7 +254,8 @@ export const {
     AddGroupName,
     AddSoureceStepValues,
     ResetAddRecipeManger,
-    DeleteProperty
+    DeleteProperty,
+    ResetRecipeManagerRowData
 } = RecipeSlice.actions;
 
   

@@ -118,6 +118,8 @@ const CreateRecipeForm = ({ setStep }) => {
     }
   }, [ProductData]);
   const RecipeId = useSelector((state) => state.RMS.RecipeID);
+  const ApiRecipeData = useSelector((state) => state.RMS.RecipeManagerRowData);
+  console.log(ApiRecipeData,"ApiRecipeData");
   const { postData, error: Saveerror, data: saveData } = useApiPost();
   const StepOneCreation = useSelector((state) => state.RMS.CreateSetone);
   const TemplateBody = {

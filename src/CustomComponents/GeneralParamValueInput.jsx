@@ -6,6 +6,7 @@ import { AddRecipeManagerRowData } from '../Features/RecipeSlice';
 
 const GeneralParamValueInput = ({ apiResponse, isReadOnly, formik }) => {
   const dispatch = useDispatch();
+  console.log(apiResponse,"apiResponse1235");
 
   useEffect(() => {
     if (apiResponse) {
@@ -14,6 +15,11 @@ const GeneralParamValueInput = ({ apiResponse, isReadOnly, formik }) => {
   }, [apiResponse, dispatch]);
 
   const transformApiResponse = (apiResponse) => {
+    if (!apiResponse || typeof apiResponse !== 'object') {
+      console.error('Invalid apiResponse:', apiResponse);
+      return [];
+    }
+    
     return Object.keys(apiResponse).map((groupKey) => {
       return {
         GroupName: groupKey,
@@ -21,8 +27,9 @@ const GeneralParamValueInput = ({ apiResponse, isReadOnly, formik }) => {
       };
     });
   };
-
+  
   const transformedResponse = transformApiResponse(apiResponse);
+  
 
   console.log(JSON.stringify(transformedResponse), "transformedResponse");
 

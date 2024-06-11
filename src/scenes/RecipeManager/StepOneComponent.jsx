@@ -6,7 +6,7 @@ import { useFormik } from "formik";
 import useApiPut from "../../CustomComponents/UseApiPut";
 import UseApi from "../../CustomComponents/UseApi";
 import { useDispatch, useSelector } from "react-redux";
-import { AddCreateSetone, AddReviewData } from "../../Features/RecipeSlice";
+import { AddCreateSetone, AddReviewData, ResetRecipeManagerRowData } from "../../Features/RecipeSlice";
 import { RecipeManagerValidationSchema } from "./RecipeManagerValidationSchema";
 import GeneralParamValueInput from "../../CustomComponents/GeneralParamValueInput";
 
@@ -168,11 +168,11 @@ console.log(JSON.stringify(editRecipeManager),"editRecipeManager");
   }, [StepOneCreation, editRecipeManager]);
 
   const ApiRecipeData = useSelector((state) => state.RMS.RecipeManagerRowData);
-  const ApiResponseData = Object.keys(StepOneCreation).length === 0 ? editRecipeManager : ApiRecipeData;
+  
 
-  const { error: Templateerror, data: TemplateRowData } = UseApi(`Template/${formik?.values?.Template?.value}`);
+  const { error: Templateerror, data: TemplateRowData } = UseApi(`Recipe/GetTemplateForRecipe/${formik?.values?.Template?.value}`);
   const ApiResponse = TemplateRowData?.ObjectResult;
-
+  const ApiResponseData = Object.keys(StepOneCreation).length === 0 ? ApiResponse : ApiRecipeData;
   return (
     <Form onSubmit={formik.handleSubmit}>
       <Box className="ScrollContainer">
@@ -259,6 +259,7 @@ console.log(JSON.stringify(editRecipeManager),"editRecipeManager");
               onChange={(selectedOption) => {
                 formik.setFieldValue("Template", selectedOption);
                 formik.setFieldValue("isRecipeVisible", true);
+                dispatch(ResetRecipeManagerRowData())
               }}
               onBlur={() => formik.setFieldTouched("Template", true)}
               placeholder="Select Template"
@@ -308,7 +309,7 @@ console.log(JSON.stringify(editRecipeManager),"editRecipeManager");
         </Box>
 
         <Box margin="20px">
-          {formik.values.isRecipeVisible && <GeneralParamValueInput apiResponse={apiResponse} />}
+          {formik.values.isRecipeVisible && <GeneralParamValueInput apiResponse={ApiResponseData} />}
         </Box>
 
         <Box alignItems="baseline" gap={10}>

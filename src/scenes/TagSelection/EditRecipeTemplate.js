@@ -1146,6 +1146,7 @@ const EditRecipeTemplate = () => {
     equipmentId: values?.equipments?.value,
     ccNumber: values?.Ccno,
     templateDetails: SaveGroupfilteredData?.map((group, idx) => ({
+      groupId: idx + 1,
       groupName: group.groupName,
       tags: group.rows.map((Tag) => {
         let properties = [];
@@ -1273,9 +1274,9 @@ const EditRecipeTemplate = () => {
           const fields = Tag.Properties.map((Pro) => ({
             DropText: Pro.PropertyId === 1 ? Pro.PropertyValue : "",
             Dropvalue: Pro.PropertyId === 2 ? Pro.PropertyValue : "",
-          })).filter((field) => field.DropText || field.DropValue);
+          })).filter((field) => field.DropText || field.Dropvalue);
     
-          console.log(fields, "Fields");
+          console.log(fields, "Fields12345");
     
           // Update fields state if ControlTypeId is 2
           setFields(fields);

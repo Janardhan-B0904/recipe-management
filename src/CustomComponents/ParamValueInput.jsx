@@ -5,7 +5,7 @@ import { useDispatch, useSelector } from "react-redux";
 import DynamicParamValue from "./DynamicParamValue";
 
 function ParamValueInput({ BgColor, data, isReadOnly,formik }) {
-  console.log(data);
+  console.log(data,"datta1234");
 
   return (
     <Box
@@ -14,7 +14,11 @@ function ParamValueInput({ BgColor, data, isReadOnly,formik }) {
       padding="20px"
       borderRadius="15px"
     >
-      <Box display="flex" alignItems="baseline" gap={5} marginLeft="2%">
+      <Box  display="grid"
+        gridTemplateColumns="repeat(3, 1fr)"
+        alignItems="baseline"
+        gap={5}
+        marginLeft="2%">
         <Form.Group as={Row} controlId="TagName">
           <Form.Label className="lblHdrclass required">Tag Name</Form.Label>
 
@@ -41,46 +45,224 @@ function ParamValueInput({ BgColor, data, isReadOnly,formik }) {
           />
         </Form.Group>
         <DynamicParamValue data={data} isReadOnly={isReadOnly} />
+
       </Box>
 
-      <Box display="flex" alignItems="baseline" gap={5} marginLeft="2%">
-        <Form.Group as={Row} controlId="Description">
-          <Form.Label className="lblHdrclass required">Description</Form.Label>
+      <Box  
+      
+        >
+         {data?.ControlTypeName && (
+        <>
+          {data?.ControlTypeName === "Numerical Input" ? (
+            <Box
+              display="grid"
+              gridTemplateColumns="repeat(4, 1fr)"
+              gap={5}
+              marginLeft="1%"
+            >
+            
+              <Form.Group as={Row}>
+                <Form.Label className="lblHdrclass required">
+                  Unit of Measure
+                </Form.Label>
+                <Form.Control
+                  style={{ marginLeft: "10px" }}
+                  type="text"
+                  name="UnitofMeasure"
+                  placeholder="Enter Unit of Measure"
+                  value={data?.Properties["Unit of Measure"]}
+                  autoComplete="off"
+                 
+                  maxLength={30}
+                   readOnly
+                />
+               
+              </Form.Group>
+              <Form.Group as={Row}>
+                <Form.Label className="lblHdrclass required">
+                  Number of Decimal Places
+                </Form.Label>
+                <Form.Control
+                  style={{ marginLeft: "10px" }}
+                  type="number"
+                  name="DecimalPlaces"
+                  placeholder="Select Number of Decimal Places"
+                  value={data?.Properties["Number of Decimal Places"]}
+                  autoComplete="off"
+                 
+                   readOnly
+                  min={0}
+                  max={30}
+                />
+               
+              </Form.Group>
+              <Form.Group as={Row}>
+                <Form.Label className="lblHdrclass required">
+                  Minimum Value
+                </Form.Label>
+                <Form.Control
+                  style={{ marginLeft: "10px" }}
+                  type="text"
+                  name="MinimumValue"
+                  placeholder="Enter Minimum Value"
+                  value={data?.Properties["Maximum Value"]}
+                  autoComplete="off"
+                 
+                  maxLength={30}
+                   readOnly
+                />
+               
+              </Form.Group>
+              <Form.Group as={Row}>
+                <Form.Label className="lblHdrclass required">
+                  Maximum Value
+                </Form.Label>
+                <Form.Control
+                  style={{ marginLeft: "10px" }}
+                  type="text"
+                  name="Maximumvalue"
+                  placeholder="Enter Maximum Value"
+                  value={data?.Properties["Minimum Value"]}
+                  autoComplete="off"
+                 
+                  maxLength={30}
+                   readOnly
+                />
+               
+              </Form.Group>
+            </Box>
+          ) : (
+            <>
+              {data?.ControlTypeName ==="Integer Dropdown"  ? (
+                <div>
+                  {data?.Options?.map((field, index) => (
+                    <Box
+                    display="grid"
+                    gridTemplateColumns="repeat(3, 1fr)"
+                    gap={5}
+                    marginLeft="1%"
+                      key={index}
+                    >
+                      <Form.Group as={Row}>
+                        <Form.Label className="lblHdrclass required">
+                          Text
+                        </Form.Label>
+                        <Form.Control
+                          style={{ marginLeft: "10px" }}
+                          type="text"
+                          name="DropText"
+                          placeholder="Enter your description"
+                          value={field["Text"]}
+                          autoComplete="off"
+                          maxLength={30}
+                           readOnly
+                        />
+                      </Form.Group>
+                      <Form.Group as={Row}>
+                        <Form.Label className="lblHdrclass required">
+                          Value
+                        </Form.Label>
+                        <Form.Control
+                          style={{ marginLeft: "10px" }}
+                          type="text"
+                          name="Dropvalue"
+                          placeholder="Enter your Value"
+                          value={field["Value"]}
+                          autoComplete="off"
+                          maxLength={30}
+                           readOnly
+                        />
+                      </Form.Group>
+                      
+                    </Box>
+                  ))}
+                </div>
+              ) : (
+                
+                <Box
+                display="grid"
+                gridTemplateColumns="repeat(4, 1fr)"
+                gap={5}
+                marginLeft="1%"
+              
+                >
+                  <Form.Group as={Row}>
+                    <Form.Label className="lblHdrclass required">
+                      True Text
+                    </Form.Label>
 
-          <Form.Control
-            type="text"
-            name="MaterialName"
-            autoComplete="off"
-            maxLength={30}
-            placeholder="Description"
-            value={data?.values?.Description}
-            readOnly
-          />
-        </Form.Group>
-        <Form.Group as={Row} controlId="UnitOfMeasure">
-          <Form.Label className="lblHdrclass required">Unit of measure</Form.Label>
+                    <Form.Control
+                      style={{ marginLeft: "10px" }}
+                      type="text"
+                      name="TrueText"
+                      placeholder="Enter your description"
+                      value={data?.Properties["True Text"]}
+                      autoComplete="off"
+                     
+                      maxLength={30}
+                      readOnly
+                    />
+                   
+                  </Form.Group>{" "}
+                  <Form.Group as={Row}>
+                    <Form.Label className="lblHdrclass required">
+                      Value
+                    </Form.Label>
 
-          <Form.Control
-            type="text"
-            name="MaterialName"
-            autoComplete="off"
-            maxLength={30}
-            value={data?.values?.UnitofMeasure}
-            readOnly
-          />
-        </Form.Group>
-        <Form.Group as={Row} controlId="UnitOfMeasure">
-          <Form.Label className="lblHdrclass required">ParamValue</Form.Label>
+                    <Form.Control
+                      style={{ marginLeft: "10px" }}
+                      type="text"
+                      name="TrueValues"
+                      placeholder="Enter your Value"
+                      value={data?.Properties["True Value"]}
+                      autoComplete="off"
+                     
+                      maxLength={30}
+                    />
+                   
+                  </Form.Group>
+                  <Form.Group as={Row}>
+                    <Form.Label className="lblHdrclass required">
+                      False Text
+                    </Form.Label>
 
-          <Form.Control
-            type="text"
-            name="MaterialName"
-            autoComplete="off"
-            maxLength={30}
-            value={data?.ParamValue}
-            readOnly
-          />
-        </Form.Group>
+                    <Form.Control
+                      style={{ marginLeft: "10px" }}
+                      type="text"
+                      name="FalseText"
+                      placeholder="Enter your description"
+                      value={data?.Properties["False Text"]}
+                      autoComplete="off"
+                     
+                      maxLength={30}
+                       readOnly
+                    />
+                   
+                  </Form.Group>{" "}
+                  <Form.Group as={Row}>
+                    <Form.Label className="lblHdrclass required">
+                      Value
+                    </Form.Label>
+
+                    <Form.Control
+                      style={{ marginLeft: "10px" }}
+                      type="text"
+                      name="FalseValues"
+                      placeholder="Enter your Value"
+                      value={data?.Properties["False Value"]}
+                      autoComplete="off"
+                     
+                      maxLength={30}
+                       readOnly
+                    />
+                   
+                  </Form.Group>
+                </Box>
+              )}
+            </>
+          )}
+        </>
+      )}
       </Box>
     </Box>
   );
