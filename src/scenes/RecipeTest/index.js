@@ -64,6 +64,7 @@ const RecipeTest = ({ handleStepClickone }) => {
   const [isProductOptionsLoading, setIsProductOptionsLoading] = useState(false);
   const [connectionTest, setConnectionTest] = useState(false);
   const [isConnected, setIsConnected] = useState(false);
+  const [recipeByIdData, setRecipeByIdData] = useState(null);
   const classes = useStyles();
 
   const initialValues = {
@@ -100,7 +101,7 @@ const RecipeTest = ({ handleStepClickone }) => {
   }, [dispatch]);
   //Api calls
   // Equipment
-  const { error: EquipmentError, data: EquipmentData } = UseApi("Equipments",{},true);
+  const { error: EquipmentError, data: EquipmentData } = UseApi(`Equipments?sourceId=1`,{},true);
   const EquipmentOptions = EquipmentData?.ObjectResult.map((item) => ({
     value: item.EquipmentId,
     label: item.EquipmentName,
@@ -109,7 +110,7 @@ const RecipeTest = ({ handleStepClickone }) => {
   const equipmentId = useSelector(
     (state) => state.RMS.RecipeTest.equipment.value
   );
-  const { error: ProductError, data: ProductData } = UseApi("Products", {
+  const { error: ProductError, data: ProductData } = UseApi(`Products?equipmentId=${equipmentId}`, {
     equipmentId,
   }, !!equipmentId);
   useEffect(() => {
@@ -132,9 +133,9 @@ const RecipeTest = ({ handleStepClickone }) => {
   }));
   // Recipe
   const productId = useSelector((state) => state.RMS.RecipeTest.product.value);
-  const { error: RecipeError, data: RecipeData } = UseApi("Recipes", {
-    equipmentId,
-    productId,
+  const { error: RecipeError, data: RecipeData } = UseApi(`Recipe/Recipes?equipmentId=${equipmentId}&productId=${productId}`, {
+    equipmentId: equipmentId,
+    productId: productId,
   },!!(equipmentId && productId));
   useEffect(() => {
     if (equipmentId && productId) {
@@ -175,9 +176,9 @@ const RecipeTest = ({ handleStepClickone }) => {
       payload: selectedOption,
       target: "RecipeTest",
     });
-    if (selectedOption != null) {
-      setIsRecipeVisible(true);
-    }
+    // if (selectedOption != null) {
+    //   setIsRecipeVisible(true);
+    // }
   };
 
   const handleBlurForSelect = (field) => () => {
@@ -187,7 +188,7 @@ const RecipeTest = ({ handleStepClickone }) => {
   //onClicks
   //TestConnection
   const { error: TestConnError, data: TestConnData } = UseApi(
-    "TestRecipe/Connection",{},!!connectionTest
+    "LoadRecipe/TestConnection",{},!!connectionTest
   );
   const testConnection = () => {
     handleSubmit();
@@ -249,7 +250,20 @@ const RecipeTest = ({ handleStepClickone }) => {
   ];
 
   const recipeId = useSelector((state) => state.RMS.RecipeTest.recipe.value);
-  const { testError, testData } = useApiPost("/RecipeTest/Test", {
+  const { error: RecipeByIdError, data: RecipeByIdData } = UseApi(`Recipe/${recipeId}`, {
+    //recipeId: recipeId,
+  },!!(recipeId));
+  useEffect(()=>{
+    if (recipeId) {
+      if (RecipeByIdData) {
+        setRecipeByIdData(RecipeByIdData);
+        setIsRecipeVisible(true);
+      }
+    } else {
+      setRecipeByIdData(null);
+    }
+  },[recipeId,RecipeByIdData])
+  const { testError, testData } = useApiPost(`/RecipeTest/Test?recipeId=${recipeId}`, {
     RecipeID: recipeId,
   });
   const sendLoadRequest = () => {
@@ -264,45 +278,75 @@ const RecipeTest = ({ handleStepClickone }) => {
     }
   };
 
+  
   const apiResponse = {
     "Group 1": [
       {
         id: 1,
-        parameter: "Parameter 1",
-        value: 100,
+        TagName: "Parameter 1",
+        Value: 100,
         unit: "kg",
-        liveValue: 95,
-        status: "OK",
+        LiveValue: 95,
+        Status: "OK",
       },
       {
         id: 2,
-        parameter: "Parameter 2",
-        value: 200,
+        TagName: "Parameter 2",
+        Value: 200,
         unit: "m",
-        liveValue: 195,
-        status: "Warning",
+        LiveValue: 195,
+        Status: "Warning",
       },
     ],
     "Group 2": [
       {
         id: 3,
-        parameter: "Parameter 3",
-        value: 50,
+        TagName: "Parameter 3",
+        Value: 50,
         unit: "L",
-        liveValue: 48,
-        status: "OK",
+        LiveValue: 48,
+        Status: "OK",
       },
       {
         id: 4,
-        parameter: "Parameter 4",
-        value: 150,
+        TagName: "Parameter 4",
+        Value: 150,
         unit: "g",
-        liveValue: 155,
-        status: "Error",
+        LiveValue: 155,
+        Status: "Error",
       },
     ],
   };
-
+  const recipeIdDataMock = 
+    {
+      "StatusCode": 1,
+      "Message": "",
+      "ObjectResult": {
+          "RecipeId": 2,
+          "RecipeName": "string",
+          "Description": "string",
+          "Product": {
+              "label": "12adfa",
+              "value": 1
+          },
+          "Equipment": {
+              "label": "BIN BLENDER",
+              "value": 12063
+          },
+          "AMBR": {
+              "label": "AMBR 1",
+              "value": 1
+          },
+          "Template": {
+              "label": "RMG Test Template 1",
+              "value": 4
+          },
+          "CCNumber": "string",
+          "Status": "Approved",
+          "Groups": apiResponse
+      }
+  }
+  
   return (
     <Box margin="20px">
       <Box>
@@ -409,12 +453,12 @@ const RecipeTest = ({ handleStepClickone }) => {
         >
           Test
         </Button>
-        {isRecipeVisible && (
+        {recipeByIdData && (
           <Box>
-            <GeneralDataGrid apiResponse={apiResponse} />
+            <GeneralDataGrid apiResponse={recipeByIdData} />
             <Button
               variant="success"
-              disabled={communicationStatus == "Fail"}
+              disabled={communicationStatus != "Pass"}
               onClick={() => {
                 handleSubmit();
                 console.log(errors, "Errors");
