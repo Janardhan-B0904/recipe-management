@@ -5,22 +5,32 @@ import Select from "react-select";
 import { AddRecipeManagerRowData } from "../Features/RecipeSlice";
 
 const DynamicParamValue = ({ data, group, isReadOnly = false }) => {
-  const Maxvalue =
-    data?.ControlTypeName === "Numerical Input"
-      ? data?.Properties["Maximum Value"]
-      : "20";
-  const Minvalue =
-    data?.ControlTypeName === "Numerical Input"
-      ? data?.Properties["Minimum Value"]
-      : "0";
-      console.log(Maxvalue,Minvalue,"maxminvaleuesd");
+  const getPropertyValue = (propertyName) => {
+    const property = data?.Properties?.find(
+      (prop) => prop.PropertyName === propertyName
+    );
+    return property ? property.PropertyValue : "";
+  };
+  const Minvalue = getPropertyValue("Minimum Value");
+  const Maxvalue = getPropertyValue("Maximum Value");
+  console.log(Maxvalue, Minvalue, "maxminvaleuesd");
   console.log(JSON.stringify(data), "Data123456");
-  const [dropdownValue, setDropdownValue] = useState(null || data?.ParamValue);
+  const options = Array.isArray(data?.Options)
+    ? data.Options.map((option) => ({
+        value: option.Value,
+        label: option.Text,
+      }))
+    : [];
+  const Dropdownvalue =
+    typeof data?.ParamValue === "string"
+      ? options[data?.ParamValue]
+      : data?.ParamValue;
+  const [dropdownValue, setDropdownValue] = useState(Dropdownvalue);
   const [textValue, setTextValue] = useState(
     data.ParamValue || data?.ParamValue
   );
   const [checkboxValue, setCheckboxValue] = useState(data.ParamValue === "1");
-  const [errorMessage, setErrorMessage] = useState('');
+  const [errorMessage, setErrorMessage] = useState("");
   const ApiRecipeData = useSelector((state) => state.RMS.RecipeManagerRowData);
   const dispatch = useDispatch();
   console.log(data?.ParamValue, "data?.ParamValue");
@@ -38,27 +48,25 @@ const DynamicParamValue = ({ data, group, isReadOnly = false }) => {
 
     setCheckboxValue(data.ParamValue === "1");
   }, [data.options, data.ParamValue]);
-  
 
   const handleDropdownChange = (selectedOption) => {
-
     setDropdownValue(selectedOption);
-    console.log(dropdownValue,textValue,checkboxValue);
+    console.log(dropdownValue, textValue, checkboxValue);
     updateApiRecipeData(selectedOption ? selectedOption : null);
   };
-  console.log(dropdownValue,textValue,checkboxValue);
+  console.log(dropdownValue, textValue, checkboxValue);
   const handleTextChange = (e) => {
     const { value } = e.target;
 
     // Check for non-numeric characters
     if (/[^0-9]/.test(value)) {
-      setErrorMessage('Only numeric values are allowed.');
+      setErrorMessage("Only numeric values are allowed.");
     } else {
-      setErrorMessage('');
+      setErrorMessage("");
     }
 
     // Clean the numeric value
-    const numericValue = value.replace(/[^0-9]/g, '');
+    const numericValue = value.replace(/[^0-9]/g, "");
 
     // Update the state and API with the cleaned numeric value
     setTextValue(numericValue);
@@ -97,14 +105,7 @@ const DynamicParamValue = ({ data, group, isReadOnly = false }) => {
       <Form.Label className="lblHdrclass required">{data.name}</Form.Label>
       <Col>
         <Select
-          options={
-            Array.isArray(data.Options)
-              ? data.Options.map((option) => ({
-                  value: option.Value,
-                  label: option.Text,
-                }))
-              : []
-          }
+          options={options}
           isSearchable
           placeholder="Select an option"
           isDisabled={isReadOnly}
@@ -117,18 +118,6 @@ const DynamicParamValue = ({ data, group, isReadOnly = false }) => {
             Field is required.
           </div>
         ) : null}
-        <Row>
-          <Col>
-            <Form.Text className="text-muted">
-              Minimum Value: {Minvalue}
-            </Form.Text>
-          </Col>
-          <Col>
-            <Form.Text className="text-muted">
-              Maximum Value:{Maxvalue}
-            </Form.Text>
-          </Col>
-        </Row>
       </Col>
     </Form.Group>
   );
@@ -137,40 +126,40 @@ const DynamicParamValue = ({ data, group, isReadOnly = false }) => {
     <Form.Group as={Row} controlId={data.name}>
       <Form.Label className="lblHdrclass required">{data.name}</Form.Label>
       <Col>
-      <Form.Control
-        type="text"
-        placeholder="Enter the value"
-        value={textValue}
-        onChange={handleTextChange}
-        readOnly={isReadOnly}
-      />
-      {!textValue ? (
-        <div style={{ color: "red", paddingBottom: 10, fontWeight: "500" }}>
-          Field is required.
-        </div>
-      ) : parseInt(textValue) <Maxvalue  || parseInt(textValue) >Minvalue  ? (
-        <div style={{ color: "red", paddingBottom: 10, fontWeight: "500" }}>
-          Value is out of bounds.
-        </div>
-      ) : null}
-      {errorMessage && (
-        <div style={{ color: "red", paddingBottom: 10, fontWeight: "500" }}>
-          {errorMessage}
-        </div>
-      )}
-      <Row>
-        <Col>
-          <Form.Text className="text-muted">
-            Minimum Value: {Maxvalue}
-          </Form.Text>
-        </Col>
-        <Col>
-          <Form.Text className="text-muted">
-            Maximum Value:{Minvalue} 
-          </Form.Text>
-        </Col>
-      </Row>
-    </Col>
+        <Form.Control
+          type="text"
+          placeholder="Enter the value"
+          value={textValue}
+          onChange={handleTextChange}
+          readOnly={isReadOnly}
+        />
+        {!textValue ? (
+          <div style={{ color: "red", paddingBottom: 10, fontWeight: "500" }}>
+            Field is required.
+          </div>
+        ) : parseInt(textValue) < Maxvalue || parseInt(textValue) > Minvalue ? (
+          <div style={{ color: "red", paddingBottom: 10, fontWeight: "500" }}>
+            Value is out of bounds.
+          </div>
+        ) : null}
+        {errorMessage && (
+          <div style={{ color: "red", paddingBottom: 10, fontWeight: "500" }}>
+            {errorMessage}
+          </div>
+        )}
+        <Row>
+          <Col>
+            <Form.Text className="text-muted">
+              Minimum Value: {Maxvalue}
+            </Form.Text>
+          </Col>
+          <Col>
+            <Form.Text className="text-muted">
+              Maximum Value:{Minvalue}
+            </Form.Text>
+          </Col>
+        </Row>
+      </Col>
     </Form.Group>
   );
 

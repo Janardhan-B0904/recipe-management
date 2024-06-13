@@ -5,8 +5,12 @@ import { useDispatch, useSelector } from "react-redux";
 import DynamicParamValue from "./DynamicParamValue";
 
 function ParamValueInput({ BgColor, data, isReadOnly,formik }) {
-  console.log(data,"datta1234");
-
+  console.log(JSON.stringify(data),"datta1234");
+  const getPropertyValue = (propertyName) => {
+    const property = data?.Properties?.find(prop => prop.PropertyName === propertyName);
+    return property ? property.PropertyValue : '';
+  };
+  
   return (
     <Box
       backgroundColor={BgColor}
@@ -53,85 +57,68 @@ function ParamValueInput({ BgColor, data, isReadOnly,formik }) {
         >
          {data?.ControlTypeName && (
         <>
-          {data?.ControlTypeName === "Numerical Input" ? (
-            <Box
-              display="grid"
-              gridTemplateColumns="repeat(4, 1fr)"
-              gap={5}
-              marginLeft="1%"
-            >
-            
-              <Form.Group as={Row}>
-                <Form.Label className="lblHdrclass required">
-                  Unit of Measure
-                </Form.Label>
-                <Form.Control
-                  style={{ marginLeft: "10px" }}
-                  type="text"
-                  name="UnitofMeasure"
-                  placeholder="Enter Unit of Measure"
-                  value={data?.Properties["Unit of Measure"]}
-                  autoComplete="off"
-                 
-                  maxLength={30}
-                   readOnly
-                />
-               
-              </Form.Group>
-              <Form.Group as={Row}>
-                <Form.Label className="lblHdrclass required">
-                  Number of Decimal Places
-                </Form.Label>
-                <Form.Control
-                  style={{ marginLeft: "10px" }}
-                  type="number"
-                  name="DecimalPlaces"
-                  placeholder="Select Number of Decimal Places"
-                  value={data?.Properties["Number of Decimal Places"]}
-                  autoComplete="off"
-                 
-                   readOnly
-                  min={0}
-                  max={30}
-                />
-               
-              </Form.Group>
-              <Form.Group as={Row}>
-                <Form.Label className="lblHdrclass required">
-                  Minimum Value
-                </Form.Label>
-                <Form.Control
-                  style={{ marginLeft: "10px" }}
-                  type="text"
-                  name="MinimumValue"
-                  placeholder="Enter Minimum Value"
-                  value={data?.Properties["Maximum Value"]}
-                  autoComplete="off"
-                 
-                  maxLength={30}
-                   readOnly
-                />
-               
-              </Form.Group>
-              <Form.Group as={Row}>
-                <Form.Label className="lblHdrclass required">
-                  Maximum Value
-                </Form.Label>
-                <Form.Control
-                  style={{ marginLeft: "10px" }}
-                  type="text"
-                  name="Maximumvalue"
-                  placeholder="Enter Maximum Value"
-                  value={data?.Properties["Minimum Value"]}
-                  autoComplete="off"
-                 
-                  maxLength={30}
-                   readOnly
-                />
-               
-              </Form.Group>
-            </Box>
-          ) : (
+         {data?.ControlTypeName === "Numerical Input" ? (
+        <Box
+          display="grid"
+          gridTemplateColumns="repeat(4, 1fr)"
+          gap={5}
+          marginLeft="1%"
+        >
+          <Form.Group as={Row}>
+            <Form.Label className="lblHdrclass required">Unit of Measure</Form.Label>
+            <Form.Control
+              style={{ marginLeft: "10px" }}
+              type="text"
+              name="UnitofMeasure"
+              placeholder="Enter Unit of Measure"
+              value={getPropertyValue("Unit of Measure")}
+              autoComplete="off"
+              maxLength={30}
+              readOnly
+            />
+          </Form.Group>
+          <Form.Group as={Row}>
+            <Form.Label className="lblHdrclass required">Number of Decimal Places</Form.Label>
+            <Form.Control
+              style={{ marginLeft: "10px" }}
+              type="number"
+              name="DecimalPlaces"
+              placeholder="Select Number of Decimal Places"
+              value={getPropertyValue("Number of Decimal Places")}
+              autoComplete="off"
+              readOnly
+              min={0}
+              max={30}
+            />
+          </Form.Group>
+          <Form.Group as={Row}>
+            <Form.Label className="lblHdrclass required">Minimum Value</Form.Label>
+            <Form.Control
+              style={{ marginLeft: "10px" }}
+              type="text"
+              name="MinimumValue"
+              placeholder="Enter Minimum Value"
+              value={getPropertyValue("Minimum Value")}
+              autoComplete="off"
+              maxLength={30}
+              readOnly
+            />
+          </Form.Group>
+          <Form.Group as={Row}>
+            <Form.Label className="lblHdrclass required">Maximum Value</Form.Label>
+            <Form.Control
+              style={{ marginLeft: "10px" }}
+              type="text"
+              name="Maximumvalue"
+              placeholder="Enter Maximum Value"
+              value={getPropertyValue("Maximum Value")}
+              autoComplete="off"
+              maxLength={30}
+              readOnly
+            />
+          </Form.Group>
+        </Box>
+      )  : (
             <>
               {data?.ControlTypeName ==="Integer Dropdown"  ? (
                 <div>
