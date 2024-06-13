@@ -10,7 +10,7 @@ import useApiPut from "../../CustomComponents/UseApiPut";
 import useApiPost from "../../CustomComponents/UseApiPost";
 import swal from "sweetalert";
 import { isValidDate } from "@fullcalendar/core";
-import { ResetAddRecipeManger } from "../../Features/RecipeSlice";
+import { AddDependency, ResetAddRecipeManger } from "../../Features/RecipeSlice";
 import axios from "axios";
 
 const CreateRecipeForm = ({ setStep }) => {
@@ -92,7 +92,6 @@ const CreateRecipeForm = ({ setStep }) => {
 
   const handleExitCreate = () => {
     setStep("main");
-    dispatch(ResetAddRecipeManger());
   };
 
   //Api calls
@@ -119,74 +118,101 @@ const CreateRecipeForm = ({ setStep }) => {
   }, [ProductData]);
   const RecipeId = useSelector((state) => state.RMS.RecipeID);
   const ApiRecipeData = useSelector((state) => state.RMS.RecipeManagerRowData);
-  console.log(ApiRecipeData,"ApiRecipeData");
+  console.log(JSON.stringify(ApiRecipeData),"ApiRecipeData12345");
   const { postData, error: Saveerror, data: saveData } = useApiPost();
   const StepOneCreation = useSelector((state) => state.RMS.CreateSetone);
+  const transformApiResponse = (apiResponse) => {
+    if (!apiResponse || typeof apiResponse !== 'object') {
+      console.error('Invalid apiResponse:', apiResponse);
+      return [];
+    }
+    
+    return Object.keys(apiResponse).map((groupKey) => {
+      return {
+        GroupName: groupKey,
+        Tags: apiResponse[groupKey]
+      };
+    });
+  };
+  
+  const transformedResponse = transformApiResponse(ApiRecipeData);
+  console.log(transformedResponse,"transformedResponsejanas");
+
+  
   const TemplateBody = {
     recipeId: RecipeId,
     userId: 0,
     recipeName: StepOneCreation?.RecipeName,
     description: StepOneCreation?.Description,
     recipeTemplateId: StepOneCreation?.Template?.value,
-   
     equipmentId: StepOneCreation?.Equipment?.value,
     productId: StepOneCreation?.Product?.value,
-   
     ambrId: StepOneCreation?.AMBR?.value,
     ccNumber: StepOneCreation?.CCNumber,
-    tags: [
-      {
-        tagId: 0,
-        value: "string",
-      },
-    ],
-  };
-
-  const handleSaveRecipe = async () => {
-    handleSubmit();
-    try {
-      const response = await axios.post(
-        "http://ec2-15-207-209-96.ap-south-1.compute.amazonaws.com:16700/api/Recipe/Save",
-        TemplateBody
-      );
-
-      const EditData = response.data;
-      console.log(response.data, "approveData");
-
-      if (EditData.StatusCode === 1) {
-        swal({
-          title: "Complete!",
-          text: "Recipe Saved Successfully!",
-          icon: "success",
-          timer: 5000,
-          buttons: false,
+    tags: transformedResponse?.reduce((acc, group) => {
+        group.Tags.forEach((tag, tagIndex) => {
+            let paramValue = tag.ParamValue;
+            if (typeof paramValue === 'object' && paramValue !== null) {
+                paramValue = paramValue.value;
+            }
+            acc.push({
+                tagId:tag.TagId,
+                value: paramValue
+            });
         });
-        handleExitCreate();
-        
-      } else {
-        swal({
-          title: "Error!",
-          text: "An error occurred in Recipe Saved.",
-          icon: "error",
-          timer: 5000,
-          buttons: false,
-        });
-      }
-    } catch (error) {
-      console.error("Error saving recipe:", error);
+        return acc;
+    }, [])
+};
+
+const handleSaveRecipe = async () => {
+  handleSubmit();
+  try {
+    const response = await axios.post(
+      "http://ec2-15-207-209-96.ap-south-1.compute.amazonaws.com:16700/api/Recipe/Save",
+      TemplateBody
+    );
+
+    const EditData = response.data;
+    console.log(response.data, "approveData");
+
+    if (EditData.StatusCode === 1) {
+      swal({
+        title: "Complete!",
+        text: EditData.Message,
+        icon: "success",
+        timer: 5000,
+        buttons: false,
+      });
+      handleExitCreate();
+      
+    } else {
       swal({
         title: "Error!",
-        text: "An error occurred in Recipe Saved.",
+        text: EditData.Message,
         icon: "error",
         timer: 5000,
         buttons: false,
       });
     }
+  } catch (error) {
+    console.error("Error saving recipe:", error);
+    const errorMessage = error.response?.data?.Message || "An error occurred in Recipe Saved.";
+    swal({
+      title: "Error!",
+      text: errorMessage,
+      icon: "error",
+      timer: 5000,
+      buttons: false,
+    });
+  }
 
-    setTimeout(() => {
-      handleBackClick();
-    }, 5001);
-  };
+  setTimeout(() => {
+    handleBackClick();
+    dispatch(ResetAddRecipeManger())
+    dispatch(AddDependency(1))
+  }, 5001);
+};
+
 
   const apiResponse = {
     "Group 1": [
@@ -254,9 +280,7 @@ const CreateRecipeForm = ({ setStep }) => {
     <>
       {stepOne ? (
         <StepOneComponent
-          apiResponse={apiResponse}
           handleExitCreate={handleExitCreate}
-          // handleSubmit={handleSubmit}
           handleNextClick={handleNextClick}
         />
       ) : stepTwo ? (

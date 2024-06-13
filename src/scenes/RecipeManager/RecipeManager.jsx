@@ -22,9 +22,10 @@ import UseApi from "../../CustomComponents/UseApi";
 import EditRecipeForm from "./EditRecipeForm";
 import Swal from "sweetalert2";
 import { useDispatch, useSelector } from "react-redux";
-import { AddRecipeID } from "../../Features/RecipeSlice";
+import { AddDependency, AddRecipeID } from "../../Features/RecipeSlice";
 import swal from "sweetalert";
 import axios from "axios";
+import { useEffect } from "react";
 
 const useStyles = makeStyles({
   completedIcon: {
@@ -39,7 +40,8 @@ const RecipeManager1 = ({ handleStepClickone }) => {
   const [reviewHistory, setReviewHistory] = useState(false);
   const [archiveRecipe, setArchiveRecipe] = useState(null);
   const [editRecipe, setEditRecipe] = useState(false);
-  const [RowData,setRowData]=useState(null)
+  const [RowData, setRowData] = useState(null);
+  const [RecipeRowData, setRecipeRowData] = useState(null);
   const dispatch = useDispatch();
 
   const handleActions = (selection) => {
@@ -60,8 +62,19 @@ const RecipeManager1 = ({ handleStepClickone }) => {
     setStep("createRecipe");
   };
 
-  const { error: error, data: Recipedata } = UseApi("Recipe/Recipes");
-  const RecipeRowData = Recipedata?.ObjectResult;
+  // const { error: error, data: Recipedata } = UseApi("Recipe/Recipes",step);
+  // const RecipeRowData = Recipedata?.ObjectResult;
+  const StepDependency = useSelector((state) => state.RMS.Dependency);
+  const getRecipes = async () => {
+    const url =
+      "https://4mb6nsna60.execute-api.ap-south-1.amazonaws.com/dev/api/Recipe/Recipes";
+    const response = await axios.get(url);
+    setRecipeRowData(response?.data?.ObjectResult); // update the state with the fetched data
+  };
+  console.log(RecipeRowData, "RecipeRowData");
+  useEffect(() => {
+    getRecipes();
+  }, [StepDependency]);
 
   const columns = [
     { field: "Status", headerName: "Status" },
@@ -85,10 +98,7 @@ const RecipeManager1 = ({ handleStepClickone }) => {
               <ButtonToolbar>
                 <BootstrapTooltip title="Menu">
                   <IconButton {...bindTrigger(popupState)}>
-                    <FontAwesomeIcon
-                      icon={faEllipsisV}
-                      variant="contained"
-                    />
+                    <FontAwesomeIcon icon={faEllipsisV} variant="contained" />
                   </IconButton>
                 </BootstrapTooltip>
               </ButtonToolbar>
@@ -145,7 +155,7 @@ const RecipeManager1 = ({ handleStepClickone }) => {
                         onClick={() => {
                           setArchiveRecipe({ RecipeId: params.row.RecipeId });
                           ConfromArchive();
-                          setRowData(params.row)
+                          setRowData(params.row);
                           dispatch(AddRecipeID(params.row.RecipeId));
                           dispatch(AddRecipeID(params.row.RecipeId));
                         }}
@@ -166,8 +176,7 @@ const RecipeManager1 = ({ handleStepClickone }) => {
     },
   ];
 
-
-  console.log(RowData,"RowData");
+  console.log(RowData, "RowData");
   const rows = [
     {
       id: 1,
@@ -204,38 +213,36 @@ const RecipeManager1 = ({ handleStepClickone }) => {
       denyButtonText: "No",
     }).then((result) => {
       if (result.isConfirmed) {
-        const endpoint =
-        `http://ec2-15-207-209-96.ap-south-1.compute.amazonaws.com:16700/api/Recipe/Archive?recipeId=${RecipeId}&userId=0`;
-     
-  
-      axios
-        .put(endpoint)
-        .then((response) => {
-          console.log(response.data);
-          swal({
-            title: "Complete!",
-            text: "Recipe Rrchived Successfully!",
-            icon: "success",
-            timer: 5000,
-            buttons: false,
-          });
-          setTimeout(() => {
+        const endpoint = `http://ec2-15-207-209-96.ap-south-1.compute.amazonaws.com:16700/api/Recipe/Archive?recipeId=${RecipeId}&userId=0`;
+
+        axios
+          .put(endpoint)
+          .then((response) => {
+            console.log(response.data);
+            swal({
+              title: "Complete!",
+              text: "Recipe Archived Successfully!",
+              icon: "success",
+              timer: 2000,
+              buttons: false,
+            });
+            setTimeout(() => {
+              setStep("main");
+              dispatch(AddDependency(RecipeId))
+            }, 2000);
+          })
+          .catch((error) => {
+            console.error(error); // Log the error if needed
+            // Handle error actions here
+            swal({
+              title: "Error!",
+              text: "Failed to Archive the Recipe!",
+              icon: "error",
+              timer: 5000,
+              buttons: false,
+            });
             setStep("main");
-          }, 5000);
-        })
-        .catch((error) => {
-          console.error(error); // Log the error if needed
-          // Handle error actions here
-          swal({
-            title: "Error!",
-            text: "Failed to Archive the Recipe!",
-            icon: "error",
-            timer: 5000,
-            buttons: false,
           });
-          setStep("main");
-        });
-       
       }
     });
   };
@@ -275,12 +282,12 @@ const RecipeManager1 = ({ handleStepClickone }) => {
 
             <Box height="75vh">
               <DataGrid
-                rows={ RecipeRowData ||[]}
+                rows={RecipeRowData || []}
                 columns={columns}
                 slots={{ toolbar: GridToolbar }}
                 onRowSelectionModelChange={handleActions}
-                getRowId={(row) => row.RecipeId} 
-                //  getRowId={(row) => row.id} 
+                getRowId={(row) => row.RecipeId}
+                //  getRowId={(row) => row.id}
               />
             </Box>
           </Box>

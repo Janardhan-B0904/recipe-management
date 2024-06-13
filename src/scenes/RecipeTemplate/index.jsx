@@ -7,7 +7,7 @@ import axios from "axios";
 import { RecipeAPI } from "../../RecipeApi/RecipeAPI";
 import { useEffect, useState } from "react";
 import TagSelection from "../TagSelection";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { AddEditRowData, AddSubmenu, AddTemplateId, AddTemplates } from "../../Features/RecipeSlice";
 import UseApi from "../../CustomComponents/UseApi";
 import EditRecipeTemplate from "../TagSelection/EditRecipeTemplate";
@@ -19,7 +19,8 @@ const RecipeTemplates = () => {
   const [TemplateId, setTemplateId] = useState(0);
   const [EditTemplate, setEditTemplate] = useState(false);
   const [Create, setCreate] = useState(false);
-
+  const [TemplateRowData, setTemplateRowData] = useState(null);
+  
   const columns = [
     { field: "TemplateId", headerName: "Template ID" },
     {
@@ -34,8 +35,19 @@ const RecipeTemplates = () => {
   ];
   const getRowId = (row) => row.TemplateId;
 
-  const { error: error, data: Templatedata } = UseApi("Templates");
-  const TemplateRowData = Templatedata?.ObjectResult;
+  // const { error: error, data: Templatedata } = UseApi("Templates");
+  // const TemplateRowData = Templatedata?.ObjectResult;
+  const StepDependency = useSelector((state) => state.RMS.Dependency);
+  const getRecipes = async () => {
+    const url =
+      "https://4mb6nsna60.execute-api.ap-south-1.amazonaws.com/dev/api/Templates";
+    const response = await axios.get(url);
+    setTemplateRowData(response?.data?.ObjectResult); // update the state with the fetched data
+  };
+  useEffect(() => {
+    getRecipes();
+  }, [StepDependency]);
+
 
   const handleRowSelectionChange = (selectionModel) => {
     const selectedRowId = selectionModel[0];

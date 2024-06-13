@@ -13,7 +13,18 @@ export const TagSelectionValidationSchema = Yup.object().shape({
     .min(0, "Decimal places must be at least 0"),
   MinimumValue: Yup.string()
     .required("Please Enter Minimum value")
-    .matches(/^\d*\.?\d+$/, "Allow Only Numbers with Decimal Points"),
+    .matches(/^\d*\.?\d+$/, "Allow Only Numbers with Decimal Points")
+    .test(
+      "has-correct-decimals",
+      "Miniimum value must have correct number of decimal places",
+      function (value) {
+        const { DecimalPlaces } = this.parent;
+        const regex = new RegExp(`^-?\\d*(\\.\\d{0,${DecimalPlaces}})?$`);
+        return regex.test(value);
+      }
+    ),
+
+
   Maximumvalue: Yup.string()
     .required("Please Enter Maximum value")
     .matches(/^\d*\.?\d+$/, "Allow Only Numbers with Decimal Points")

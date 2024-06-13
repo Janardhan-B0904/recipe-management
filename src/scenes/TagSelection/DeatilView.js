@@ -440,9 +440,8 @@ const [backgroundColor,SetbackgroundColor]=useState(BgColor)
   const ConstValidateData = areAllValuesNotEmpty(selectedTagsData);
   // const ControlTypeValue = data?.controlType?.value;
   console.log(JSON.stringify(selectedTagsData), "Updated selectedTagsData");
-  const { error: Controlerror, data: ControlData } = UseApi(
-    "SourceMapping/ControlTypes"
-  );
+
+  const { error: Controlerror, data: ControlData } = UseApi("ControlTypes");
   const ControlOptions = ControlData?.ObjectResult?.map((item) => ({
     value: item.ControlTypeId,
     label: item.ControlTypeName,

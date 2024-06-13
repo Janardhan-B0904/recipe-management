@@ -1171,7 +1171,6 @@ const EditRecipeTemplate = () => {
             { PropertyId: 6, PropertyValue: Tag?.TrueValues },
             { PropertyId: 5, PropertyValue: Tag?.FalseText },
             { PropertyId: 7, PropertyValue: Tag?.FalseValues },
-           
           ];
         }
 
@@ -1221,32 +1220,36 @@ const EditRecipeTemplate = () => {
       equipments: EditData?.Equipment,
       Ccno: EditData?.CCNumber,
     }));
-   
 
     let groupCount = {};
     let GroupCount = 0;
-    
+
     if (EditData?.TemplateDetails) {
       groupCount = EditData.TemplateDetails.reduce((acc, item) => {
         acc[item.GroupName] = (acc[item.GroupName] || 0) + 1;
         return acc;
       }, {});
-    
+
       GroupCount = Object.keys(groupCount).length;
     }
-    
+
     console.log(GroupCount, "EditGroupName");
-    
+
     const EditGroupName = EditData?.TemplateDetails.reduce((acc, item, idx) => {
-      acc[idx+1] = item.GroupName;
+      acc[idx + 1] = item.GroupName;
       return acc;
     }, {});
-    
-    console.log(EditGroupName,"EditGroupName");
-    
+
     console.log(EditGroupName, "EditGroupName");
 
-    const EditStatus = EditData?.TemplateDetails.reduce((acc, item, idx) =>idx+1);
+    console.log(
+      JSON.stringify(EditData?.TemplateDetails),
+      "EditData?.TemplateDetails"
+    );
+
+    const EditStatus = EditData?.TemplateDetails.reduce(
+      (acc, item, idx) => idx + 1
+    );
 
     const Editselecteddata = EditData?.TemplateDetails?.flatMap((Tags) =>
       Tags.Tags.map((Tag, idx) => {
@@ -1271,18 +1274,33 @@ const EditRecipeTemplate = () => {
             MinimumValue: Tag.Properties.find((Pro) => Pro.PropertyId === 11)?.PropertyValue,
           };
         } else if (Tag?.ControlTypeId === 2) {
-          const fields = Tag.Properties.map((Pro) => ({
-            DropText: Pro.PropertyId === 1 ? Pro.PropertyValue : "",
-            Dropvalue: Pro.PropertyId === 2 ? Pro.PropertyValue : "",
-          })).filter((field) => field.DropText || field.Dropvalue);
+          const filteredProperties = Tag.Properties.filter(
+            (Pro) => Pro.PropertyId === 1 || Pro.PropertyId === 2
+          );
     
-          console.log(fields, "Fields12345");
+          const pairedFields = [];
+          for (let i = 0; i < filteredProperties.length; i += 2) {
+            const DropText = filteredProperties[i].PropertyId === 1 ? filteredProperties[i].PropertyValue : "";
+            const Dropvalue = filteredProperties[i].PropertyId === 2 ? filteredProperties[i].PropertyValue : "";
+            const nextDropText =
+              filteredProperties[i + 1] && filteredProperties[i + 1].PropertyId === 1
+                ? filteredProperties[i + 1].PropertyValue
+                : "";
+            const nextDropvalue =
+              filteredProperties[i + 1] && filteredProperties[i + 1].PropertyId === 2
+                ? filteredProperties[i + 1].PropertyValue
+                : "";
     
-          // Update fields state if ControlTypeId is 2
-          setFields(fields);
+            if (DropText || Dropvalue || nextDropText || nextDropvalue) {
+              pairedFields.push({
+                DropText: DropText || nextDropText,
+                Dropvalue: Dropvalue || nextDropvalue,
+              });
+            }
+          }
     
           conditionalProperties = {
-            fields,
+            fields: pairedFields,
           };
         } else if (Tag?.ControlTypeId == 3) {
           conditionalProperties = {
@@ -1297,21 +1315,21 @@ const EditRecipeTemplate = () => {
       })
     );
     
+    // After the loop, update the state
+    setFields(Editselecteddata);
     
 
     console.log(JSON.stringify(Editselecteddata), "Editselecteddata");
     // Dispatch actions
     dispatch(AddAddGroupCount(GroupCount));
     dispatch(AddGroupingRowData(Editselecteddata));
-  
-   
-    if (EditGroupName && typeof EditGroupName === 'object') {
+
+    if (EditGroupName && typeof EditGroupName === "object") {
       Object.entries(EditGroupName).forEach(([index, name]) => {
         dispatch(AddGroupName({ index, name }));
       });
-    } 
-    
-   
+    }
+
     dispatch(UpdateSelectedTags(Editselecteddata));
     setSelectedTagsData(Editselecteddata);
     // // setAddGroup(EditData?.tags.length);
@@ -1472,20 +1490,20 @@ const EditRecipeTemplate = () => {
   console.log(JSON.stringify(groupNames), "GroupingRowData");
 
   const groupedArrays = GroupingRowData
-  ? Object.entries(
-      GroupingRowData.reduce((acc, row) => {
-        const statusKey = row.Status ;
-        if (!acc[statusKey]) {
-          acc[statusKey] = [];
-        }
-        acc[statusKey].push(row);
-        return acc;
-      }, {})
-    ).map(([status, rows], index) => ({
-      groupName: groupNames[status-1] || "Ungrouped",
-      rows,
-    }))
-  : [];
+    ? Object.entries(
+        GroupingRowData.reduce((acc, row) => {
+          const statusKey = row.Status;
+          if (!acc[statusKey]) {
+            acc[statusKey] = [];
+          }
+          acc[statusKey].push(row);
+          return acc;
+        }, {})
+      ).map(([status, rows], index) => ({
+        groupName: groupNames[status - 1] || "Ungrouped",
+        rows,
+      }))
+    : [];
 
   const filterResults = (searchTerm) => {
     return groupedArrays.filter((group) => {
@@ -1559,7 +1577,7 @@ const EditRecipeTemplate = () => {
           {steps.map((label, index) => (
             <Step
               key={label}
-              onClick={() => handleStepClick(index)}
+              // onClick={() => handleStepClick(index)}
               completed={index < ActiveStep}
             >
               <StepLabel color="#70d8bd">

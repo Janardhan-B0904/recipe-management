@@ -9,6 +9,7 @@ const initialState = {
   RecipeManagerRowData: [],
   GroupingRowData:[],
   AddGroupCount:0,
+  Dependency:"",
   GroupNames: {} ,
   CreateSetone: {},
   ReviewData:{},
@@ -168,7 +169,9 @@ const RecipeSlice = createSlice({
     UpdateAMBR: (state, action) => {
       state.RecipeManager.AMBR = action.payload;
     },
-
+    AddDependency: (state, action) => {
+      state.Dependency = action.payload;
+    },
     UpdateRecipe: (state, action) => {
       state.RecipeTest.recipe = action.payload;
     },
@@ -211,6 +214,8 @@ const RecipeSlice = createSlice({
 
       state.CreateSetone = initialState.CreateSetone;
       state.RecipeManagerRowData = initialState.RecipeManagerRowData;
+      state.RecipeID = initialState.RecipeID;
+      
     },
     ResetRecipeManagerRowData:(state)=>{
       state.RecipeManagerRowData = initialState.RecipeManagerRowData;
@@ -245,6 +250,7 @@ export const {
   UpdateControlTypes,
   UpdateProduct,
   UpdateAMBR,
+  AddDependency,
   UpdateValidationCount,
   ResetRecipeTest,
   ResetAddRecipeTemplate,

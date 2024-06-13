@@ -21,6 +21,7 @@ const StepTwoComponent = ({
   handleSaveRecipe,
   handleExitCreate,
   setFieldValue,
+  editRecipeManager,
   StepOneCreation,
   Review
 }) => {
@@ -36,7 +37,9 @@ const formik = {
 const ApiRecipeData = useSelector((state) => state.RMS.RecipeManagerRowData);
 console.log(JSON.stringify(ApiRecipeData),"ApiRecipeDataTwo");
 
-const ReviewStatus = Review ?apiResponse :ApiRecipeData;
+const ReviewStatus = Review ? StepOneCreation?.Groups :ApiRecipeData;
+console.log(JSON.stringify(ReviewStatus),"ReviewStatus");
+
 return(
   <Box>
     <Box className="ScrollContainer">
@@ -58,7 +61,7 @@ return(
             type="text"
             name="RecipeName"
             placeholder="Enter Recipe Name"
-            value={StepOneCreation?.RecipeName}
+            value={StepOneCreation?.RecipeName }
             onChange={handleChange}
             readOnly
           />
@@ -87,7 +90,7 @@ return(
             type="Description"
             name="Description"
             placeholder="Enter Description"
-            value={StepOneCreation?.Description}
+            value={StepOneCreation?.Description }
             onChange={handleChange}
             readOnly
           />
@@ -110,7 +113,7 @@ return(
 
           <Select
             options={EquipmentOptions}
-            value={StepOneCreation?.Equipment}
+            value={StepOneCreation?.Equipment }
             onChange={handleEquipmentChange}
             placeholder="Select Equipment"
             styles={colourStyles}
@@ -137,7 +140,7 @@ return(
 
           <Select
             options={ProductOptions}
-            value={StepOneCreation?.Product}
+            value={StepOneCreation?.Product }
             onChange={handleProductChange}
             placeholder="Select Product"
             styles={colourStyles}

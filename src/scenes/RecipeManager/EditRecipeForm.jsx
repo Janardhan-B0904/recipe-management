@@ -12,6 +12,7 @@ import useApiPut from "../../CustomComponents/UseApiPut";
 import useApiPost from "../../CustomComponents/UseApiPost";
 import swal from "sweetalert";
 import axios from "axios";
+import { AddDependency, ResetAddRecipeManger } from "../../Features/RecipeSlice";
 
 const EditRecipeForm = ({ setStep, recipeId }) => {
   const [stepOne, setStepOne] = useState(true);
@@ -158,30 +159,55 @@ const EditRecipeForm = ({ setStep, recipeId }) => {
   // Equipment
   const { error: EquipmentError, data: RecipeData } = UseApi("Equipments");
   const EditRecipeData = RecipeData?.ObjectResult;
-
+  const ApiRecipeData = useSelector((state) => state.RMS.RecipeManagerRowData);
   const { postData, error: Saveerror, data: saveData } = useApiPost();
   const EditResponse = saveData;
   console.log(EditResponse, "EditResponse");
   const StepOneCreation = useSelector((state) => state.RMS.CreateSetone);
+  const transformApiResponse = (apiResponse) => {
+    if (!apiResponse || typeof apiResponse !== 'object') {
+      console.error('Invalid apiResponse:', apiResponse);
+      return [];
+    }
+    
+    return Object.keys(apiResponse).map((groupKey) => {
+      return {
+        GroupName: groupKey,
+        Tags: apiResponse[groupKey]
+      };
+    });
+  };
+  
+  const transformedResponse = transformApiResponse(ApiRecipeData);
+  console.log(transformedResponse,"transformedResponsejanas");
+   
   const TemplateBody = {
     recipeId: RecipeId,
     userId: 0,
     recipeName: StepOneCreation?.RecipeName,
     description: StepOneCreation?.Description,
     recipeTemplateId: StepOneCreation?.Template?.value,
-   
     equipmentId: StepOneCreation?.Equipment?.value,
-    productId: StepOneCreation?.Product,
-   
+    productId: StepOneCreation?.Product?.value,
     ambrId: StepOneCreation?.AMBR?.value,
     ccNumber: StepOneCreation?.CCNumber,
-    tags: [
-      {
-        tagId: 0,
-        value: "string",
-      },
-    ],
-  };
+    tags: transformedResponse?.reduce((acc, group) => {
+        group.Tags.forEach((tag, tagIndex) => {
+            let paramValue = tag.ParamValue;
+            let Tagid= tag.TagId;
+            if (typeof paramValue === 'object' && paramValue !== null) {
+                paramValue = paramValue.value;
+            }
+            acc.push({
+              tagId:Tagid,
+                value: paramValue
+            });
+        });
+        return acc;
+    }, [])
+};
+
+  
 
   const handleSaveRecipe = async () => {
     handleSubmit();
@@ -190,22 +216,23 @@ const EditRecipeForm = ({ setStep, recipeId }) => {
         "http://ec2-15-207-209-96.ap-south-1.compute.amazonaws.com:16700/api/Recipe/Edit",
         TemplateBody
       );
-
+  
       const EditData = response.data;
       console.log(response.data, "approveData");
-
+  
       if (EditData.StatusCode === 1) {
         swal({
           title: "Complete!",
-          text: "Recipe Saved Successfully!",
+          text: EditData.Message,
           icon: "success",
           timer: 5000,
           buttons: false,
         });
+        
       } else {
         swal({
           title: "Error!",
-          text: "An error occurred in Recipe Saved.",
+          text: EditData.Message,
           icon: "error",
           timer: 5000,
           buttons: false,
@@ -213,20 +240,23 @@ const EditRecipeForm = ({ setStep, recipeId }) => {
       }
     } catch (error) {
       console.error("Error saving recipe:", error);
+      const errorMessage = error.response?.data?.Message || "An error occurred in Recipe Saved.";
       swal({
         title: "Error!",
-        text: "An error occurred in Recipe Saved.",
+        text: errorMessage,
         icon: "error",
         timer: 5000,
         buttons: false,
       });
     }
-
+  
     setTimeout(() => {
       handleBackClick();
+      dispatch(ResetAddRecipeManger())
+      dispatch(AddDependency(2))
     }, 5001);
   };
-
+  
   return (
     <>
       {stepOne ? (
@@ -238,11 +268,14 @@ const EditRecipeForm = ({ setStep, recipeId }) => {
           // handleSubmit={handleSubmit}
           handleNextClick={handleNextClick}
           editRecipeManager={RecipeRowData}
+         
           edit={true}
         />
       ) : stepTwo ? (
         <StepTwoComponent
           apiResponse={RecipeRowData}
+          StepOneCreation={StepOneCreation}
+          editRecipeManager={RecipeRowData}
           handleBackClick={handleBackClick}
           handleSaveRecipe={handleSaveRecipe}
         />

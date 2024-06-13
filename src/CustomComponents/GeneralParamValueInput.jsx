@@ -6,7 +6,7 @@ import { AddRecipeManagerRowData } from '../Features/RecipeSlice';
 
 const GeneralParamValueInput = ({ apiResponse, isReadOnly, formik }) => {
   const dispatch = useDispatch();
-  console.log(apiResponse,"apiResponse1235");
+  console.log(JSON.stringify(apiResponse),"apiResponse1235");
 
   useEffect(() => {
     if (apiResponse) {
@@ -38,7 +38,7 @@ const GeneralParamValueInput = ({ apiResponse, isReadOnly, formik }) => {
       {transformedResponse?.map((group, groupIndex) => (
         <div key={groupIndex}>
           <h5 style={{ color: "#70d8bd" }}>{group.GroupName}</h5>
-          {group.Tags.map((tag, tagIndex) => (
+          {group?.Tags?.map((tag, tagIndex) => (
             <ParamValueInput
               BgColor="#70d8bd"
               key={tagIndex}
