@@ -1,16 +1,41 @@
 import { Box } from "@mui/material";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Form, Row } from "react-bootstrap";
 import { useDispatch, useSelector } from "react-redux";
 import DynamicParamValue from "./DynamicParamValue";
 
 function ParamValueInput({ BgColor, data, isReadOnly,formik }) {
   console.log(JSON.stringify(data),"datta1234");
-  const getPropertyValue = (propertyName) => {
-    const property = data?.Properties?.find(prop => prop.PropertyName === propertyName);
-    return property ? property.PropertyValue : '';
+ const getPropertyValue = (propertyName) => {
+    if (Array.isArray(data?.Properties)) {
+      const property = data.Properties.find(prop => prop.PropertyName === propertyName);
+      return property ? property.PropertyValue : '';
+    }
+    return '';
   };
+  console.log(JSON.stringify(data?.Options),"data?.Options");
+
   
+
+  const mergeData = (data) => {
+    const result = [];
+    for (let i = 0; i < data.length; i += 2) {
+      if (i + 1 < data.length) {
+        const mergedText = data[i].Text;
+        const mergedValue = data[i + 1].Text;
+        result.push({ Text: mergedText, Value: mergedValue });
+      }
+    }
+    return result;
+  };
+
+  const [mergedData, setMergedData] = useState([]);
+
+  useEffect(() => {
+    const mergedResult = mergeData(data?.Options);
+    setMergedData(mergedResult);
+  }, []);
+
   return (
     <Box
       backgroundColor={BgColor}
@@ -71,7 +96,7 @@ function ParamValueInput({ BgColor, data, isReadOnly,formik }) {
               type="text"
               name="UnitofMeasure"
               placeholder="Enter Unit of Measure"
-              value={getPropertyValue("Unit of Measure")}
+              value={data?.Properties["Unit of Measure"] ||getPropertyValue("Unit of Measure")}
               autoComplete="off"
               maxLength={30}
               readOnly
@@ -84,7 +109,7 @@ function ParamValueInput({ BgColor, data, isReadOnly,formik }) {
               type="number"
               name="DecimalPlaces"
               placeholder="Select Number of Decimal Places"
-              value={getPropertyValue("Number of Decimal Places")}
+              value={data?.Properties["Number of Decimal Places"] ||getPropertyValue("Number of Decimal Places")}
               autoComplete="off"
               readOnly
               min={0}
@@ -98,7 +123,7 @@ function ParamValueInput({ BgColor, data, isReadOnly,formik }) {
               type="text"
               name="MinimumValue"
               placeholder="Enter Minimum Value"
-              value={getPropertyValue("Minimum Value")}
+              value={data?.Properties["Minimum Value"]||getPropertyValue("Minimum Value")}
               autoComplete="off"
               maxLength={30}
               readOnly
@@ -111,7 +136,7 @@ function ParamValueInput({ BgColor, data, isReadOnly,formik }) {
               type="text"
               name="Maximumvalue"
               placeholder="Enter Maximum Value"
-              value={getPropertyValue("Maximum Value")}
+              value={data?.Properties["Maximum Value"]||getPropertyValue("Maximum Value")}
               autoComplete="off"
               maxLength={30}
               readOnly
@@ -122,7 +147,7 @@ function ParamValueInput({ BgColor, data, isReadOnly,formik }) {
             <>
               {data?.ControlTypeName ==="Integer Dropdown"  ? (
                 <div>
-                  {data?.Options?.map((field, index) => (
+                  {mergedData?.map((field, index) => (
                     <Box
                     display="grid"
                     gridTemplateColumns="repeat(3, 1fr)"

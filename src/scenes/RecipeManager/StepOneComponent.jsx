@@ -174,8 +174,7 @@ const StepOneComponent = ({
    
 
     setApiEditData(editRecipeManager?.Groups)
-    console.log(JSON.stringify(editRecipeManager?.Groups),"12345ApiResponseData");
-    dispatch(AddRecipeManagerRowData(editRecipeManager?.Groups));
+    // dispatch(AddRecipeManagerRowData(editRecipeManager?.Groups));
     formik.setFieldValue("isRecipeVisible", true);
 
   },[editRecipeManager,edit])
