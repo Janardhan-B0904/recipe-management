@@ -6,21 +6,20 @@ import { AddRecipeManagerRowData } from "../Features/RecipeSlice";
 
 const DynamicParamValue = ({ data, group, isReadOnly = false }) => {
   const getPropertyValue = (propertyName) => {
-    const property = data?.Properties?.find(
-      (prop) => prop.PropertyName === propertyName
-    );
-    return property ? property.PropertyValue : "";
+    if (Array.isArray(data?.Properties)) {
+      const property = data.Properties.find(prop => prop.PropertyName === propertyName);
+      return property ? property.PropertyValue : '';
+    }
+    return '';
   };
-  const Minvalue = getPropertyValue("Minimum Value");
-  const Maxvalue = getPropertyValue("Maximum Value");
+  const options = data?.Options.map(item => ({ label: item.Text, value: item.Value }));
+  console.log(JSON.stringify(data?.Options),"data?.Options");
+  const Minvalue =data?.Properties["Maximum Value"]; 
+ 
+  const Maxvalue =  data?.Properties["Minimum Value"];
   console.log(Maxvalue, Minvalue, "maxminvaleuesd");
   console.log(JSON.stringify(data), "Data123456");
-  const options = Array.isArray(data?.Options)
-    ? data.Options.map((option) => ({
-        value: option.Value,
-        label: option.Text,
-      }))
-    : [];
+ 
   const Dropdownvalue =
     typeof data?.ParamValue === "string"
       ? options[data?.ParamValue]
@@ -33,7 +32,7 @@ const DynamicParamValue = ({ data, group, isReadOnly = false }) => {
   const [errorMessage, setErrorMessage] = useState("");
   const ApiRecipeData = useSelector((state) => state.RMS.RecipeManagerRowData);
   const dispatch = useDispatch();
-  console.log(data?.ParamValue, "data?.ParamValue");
+  
 
   useEffect(() => {
     if (Array.isArray(data.options)) {
@@ -57,21 +56,26 @@ const DynamicParamValue = ({ data, group, isReadOnly = false }) => {
   console.log(dropdownValue, textValue, checkboxValue);
   const handleTextChange = (e) => {
     const { value } = e.target;
-
-    // Check for non-numeric characters
-    if (/[^0-9]/.test(value)) {
+  
+    // Check for non-numeric characters excluding the decimal point
+    if (/[^0-9.]/.test(value)) {
       setErrorMessage("Only numeric values are allowed.");
+    } else if ((value.match(/\./g) || []).length > 1) {
+      // Check if there is more than one decimal point
+      setErrorMessage("Only one decimal point is allowed.");
     } else {
       setErrorMessage("");
     }
-
-    // Clean the numeric value
-    const numericValue = value.replace(/[^0-9]/g, "");
-
+  
+    // Clean the numeric value to allow numbers and a single decimal point
+    const numericValue = value.replace(/[^0-9.]/g, "");
+  
     // Update the state and API with the cleaned numeric value
     setTextValue(numericValue);
     updateApiRecipeData(numericValue);
   };
+  
+  
 
   const handleCheckboxChange = (e) => {
     const newValue = e.target.checked ? "1" : "0";
@@ -137,7 +141,7 @@ const DynamicParamValue = ({ data, group, isReadOnly = false }) => {
           <div style={{ color: "red", paddingBottom: 10, fontWeight: "500" }}>
             Field is required.
           </div>
-        ) : parseInt(textValue) < Maxvalue || parseInt(textValue) > Minvalue ? (
+        ) : parseFloat(textValue) < Maxvalue || parseFloat(textValue) > Minvalue ? (
           <div style={{ color: "red", paddingBottom: 10, fontWeight: "500" }}>
             Value is out of bounds.
           </div>
@@ -155,13 +159,14 @@ const DynamicParamValue = ({ data, group, isReadOnly = false }) => {
           </Col>
           <Col>
             <Form.Text className="text-muted">
-              Maximum Value:{Minvalue}
+              Maximum Value: {Minvalue}
             </Form.Text>
           </Col>
         </Row>
       </Col>
     </Form.Group>
   );
+  
 
   const renderCheckboxField = () => (
     <Form.Group as={Row} controlId={data.name}>

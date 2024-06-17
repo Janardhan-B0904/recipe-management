@@ -12,7 +12,7 @@ import useApiPut from "../../CustomComponents/UseApiPut";
 import useApiPost from "../../CustomComponents/UseApiPost";
 import swal from "sweetalert";
 import axios from "axios";
-import { AddDependency, ResetAddRecipeManger } from "../../Features/RecipeSlice";
+import { AddDependency, AddRecipeManagerRowData, ResetAddRecipeManger } from "../../Features/RecipeSlice";
 
 const EditRecipeForm = ({ setStep, recipeId }) => {
   const [stepOne, setStepOne] = useState(true);
@@ -75,6 +75,10 @@ const EditRecipeForm = ({ setStep, recipeId }) => {
   const RecipeId = useSelector((state) => state.RMS.RecipeID);
   const { error: recipeError, data: recipeData } = UseApi(`Recipe/${RecipeId}`);
   const RecipeRowData = recipeData?.ObjectResult;
+
+  useEffect(()=>{
+    dispatch(AddRecipeManagerRowData(RecipeRowData?.Groups));
+  },[RecipeRowData])
 
   console.log(RecipeRowData, "RecipeRowData");
   const handleNextClick = () => {
