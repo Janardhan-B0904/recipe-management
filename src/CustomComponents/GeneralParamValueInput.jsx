@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { Box } from '@mui/material';
 import ParamValueInput from './ParamValueInput';
 import { useDispatch } from 'react-redux';
-import { AddRecipeManagerRowData } from '../Features/RecipeSlice';
+import { AddRecipeManagerRowData, UpdateDynamicerrors } from '../Features/RecipeSlice';
 
 const GeneralParamValueInput = ({ apiResponse, isReadOnly, formik }) => {
   const dispatch = useDispatch();
@@ -32,6 +32,16 @@ const GeneralParamValueInput = ({ apiResponse, isReadOnly, formik }) => {
   
 
   console.log(JSON.stringify(transformedResponse), "transformedResponse");
+
+  const ParamValueCheck = transformedResponse?.every(group => {
+  // Check if every tag in this group has the ParamValue property
+  return group?.Tags?.every(tag => 'ParamValue' in tag);
+});
+
+console.log(ParamValueCheck,"transformedResponse")
+useEffect(()=>{
+  dispatch(UpdateDynamicerrors(ParamValueCheck))
+},[ParamValueCheck,apiResponse,transformedResponse])
 
   return (
     <Box className="ScrollContainer1">

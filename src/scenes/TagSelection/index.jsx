@@ -1,3 +1,19 @@
+
+{
+  /* 
+  author :Janardhan B, 
+ description : Recipe template Creation 
+  "Source",
+  "Assign Controls",
+  "Validation",
+  "Group",
+  "Review",
+  "Save",
+
+
+*/
+}
+
 import { Box, FormControl, Typography, useTheme } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
 import { tokens } from "../../theme";
@@ -736,6 +752,11 @@ const TagSelection = () => {
   }, [selectedControlTypes1]);
 
   // Api Calls
+  const selectedTagsCheck = useSelector((state) => state.RMS.RecipeTemplate.selectedTags);
+console.log(JSON.stringify(selectedTagsCheck), "selectedTagsCheck");
+
+// Create a set of TagIds from selectedTagsCheck
+const selectedTagIds = new Set(selectedTagsCheck.map(tag => tag.TagId));
 
   // Tag data
   const { error: Tagerror, data: TagData } = UseApi(
@@ -744,14 +765,20 @@ const TagSelection = () => {
   const TagRowData = TagData?.ObjectResult;
 
   let filteredRows = [];
-  if (TagRowData) {
-    filteredRows = TagRowData.filter(
+if (TagRowData) {
+  // Filter out rows with TagId present in selectedTagIds
+  filteredRows = TagRowData.filter(row => !selectedTagIds.has(row.TagId));
+
+  // Further filter based on searchTerm if needed
+  if (searchTerm) {
+    filteredRows = filteredRows.filter(
       (row) =>
         row.TagName.toLowerCase().includes(searchTerm.toLowerCase()) ||
         row.TagAddress.toLowerCase().includes(searchTerm.toLowerCase()) ||
         row.TagId.toString().includes(searchTerm)
     );
   }
+}
 
   // Source
   const { error: Sourceerror, data: SourceData } = UseApi("Sources");
@@ -1022,8 +1049,8 @@ const TagSelection = () => {
           properties = [
             { PropertyId: 8, PropertyValue: Tag?.UnitofMeasure },
             { PropertyId: 9, PropertyValue: Tag?.DecimalPlaces },
-            { PropertyId: 12, PropertyValue: Tag?.MinimumValue },
-            { PropertyId: 11, PropertyValue: Tag?.Maximumvalue },
+            { PropertyId: 11, PropertyValue: Tag?.MinimumValue },
+            { PropertyId: 12, PropertyValue: Tag?.Maximumvalue },
           ];
         } else if (Tag?.controlType?.value === 2) {
           properties = Tag?.fields?.map((field, index) => [
@@ -1169,6 +1196,7 @@ const TagSelection = () => {
   };
 
   const validateRows = () => {
+    console.log(selectedTagsData,"colorselectedTagsData");
     const updatedTagsData = selectedTagsData.map((tag) => {
       let hasEmptyProperties = false;
 
@@ -1201,7 +1229,7 @@ const TagSelection = () => {
         colors: hasEmptyProperties ? "#ff0000" : tag.colors,
       };
     });
-
+    console.log(updatedTagsData,"updatedTagsData");
     validateRowNotification(updatedTagsData);
     setSelectedTagsData(updatedTagsData);
     dispatch(AddGroupingRowData(updatedTagsData));
@@ -1725,7 +1753,7 @@ const TagSelection = () => {
                                             onKeyUp={handleBlurForSelect(
                                               "DecimalPlaces"
                                             )}
-                                            min={0}
+                                            min={1}
                                             max={6}
                                           />
                                           {errors.DecimalPlaces &&

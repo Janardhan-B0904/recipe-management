@@ -1,3 +1,11 @@
+{
+  /* 
+  author :Janardhan B, 
+ description : combining the dynamic groups and  dispalying the  related  tag data to the particular group
+
+*/
+}
+
 import React, { useState } from "react";
 import { Box, Typography } from "@mui/material";
 import { useDispatch, useSelector } from "react-redux";

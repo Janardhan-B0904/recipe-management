@@ -54,6 +54,7 @@ const initialState = {
     lotNumber: "",
     recipe: "",
   },
+  Dynamicerrors:false,
 };
 
 const RecipeSlice = createSlice({
@@ -183,7 +184,10 @@ const RecipeSlice = createSlice({
     UpdateValidationCount: (state, action) => {
       state.ValidationCount = action.payload;
     },
-    
+    UpdateDynamicerrors: (state, action) => {
+      state.Dynamicerrors= action.payload;
+    },
+ 
     ResetRecipeTest: (state) => {
       state.RecipeTest = {
         equipment: "",
@@ -233,6 +237,9 @@ const RecipeSlice = createSlice({
     },
     ResetRecipeManagerRowData:(state)=>{
       state.RecipeManagerRowData = initialState.RecipeManagerRowData;
+    },
+    ResetGroupnames:(state)=>{
+      state.GroupNames = initialState.GroupNames;
     }
   },
    
@@ -276,7 +283,9 @@ export const {
     AddSoureceStepValues,
     ResetAddRecipeManger,
     DeleteProperty,
-    ResetRecipeManagerRowData
+    ResetRecipeManagerRowData,
+    ResetGroupnames,
+    UpdateDynamicerrors
 } = RecipeSlice.actions;
 
   

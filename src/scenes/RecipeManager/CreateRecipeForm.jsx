@@ -68,19 +68,25 @@ const CreateRecipeForm = ({ setStep }) => {
   const dispatch = useDispatch();
   console.log(JSON.stringify(values), "values");
   const { recipeError, recipeData } = useApiPost("/Recipes/Save", values);
+  const Dynamicerrors = useSelector((state) => state.RMS.Dynamicerrors);
+  console.log(Dynamicerrors,"Dynamicerrors");
+  console.log();
   const handleNextClick = () => {
+    if(Dynamicerrors){
+      setTimeout(() => {
+        console.log(errors, "Errors");
+        console.log(Object.keys(errors).length > 0, "Errors pending?");
+        if (Object.keys(errors).length > 0) {
+          console.log(errors, "Errors ");
+          return;
+        }
+      }, 0);
+      setStepOne(false);
+      setStepTwo(true);
+      // Other logic related to moving to the next step
+    }
     //handleSubmit();
-    setTimeout(() => {
-      console.log(errors, "Errors");
-      console.log(Object.keys(errors).length > 0, "Errors pending?");
-      if (Object.keys(errors).length > 0) {
-        console.log(errors, "Errors ");
-        return;
-      }
-    }, 0);
-    setStepOne(false);
-    setStepTwo(true);
-    // Other logic related to moving to the next step
+   
   };
 
   const handleBackClick = () => {

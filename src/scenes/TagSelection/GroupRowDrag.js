@@ -1,3 +1,10 @@
+{
+  /* 
+  author :Janardhan B, 
+ description : Row data dragg and Drop Between the multipe table  and dynamic table genaration
+
+*/
+}
 import React, { useCallback, useEffect, useState } from "react";
 import DataGrid, {
   Column,
@@ -25,7 +32,7 @@ const GroupRowDrag = ({ status }) => {
   const [selectedTagsData, setSelectedTagsData] = useState([]);
   const [groupNameShow, setGroupNameShow] = useState(groupNames);
   const [values, setValues] = useState({});
-  const [AddGroupcount, setAddGroupcount] = useState(0);
+  const [AddGroupcount, setAddGroupcount] = useState(AddGroup);
   const dispatch = useDispatch();
 
   useEffect(() => {
@@ -90,6 +97,11 @@ const GroupRowDrag = ({ status }) => {
     }));
   };
 
+  const deletetable = (index) => {
+    dispatch(AddAddGroupCount(AddGroup - 1));
+    setAddGroupcount(AddGroupcount - 1);
+  };
+
   const handleDelete = (index) => {
     // Update the Status property in selectedTagsData
     const updatedData = selectedTagsData.map((tag) => {
@@ -100,9 +112,10 @@ const GroupRowDrag = ({ status }) => {
     });
 
     // Dispatch actions to update the Redux state
-    dispatch(AddAddGroupCount(AddGroup - 1));
+    // dispatch(AddAddGroupCount(AddGroup - 1));
     dispatch(AddGroupingRowData(updatedData));
-    dispatch(DeleteProperty({ id: index  }));
+    dispatch(DeleteProperty({ id: index }));
+    // setAddGroupcount(AddGroupcount-1)
 
     // Update local state
     setSelectedTagsData(updatedData);
@@ -115,7 +128,7 @@ const GroupRowDrag = ({ status }) => {
 
   const groupComponents = [];
 
-  for (let i = 1; i <= AddGroup; i++) {
+  for (let i = 1; i <= AddGroupcount; i++) {
     const subtitle = `Group ${i}`;
     const dynamicStatus = i + 1;
     const filterExpr = ["Status", "=", dynamicStatus];
@@ -163,6 +176,10 @@ const GroupRowDrag = ({ status }) => {
                 <CloudDoneIcon
                   style={{ color: "green", margin: "2%" }}
                   onClick={() => handleSave(i)}
+                />
+                <DeleteForeverIcon
+                  style={{ marginTop: "1%", color: "Red" }}
+                  onClick={() => deletetable(i)}
                 />
               </Col>
             </Form.Group>
