@@ -1331,7 +1331,7 @@ if (TagRowData) {
           {steps.map((label, index) => (
             <Step
               key={label}
-              // onClick={() => handleStepClick(index)}
+              onClick={() => handleStepClick(index)}
               completed={index < ActiveStep}
             >
               <StepLabel color="#70d8bd">
