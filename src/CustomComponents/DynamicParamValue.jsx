@@ -21,11 +21,20 @@ const DynamicParamValue = ({ data, group, isReadOnly = false }) => {
     return "";
   };
 
-  // Options for the dropdown select
-  const options = data?.Options.map((item) => ({
+
+// Options for the dropdown select and filter the array based on the Text property
+
+const options = data?.Options
+  .filter(item => typeof item.Text === 'string' && !/^\d+$/.test(item.Text))  // Filter out items where Text is a numeric string
+  .map(item => ({
     label: item.Text,
     value: item.Value,
   }));
+
+console.log(options);
+
+
+console.log(options,"data?.Options");
 
   console.log(JSON.stringify(data?.Options), "data?.Options");
 

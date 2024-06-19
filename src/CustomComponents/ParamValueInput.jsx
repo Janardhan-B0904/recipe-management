@@ -80,7 +80,7 @@ function ParamValueInput({ BgColor, data, isReadOnly, formik }) {
         <DynamicParamValue data={data} isReadOnly={isReadOnly} />
       </Box>
 
-      <Box>
+      {/* <Box>
         {data?.ControlTypeName && (
           <>
             {data?.ControlTypeName === "Numerical Input" ? (
@@ -233,7 +233,7 @@ function ParamValueInput({ BgColor, data, isReadOnly, formik }) {
             )}
           </>
         )}
-      </Box>
+      </Box> */}
     </Box>
   );
 }

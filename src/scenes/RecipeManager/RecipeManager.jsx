@@ -104,7 +104,8 @@ const RecipeManager1 = ({ handleStepClickone }) => {
               </ButtonToolbar>
 
               <Menu {...bindMenu(popupState)}>
-                <MenuItem onClick={popupState.close}>
+                {/* disabled the  meniitem  based on the status */}
+                <MenuItem onClick={popupState.close} disabled={params.row.Status==="Approved"}>
                   <ButtonToolbar>
                     <BootstrapTooltip title="Edit Recipe">
                       <IconButton
@@ -118,7 +119,8 @@ const RecipeManager1 = ({ handleStepClickone }) => {
                     </BootstrapTooltip>
                   </ButtonToolbar>
                 </MenuItem>
-                <MenuItem onClick={popupState.close}>
+                {/* disabled the  meniitem  based on the status */}
+                <MenuItem onClick={popupState.close} disabled={params.row.Status==="Approved"}>
                   <ButtonToolbar>
                     <BootstrapTooltip title="Review status">
                       <IconButton
@@ -132,7 +134,8 @@ const RecipeManager1 = ({ handleStepClickone }) => {
                     </BootstrapTooltip>
                   </ButtonToolbar>
                 </MenuItem>
-                <MenuItem onClick={popupState.close}>
+                {/* disabled the  meniitem  based on the status */}
+                <MenuItem onClick={popupState.close} disabled={params.row.Status==="Approved"}>
                   <ButtonToolbar>
                     <BootstrapTooltip title="Review History">
                       <IconButton
