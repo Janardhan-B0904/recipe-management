@@ -71,7 +71,6 @@ const RecipeManager1 = ({ handleStepClickone }) => {
     const response = await axios.get(url);
     setRecipeRowData(response?.data?.ObjectResult); // update the state with the fetched data
   };
-  console.log(RecipeRowData, "RecipeRowData");
   useEffect(() => {
     getRecipes();
   }, [StepDependency]);
@@ -179,7 +178,6 @@ const RecipeManager1 = ({ handleStepClickone }) => {
     },
   ];
 
-  console.log(RowData, "RowData");
  
   const RecipeId = useSelector((state) => state.RMS.RecipeID);
 
@@ -196,7 +194,6 @@ const RecipeManager1 = ({ handleStepClickone }) => {
         axios
           .put(endpoint)
           .then((response) => {
-            console.log(response.data);
             swal({
               title: "Complete!",
               text: "Recipe Archived Successfully!",

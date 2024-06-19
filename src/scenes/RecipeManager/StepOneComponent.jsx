@@ -73,7 +73,6 @@ const StepOneComponent = ({
   const { archiveRecipeError, archiveRecipeData } = useApiPut("ArchiveRecipe");
 
   const StepOneCreation = useSelector((state) => state.RMS.CreateSetone);
-  console.log(Object.keys(StepOneCreation).length, "StepOneCreation12123");
 
   const initialValues = {
     Product: null,
@@ -97,7 +96,6 @@ const StepOneComponent = ({
       setSubmitting(false);
     },
   });
-  console.log(JSON.stringify(editRecipeManager), "editRecipeManager");
   // updating the  values with  data getting from the parent component
 
   useEffect(()=>{
@@ -145,7 +143,6 @@ const StepOneComponent = ({
 
   
   const TemplateonChange=(selectedOption) => {
-    console.log();
     formik.setFieldValue("Template", selectedOption);
     formik.setFieldValue("isRecipeVisible", true);
     dispatch(AddRecipeManagerRowData(ApiResponse));

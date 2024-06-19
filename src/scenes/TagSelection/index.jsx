@@ -260,7 +260,6 @@ const FiledhandleChange = (index, event) => {
   setSelectedTagsData(updatedPropertyData);
   dispatch(AddPropertyRowData(updatedPropertyData));
   dispatch(AddSelectedRowProperties(updatedPropertyData));
-  console.log(updatedPropertyData, "updatedPropertyData");
 };
 
 // Handle form submission with validation
@@ -290,7 +289,6 @@ const handleSourceSubmit = (event) => {
       setTemplateShow(true); // Show the template
     } else {
       // There are errors, don't proceed
-      console.log("Validation errors:", errors);
     }
   });
   dispatch(AddSoureceStepValues(values));
@@ -366,13 +364,11 @@ const PropertieshandleChange = (e) => {
     setSelectedTagsData(PropertyData);
     dispatch(AddPropertyRowData(PropertyData));
     dispatch(AddSelectedRowProperties(PropertyData));
-    console.log(selectedTagsData, "PropertyDataselectedTagsData");
   }
 };
 
 // Validate if all values are not empty
 const ConstValidateData = areAllValuesNotEmpty(selectedTagsData);
-console.log(ConstValidateData, "ConstValidateData");
 
 const [ValaidateRow, setValaidateRow] = useState(false);
 
@@ -383,10 +379,8 @@ useEffect(() => {
   );
   setValaidateRow(checkRedColor);
 }, [selectedTagsData]);
-console.log(ValaidateRow, "ValaidateRow");
 
 const EditGroupingData = useSelector((state) => state.RMS.GroupRowData);
-console.log(JSON.stringify(EditGroupingData), "EditGroupingData");
 
 // Columns for the first table
 const Tagcolumns = [
@@ -432,7 +426,6 @@ const getRowId = (row) => row.TagId;
 
   // Dragged data
 const GroupDragRowData = useSelector((state) => state.RMS.GroupRowData);
-console.log(JSON.stringify(GroupDragRowData), "GroupDragRowData");
 
 // Selected control types from state and update on change
 const selectedControlTypes1 = useSelector(
@@ -440,7 +433,6 @@ const selectedControlTypes1 = useSelector(
 );
 useEffect(() => {
   setSelectedControlTypes(selectedControlTypes1);
-  console.log("Found List View control type update");
 }, [selectedControlTypes1]);
 
 // API Calls
@@ -448,7 +440,6 @@ useEffect(() => {
 const selectedTagsCheck = useSelector(
   (state) => state.RMS.RecipeTemplate.selectedTags
 );
-console.log(JSON.stringify(selectedTagsCheck), "selectedTagsCheck");
 
 // Create a set of TagIds from selectedTagsCheck
 const selectedTagIds = new Set(selectedTagsCheck.map((tag) => tag.TagId));
@@ -517,7 +508,6 @@ const renderControlTypeSelect = (params) => {
     const updatedData = selectedTagsData.map((row) => {
       if (row.TagId === params.row.TagId) {
         setAddPropeties(row.TagId);
-        console.log(row.TagName, row.TagAddress, "row.TagAddress");
         setRowPropetiesTagName(row.TagName);
         setRowPropetiesTagAddress(row.TagAddress);
         return {
@@ -534,8 +524,7 @@ const renderControlTypeSelect = (params) => {
     dispatch(UpdateSelectedTags(updatedData));
     dispatch(AddSelectedRowProperties(updatedData));
 
-    console.log(updatedData, "selectedTagsDatacontroltype");
-    console.log(selectedOption, "selectedOption");
+    
 
     // Reset the values object
     setValues({
@@ -626,7 +615,6 @@ const renderControlTypeSelect = (params) => {
     setIsChecked(true);
     setControlTypeValue(1);
     setPropertiesShow(false);
-    console.log(selectedTagsData, "selectedTagsData2343");
     dispatch(AddSelectedRowProperties(selectedTagsData));
   };
   const ChangeBackGroungColor = () => {
@@ -672,7 +660,6 @@ const renderControlTypeSelect = (params) => {
   };
 // selecting the row from tag selection
   const handleRowSelectionChange = (selectionModel, row) => {
-    console.log(row, "selectionrow");
     setSelectedTags(selectionModel);
   };
   // assign the values to the  input fileds based on the control type for the each row
@@ -830,7 +817,6 @@ const renderControlTypeSelect = (params) => {
     axios
       .post(endpoint, body)
       .then((response) => {
-        console.log(response.data, "responseData");
         swal({
           title: "Complete!",
           text: "Template Created Successfully!",
@@ -899,7 +885,6 @@ const renderControlTypeSelect = (params) => {
   };
 // checking the each row values are true if all values are true the set row color as green else red
   const validateRows = () => {
-    console.log(selectedTagsData, "colorselectedTagsData");
     const updatedTagsData = selectedTagsData.map((tag) => {
       let hasEmptyProperties = false;
 
@@ -933,7 +918,7 @@ const renderControlTypeSelect = (params) => {
       };
     });
     // update the state and dispatch the actions
-    console.log(updatedTagsData, "updatedTagsData");
+   
     validateRowNotification(updatedTagsData);
     setSelectedTagsData(updatedTagsData);
     dispatch(AddGroupingRowData(updatedTagsData));
@@ -948,8 +933,7 @@ const renderControlTypeSelect = (params) => {
   const GroupingRowData = useSelector((state) => state.RMS.GroupingRowData);
   const groupNames = useSelector((state) => state.RMS.GroupNames);
 
-  console.log(JSON.stringify(GroupingRowData), "GroupingRowData");
-  console.log(JSON.stringify(groupNames), "GroupingRowData");
+
 // merging the groupname and row data with status
   const groupedArrays = Object.entries(
     GroupingRowData.reduce((acc, row) => {
@@ -985,8 +969,7 @@ const renderControlTypeSelect = (params) => {
     setSaveGroupfilteredData(filteredData1);
     setGroupfilteredData(filteredData);
   }, [GroupsearchTerm, GroupingRowData, groupNames]);
-  console.log(JSON.stringify(SaveGroupfilteredData), "SaveGroupfilteredData");
-  console.log(values?.equipments?.value, "values?.equipments?.length");
+  
   return (
     <Box marginLeft="20px">
       {TemplateShow ? (

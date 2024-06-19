@@ -26,7 +26,6 @@ const ReviewHistoryForm = ({ setStep }) => {
   // API call for History
   const { error: HistoryError, data: HistoryData1 } = UseApi(`Recipe/History/${RecipeId}`);
   const HistoryData=HistoryData1?.ObjectResult;
-  console.log(JSON.stringify(HistoryData),"HistoryData");
   // Update loading state when HistoryData is fetched
   useEffect(() => {
     if (HistoryData !== undefined) {

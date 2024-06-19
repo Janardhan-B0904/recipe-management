@@ -43,7 +43,6 @@ const CreateRecipeForm = ({ setStep }) => {
     initialValues: initialValues,
     validationSchema: RecipeManagerValidationSchema,
     onSubmit: (values) => {
-      console.log(values, "form values");
       if (!recipeError) {
         swal({
           title: "Complete !",
@@ -74,10 +73,8 @@ const CreateRecipeForm = ({ setStep }) => {
   const handleNextClick = () => {
     if (Dynamicerrors) {
       setTimeout(() => {
-        console.log(errors, "Errors");
-        console.log(Object.keys(errors).length > 0, "Errors pending?");
+       
         if (Object.keys(errors).length > 0) {
-          console.log(errors, "Errors ");
           return;
         }
       }, 0);
@@ -176,7 +173,6 @@ const CreateRecipeForm = ({ setStep }) => {
       );
 
       const EditData = response.data;
-      console.log(response.data, "approveData");
 
       if (EditData.StatusCode === 1) {
         swal({

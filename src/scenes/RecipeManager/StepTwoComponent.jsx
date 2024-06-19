@@ -35,10 +35,8 @@ const formik = {
 
 
 const ApiRecipeData = useSelector((state) => state.RMS.RecipeManagerRowData);
-console.log(JSON.stringify(ApiRecipeData),"ApiRecipeDataTwo");
 
 const ReviewStatus = Review ? StepOneCreation?.Groups :ApiRecipeData;
-console.log(JSON.stringify(ReviewStatus),"ReviewStatus");
 
 return(
   <Box>

@@ -72,7 +72,6 @@ const EditRecipeForm = ({ setStep, recipeId }) => {
     dispatch(AddRecipeManagerRowData(RecipeRowData?.Groups));
   },[RecipeRowData])
 
-  console.log(RecipeRowData, "RecipeRowData");
   const handleNextClick = () => {
     setStepOne(false);
     setStepTwo(true);
@@ -97,7 +96,6 @@ const EditRecipeForm = ({ setStep, recipeId }) => {
   const ApiRecipeData = useSelector((state) => state.RMS.RecipeManagerRowData);
   const { postData, error: Saveerror, data: saveData } = useApiPost();
   const EditResponse = saveData;
-  console.log(EditResponse, "EditResponse");
   const StepOneCreation = useSelector((state) => state.RMS.CreateSetone);
   const transformApiResponse = (apiResponse) => {
     if (!apiResponse || typeof apiResponse !== 'object') {
@@ -114,7 +112,6 @@ const EditRecipeForm = ({ setStep, recipeId }) => {
   };
   
   const transformedResponse = transformApiResponse(ApiRecipeData);
-  console.log(transformedResponse,"transformedResponsejanas");
    
   const TemplateBody = {
     recipeId: RecipeId,
@@ -153,7 +150,6 @@ const EditRecipeForm = ({ setStep, recipeId }) => {
       );
   
       const EditData = response.data;
-      console.log(response.data, "approveData");
   
       if (EditData.StatusCode === 1) {
         swal({

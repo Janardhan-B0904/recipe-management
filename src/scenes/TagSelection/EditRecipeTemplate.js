@@ -274,7 +274,6 @@ const EditRecipeTemplate = () => {
         setTemplateShow(true);
       } else {
         // There are errors, don't proceed
-        console.log("Validation errors:", errors);
       }
     });
     dispatch(AddSoureceStepValues(values));
@@ -347,12 +346,10 @@ const EditRecipeTemplate = () => {
       setSelectedTagsData(PropertyData);
       dispatch(AddPropertyRowData(PropertyData));
       dispatch(AddSelectedRowProperties(PropertyData));
-      console.log(selectedTagsData, "PropertyDataselectedTagsData");
     }
   };
 // checking all the  values are prasent in the array
   const ConstValidateData = areAllValuesNotEmpty(selectedTagsData);
-  console.log(ConstValidateData, "ConstValidateData");
   const Addproperties = () => {
     const PropertyData = selectedTagsData.map((tag) => {
       if (tag.TagId === AddPropeties) {
@@ -367,7 +364,6 @@ const EditRecipeTemplate = () => {
     });
     setSelectedTagsData(PropertyData);
     dispatch(AddPropertyRowData(PropertyData));
-    console.log(selectedTagsData, "selectedTagsData");
   };
 
   const [ValaidateRow, setValaidateRow] = useState(false);
@@ -378,10 +374,8 @@ const EditRecipeTemplate = () => {
     );
     setValaidateRow(checkRedColor);
   }, [selectedTagsData]);
-  console.log(ValaidateRow, "ValaidateRow");
 
   const EditGroupingData = useSelector((state) => state.RMS.GroupRowData);
-  console.log(JSON.stringify(EditGroupingData), "EditGroupingData");
 // colums for the fist table
   const Tagcolumns = [
     { field: "TagId", headerName: "S.No", flex: 1, width: 100 },
@@ -423,16 +417,13 @@ const EditRecipeTemplate = () => {
 
   // Dragged data
   const GroupDragRowData = useSelector((state) => state.RMS.GroupRowData);
-  console.log(JSON.stringify(GroupDragRowData), "GroupDragRowData");
   const selectedControlTypes1 = useSelector(
     (state) => state.RMS.RecipeTemplate.controlTypes
   );
   useEffect(() => {
     setSelectedControlTypes(selectedControlTypes1);
-    console.log("Found List View control type update");
   }, [selectedControlTypes1]);
   const selectedTagsCheck = useSelector((state) => state.RMS.RecipeTemplate.selectedTags);
-console.log(JSON.stringify(selectedTagsCheck), "selectedTagsCheck");
 
 // Create a set of TagIds from selectedTagsCheck
 const selectedTagIds = new Set(selectedTagsCheck?.map(tag => tag.TagId));
@@ -514,8 +505,7 @@ const selectedTagIds = new Set(selectedTagsCheck?.map(tag => tag.TagId));
       dispatch(UpdateSelectedTags(updatedData));
       dispatch(AddSelectedRowProperties(updatedData));
 
-      console.log(updatedData, "selectedTagsDatacontroltype");
-      console.log(selectedOption, "selectedOption");
+   
 
       // Reset the values object
       setValues({
@@ -603,7 +593,6 @@ const selectedTagIds = new Set(selectedTagsCheck?.map(tag => tag.TagId));
     setIsChecked(true);
     setControlTypeValue(1);
     setPropertiesShow(false);
-    console.log(selectedTagsData, "selectedTagsData2343");
     dispatch(AddSelectedRowProperties(selectedTagsData));
   };
   const ChangeBackGroungColor = () => {
@@ -640,8 +629,7 @@ const selectedTagIds = new Set(selectedTagsCheck?.map(tag => tag.TagId));
     SettagAddButton(true);
   };
 
-  console.log(JSON.stringify(selectedTagsData), "SelectedTagsData");
-  console.log(JSON.stringify(filteredRows), "filteredRows");
+ 
 // delete the row from slected item and upadate the selected items
   const handleDeleteRow = (tagId) => {
     const updatedData = selectedTagsData.filter((row) => row.TagId !== tagId);
@@ -650,12 +638,10 @@ const selectedTagIds = new Set(selectedTagsCheck?.map(tag => tag.TagId));
   };
 
   const handleRowSelectionChange = (selectionModel, row) => {
-    console.log(row, "selectionrow");
     setSelectedTags(selectionModel);
   };
   // assign the values to the particular input filed when click on the row of the table
   const handleRowClick = (params) => {
-    console.log(JSON.stringify(params.row), "rowData122312");
 
     const rowData = params.row;
     setValues({
@@ -782,10 +768,8 @@ const selectedTagIds = new Set(selectedTagsCheck?.map(tag => tag.TagId));
   const { error: error, data: Templatedata } = UseApi(`Template/${TemplateID}`);
   const EditData = Templatedata?.ObjectResult;
 
-  console.log(JSON.stringify(EditData), "EditDataapi");
 //  update the intial values with  edited data getting from the api
   useEffect(() => {
-    console.log(EditData?.TemplateName, "EditData?.TemplateName");
     setValues((prevValues) => ({
       ...prevValues,
       TemplateName: EditData?.TemplateName,
@@ -806,7 +790,6 @@ const selectedTagIds = new Set(selectedTagsCheck?.map(tag => tag.TagId));
       GroupCount = Object.keys(groupCount).length;
     }
 
-    console.log(GroupCount, "EditGroupName");
 
     const EditGroupName = EditData?.TemplateDetails.reduce((acc, item, idx) => {
       acc[idx + 1] = item.GroupName;
@@ -884,7 +867,6 @@ const selectedTagIds = new Set(selectedTagsCheck?.map(tag => tag.TagId));
     setFields(Editselecteddata);
     
 
-    console.log(JSON.stringify(Editselecteddata), "Editselecteddata");
     // Dispatch actions
     dispatch(AddAddGroupCount(GroupCount));
     dispatch(AddGroupingRowData(Editselecteddata));
@@ -899,10 +881,7 @@ const selectedTagIds = new Set(selectedTagsCheck?.map(tag => tag.TagId));
     setSelectedTagsData(Editselecteddata);
     // // setAddGroup(EditData?.tags.length);
     // setControlTypeValue(EditData?.TemplateProperties[0]?.ControlType.value);
-    console.log(
-      JSON.stringify(selectedTagsData),
-      "TemplateBodyvaluesselectedTagsData"
-    );
+
   }, [EditData]);
 
   useEffect(() => {
@@ -935,7 +914,6 @@ const selectedTagIds = new Set(selectedTagsCheck?.map(tag => tag.TagId));
     axios
       .post(endpoint, body)
       .then((response) => {
-        console.log(response.data);
         swal({
           title: "Complete!",
           text: "Template Updated Successfully!",
@@ -1050,8 +1028,7 @@ const selectedTagIds = new Set(selectedTagsCheck?.map(tag => tag.TagId));
   const GroupingRowData = useSelector((state) => state.RMS.GroupingRowData);
   const groupNames = useSelector((state) => state.RMS.GroupNames);
 
-  console.log(JSON.stringify(GroupingRowData), "GroupingRowData");
-  console.log(JSON.stringify(groupNames), "GroupingRowData");
+ 
 
   const groupedArrays = GroupingRowData
     ? Object.entries(
@@ -1090,8 +1067,7 @@ const selectedTagIds = new Set(selectedTagsCheck?.map(tag => tag.TagId));
     setSaveGroupfilteredData(filteredData1);
     setGroupfilteredData(filteredData);
   }, [GroupsearchTerm, GroupingRowData, groupNames]);
-  console.log(JSON.stringify(SaveGroupfilteredData), "SaveGroupfilteredData");
-  console.log(values?.equipments?.value, "values?.equipments?.length");
+ 
 
   return (
     <Box marginLeft="20px">

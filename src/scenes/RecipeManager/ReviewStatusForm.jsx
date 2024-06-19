@@ -112,7 +112,6 @@ const ReviewStatusForm = ({ selectedRow, setStep }) => {
     );
 
     const approveData = response.data;
-    console.log(approveData, "approveData");
 
     if (approveData.StatusCode === 1) {
       swal({

@@ -10,7 +10,10 @@ import {
 
 // Functional component to handle dynamic parameter values
 const DynamicParamValue = ({ data, group, isReadOnly = false }) => {
+
   // Function to get property value based on property name
+  // This is a reusable component. We call this component in two cases: one for creation and the other for editing.
+  // For creation, the property values are received as an array of objects. This function helps to find a specific property value.
   const getPropertyValue = (propertyName) => {
     if (Array.isArray(data?.Properties)) {
       const property = data.Properties.find(
@@ -21,50 +24,36 @@ const DynamicParamValue = ({ data, group, isReadOnly = false }) => {
     return "";
   };
 
-
-// Options for the dropdown select and filter the array based on the Text property
-
-const options = data?.Options
-  .filter(item => typeof item.Text === 'string' && !/^\d+$/.test(item.Text))  // Filter out items where Text is a numeric string
-  .map(item => ({
-    label: item.Text,
-    value: item.Value,
-  }));
-
-console.log(options);
-
-
-console.log(options,"data?.Options");
-
-  console.log(JSON.stringify(data?.Options), "data?.Options");
+  // Options for the dropdown select, filtering out any numeric strings
+  const options = data?.Options
+    .filter(item => typeof item.Text === 'string' && !/^\d+$/.test(item.Text)) // Filter out items where Text is a numeric string
+    .map(item => ({
+      label: item.Text,
+      value: item.Value,
+    }));
 
   // Get minimum and maximum values for the text input
-  const Minvalue =
+  const minValue =
     data?.Properties["Minimum Value"] || getPropertyValue("Minimum Value");
 
-  const Maxvalue =
+  const maxValue =
     data?.Properties["Maximum Value"] || getPropertyValue("Maximum Value");
 
-  console.log(Maxvalue, Minvalue, "maxminvaleuesd");
-  console.log(JSON.stringify(data), "Data123456");
-
   // Initial dropdown value
-  const Dropdownvalue =
-    typeof data?.ParamValue === "string"
-      ? options[data?.ParamValue]
-      : data?.ParamValue;
+  const initialDropdownValue = typeof data?.ParamValue === "string"
+    ? options.find(option => option.value === data?.ParamValue)
+    : data?.ParamValue;
 
-  // State variables for dropdown, text, checkbox values, and error messages
-  const [dropdownValue, setDropdownValue] = useState(Dropdownvalue);
-  const [textValue, setTextValue] = useState(
+  // State variables for different types of input values and error messages
+  const [integerValue, setIntegerValue] = useState(initialDropdownValue);
+  const [numericalValue, setNumericalValue] = useState(
     data.ParamValue || data?.ParamValue
   );
-  const [checkboxValue, setCheckboxValue] = useState(data.ParamValue === "1");
+  const [booleanValue, setBooleanValue] = useState(data.ParamValue === "1");
   const [errorMessage, setErrorMessage] = useState("");
-  const [errorMessage1, setErrorMessage1] = useState("");
 
   // Redux hooks to access and update state
-  const ApiRecipeData = useSelector((state) => state.RMS.RecipeManagerRowData);
+  const apiRecipeData = useSelector((state) => state.RMS.RecipeManagerRowData);
   const dispatch = useDispatch();
 
   // Effect to handle initial dropdown and checkbox values
@@ -72,29 +61,26 @@ console.log(options,"data?.Options");
     if (Array.isArray(data.options)) {
       const initialDropdownValue =
         data.options.find((option) => option === data.ParamValue) || null;
-      setDropdownValue(
+      setIntegerValue(
         initialDropdownValue
           ? { value: initialDropdownValue, label: initialDropdownValue }
           : null
       );
     }
 
-    setCheckboxValue(data.ParamValue === "1");
+    setBooleanValue(data.ParamValue === "1");
   }, [data.options, data.ParamValue]);
 
   // Handle dropdown value change
   const handleDropdownChange = (selectedOption) => {
-    setDropdownValue(selectedOption);
-    console.log(dropdownValue, textValue, checkboxValue);
+    setIntegerValue(selectedOption);
     updateApiRecipeData(selectedOption ? selectedOption : null);
-    const error = !dropdownValue ? "errors in Dynamic values" : "";
+    const error = !selectedOption ? "Errors in Dynamic values" : "";
     dispatch(UpdateDynamicerrors(error));
   };
 
-  console.log(dropdownValue, textValue, checkboxValue);
-
-  // Handle text input value change
-  const handleTextChange = (e) => {
+  // Handle numerical input value change
+  const handleNumericalChange = (e) => {
     const { value } = e.target;
 
     // Validate numeric input
@@ -106,24 +92,24 @@ console.log(options,"data?.Options");
       setErrorMessage("");
     }
 
-    // Clean and update the text value
+    // Clean and update the numerical value
     const numericValue = value.replace(/[^0-9.]/g, "");
-    setTextValue(numericValue);
+    setNumericalValue(numericValue);
     updateApiRecipeData(numericValue);
-    const error = !textValue ? "errors in Dynamic values" : "";
+    const error = !numericalValue ? "Errors in Dynamic values" : "";
     dispatch(UpdateDynamicerrors(error));
   };
 
-  // Handle checkbox (toggle switch) value change
-  const handleCheckboxChange = (e) => {
+  // Handle boolean (toggle switch) value change
+  const handleBooleanChange = (e) => {
     const newValue = e.target.checked ? "1" : "0";
-    setCheckboxValue(e.target.checked);
+    setBooleanValue(e.target.checked);
     updateApiRecipeData(newValue);
   };
 
   // Update API recipe data with new values
   const updateApiRecipeData = (newValue) => {
-    const updatedData = Object.entries(ApiRecipeData).reduce(
+    const updatedData = Object.entries(apiRecipeData).reduce(
       (acc, [groupName, params]) => {
         acc[groupName] = params.map((param) => {
           if (param.TagAddress === data.TagAddress) {
@@ -139,21 +125,20 @@ console.log(options,"data?.Options");
       {}
     );
 
-    console.log(JSON.stringify(updatedData), "updatedDatarecipe data");
     dispatch(AddRecipeManagerRowData(updatedData));
   };
 
   // Effect to handle dropdown validation
   useEffect(() => {
-    const error = !dropdownValue ? "errors in Dynamic values" : "";
+    const error = !integerValue ? "Errors in Dynamic values" : "";
     dispatch(UpdateDynamicerrors(error));
-  }, [dropdownValue, data?.ControlTypeName === "Integer Dropdown"]);
+  }, [integerValue]);
 
-  // Effect to handle text input validation
+  // Effect to handle numerical input validation
   useEffect(() => {
-    const error = !textValue ? "errors in Dynamic values" : "";
+    const error = !numericalValue ? "Errors in Dynamic values" : "";
     dispatch(UpdateDynamicerrors(error));
-  }, [textValue, data?.ControlTypeName === "Numerical Input"]);
+  }, [numericalValue]);
 
   // Render dropdown field
   const renderDropdownField = () => (
@@ -165,10 +150,10 @@ console.log(options,"data?.Options");
           isSearchable
           placeholder="Select an option"
           isDisabled={isReadOnly}
-          value={dropdownValue}
+          value={integerValue}
           onChange={handleDropdownChange}
         />
-        {!dropdownValue ? (
+        {!integerValue ? (
           <div style={{ color: "red", paddingBottom: 10, fontWeight: "500" }}>
             Field is required.
           </div>
@@ -177,24 +162,23 @@ console.log(options,"data?.Options");
     </Form.Group>
   );
 
-  // Render text input field
-  const renderTextField = () => (
+  // Render numerical input field
+  const renderNumericalField = () => (
     <Form.Group as={Row} controlId={data.name}>
       <Form.Label className="lblHdrclass required">{data.name}</Form.Label>
       <Col>
         <Form.Control
           type="text"
           placeholder="Enter the value"
-          value={textValue}
-          onChange={handleTextChange}
+          value={numericalValue}
+          onChange={handleNumericalChange}
           readOnly={isReadOnly}
         />
-        {!textValue ? (
+        {!numericalValue ? (
           <div style={{ color: "red", paddingBottom: 10, fontWeight: "500" }}>
             Field is required.
           </div>
-        ) : parseFloat(textValue) < Minvalue ||
-          parseFloat(textValue) > Maxvalue ? (
+        ) : parseFloat(numericalValue) < minValue || parseFloat(numericalValue) > maxValue ? (
           <div style={{ color: "red", paddingBottom: 10, fontWeight: "500" }}>
             Value is out of bounds.
           </div>
@@ -207,12 +191,12 @@ console.log(options,"data?.Options");
         <Row>
           <Col>
             <Form.Text className="text-muted">
-              Minimum Value: {Minvalue}
+              Minimum Value: {minValue}
             </Form.Text>
           </Col>
           <Col>
             <Form.Text className="text-muted">
-              Maximum Value: {Maxvalue}
+              Maximum Value: {maxValue}
             </Form.Text>
           </Col>
         </Row>
@@ -221,15 +205,14 @@ console.log(options,"data?.Options");
   );
 
   // Render toggle switch field (replaces checkbox)
-  const renderCheckboxField = () => (
+  const renderBooleanField = () => (
     <Form.Group as={Row} controlId={data.name}>
       <Form.Label className="lblHdrclass required">{data.name}</Form.Label>
       <Col>
         <Switch
-          checked={checkboxValue}
-          onChange={handleCheckboxChange}
+          checked={booleanValue}
+          onChange={handleBooleanChange}
           disabled={isReadOnly}
-          
         />
       </Col>
     </Form.Group>
@@ -238,8 +221,8 @@ console.log(options,"data?.Options");
   return (
     <>
       {data.ControlTypeName === "Integer Dropdown" && renderDropdownField()}
-      {data.ControlTypeName === "Numerical Input" && renderTextField()}
-      {data.ControlTypeName === "Boolean" && renderCheckboxField()}
+      {data.ControlTypeName === "Numerical Input" && renderNumericalField()}
+      {data.ControlTypeName === "Boolean" && renderBooleanField()}
     </>
   );
 };
