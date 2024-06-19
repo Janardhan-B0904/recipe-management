@@ -1,7 +1,8 @@
 /* 
-  author :Janardhan B, 
-  description :user can view the properties of the each tag
-  Time Stamp:19/6/2024
+* Author: Janardhan B
+* Date: 19-06-2024
+* Description :user can view the properties of the each tag
+  
 
 */
 

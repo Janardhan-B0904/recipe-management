@@ -1,7 +1,8 @@
 /* 
-  author :Janardhan B, 
-  description :Validation Schema for the Detail view component
-  Time Stamp:19/6/2024
+* Author: Janardhan B
+* Date: 19-06-2024
+* Description :Validation Schema for the Detail view component
+  
 
 */
 

@@ -1,7 +1,8 @@
 /* 
-  author :Janardhan B, 
- description : based on the user action the components will be render
- Time Stamp :19/6/2024
+* Author: Janardhan B
+* Date: 19-06-2024
+* Description : based on the user action the components will be render
+ 
 
 */
 

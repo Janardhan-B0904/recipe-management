@@ -1,7 +1,8 @@
 /* 
-  author :Janardhan B, 
- description : validation schema for the Recipe manger component
- Time Stamp :19/6/2024
+ * Author: Janardhan B
+ * Date: 19-06-2024
+ * Description : validation schema for the Recipe manger component
+ 
 
 */
 

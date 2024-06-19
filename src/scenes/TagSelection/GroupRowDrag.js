@@ -1,8 +1,9 @@
 
 /* 
-  author :Janardhan B, 
-  description :Dragg and Drop the  row data between the multiple tables
-  Time Stamp:19/6/2024
+* Author: Janardhan B
+* Date: 19-06-2024
+* Description :Dragg and Drop the  row data between the multiple tables
+  
 
 */import React, { useCallback, useEffect, useState } from "react";
 import DataGrid, {

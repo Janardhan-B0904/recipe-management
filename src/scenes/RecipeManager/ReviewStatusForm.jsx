@@ -1,7 +1,8 @@
 /* 
-  author :Janardhan B, 
- description : user can review the data and  Approve or Reject  the status  for the particular Recipe 
- Time Stamp :19/6/2024
+* Author: Janardhan B
+* Date: 19-06-2024
+* Description : user can review the data and  Approve or Reject  the status  for the particular Recipe 
+ 
 
 */
 import React, { useEffect, useState } from "react";

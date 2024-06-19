@@ -1,7 +1,8 @@
 /* 
-  author :Janardhan B, 
- description : user can review the  when the recipe created or modified or Approve  with time stamp
- Time Stamp :19/6/2024
+* Author: Janardhan B
+* Date: 19-06-2024
+* Description : user can review the  when the recipe created or modified or Approve  with time stamp
+ 
 
 */
 import React, { useState, useEffect } from "react";

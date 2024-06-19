@@ -1,7 +1,8 @@
 /* 
-  author :Janardhan B, 
- description : first step to creating the recipe  user can enert the all values  
- Time Stamp :19/6/2024
+* Author: Janardhan B
+* Date: 19-06-2024
+* Description : first step to creating the recipe  user can enert the all values  
+ 
 
 */
 import React, { useEffect, useState } from "react";

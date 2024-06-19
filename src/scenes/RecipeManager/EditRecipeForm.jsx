@@ -1,7 +1,8 @@
 /* 
-  author :Janardhan B, 
- description : craeating the  Resuable componets for the craetion of Edit Recipe manager 
- Time Stamp :19/6/2024
+* Author: Janardhan B
+* Date: 19-06-2024
+* Description : craeating the  Resuable componets for the craetion of Edit Recipe manager 
+ 
 
 */
 

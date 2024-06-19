@@ -1,7 +1,8 @@
 /* 
-  author :Janardhan B, 
- description : creating the Grid table with craetion and  dupliacte action based action Ui will render
- Time Stamp :19/6/2024
+* Author: Janardhan B
+* Date: 19-06-2024,
+ * Description : creating the Grid table with craetion and  dupliacte action based action Ui will render
+ 
 
 */
 import { Box, Button, Typography, useTheme } from "@mui/material";
