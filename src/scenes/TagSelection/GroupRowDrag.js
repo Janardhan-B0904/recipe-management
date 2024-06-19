@@ -1,19 +1,14 @@
-
-/* 
+/*
 * Author: Janardhan B
 * Date: 19-06-2024
-* Description :Dragg and Drop the  row data between the multiple tables
-  
+* Description: Enables drag-and-drop functionality for moving row data between multiple tables.
+*/
 
-*/import React, { useCallback, useEffect, useState } from "react";
-import DataGrid, {
-  Column,
-  RowDragging,
-  Scrolling,
-} from "devextreme-react/data-grid";
+import React, { useCallback, useEffect, useState } from "react";
+import DataGrid, { Column, RowDragging, Scrolling } from "devextreme-react/data-grid";
 import { useDispatch, useSelector } from "react-redux";
 import { Box } from "@mui/material";
-import { Button, Col, Form } from "react-bootstrap";
+import { Button, ButtonToolbar, Col, Form } from "react-bootstrap";
 import ModeEditOutlineIcon from "@mui/icons-material/ModeEditOutline";
 import CloudDoneIcon from "@mui/icons-material/CloudDone";
 import Header from "../../components/Header";
@@ -24,21 +19,24 @@ import {
   DeleteProperty,
 } from "../../Features/RecipeSlice";
 import DeleteForeverIcon from "@mui/icons-material/DeleteForever";
+import swal from "sweetalert";
 
-const GroupRowDrag = ({ status }) => {
-  // Redux state selectors
+// Component for managing grouped rows with drag-and-drop functionality
+const GroupRowDrag = ({ handleNext, handleBack }) => {
+  // Select Redux state variables
   const GroupingRowData = useSelector((state) => state.RMS.GroupingRowData);
   const AddGroup = useSelector((state) => state.RMS.AddGroupCount);
-  const groupNames = useSelector((state) => state.RMS.GroupNames); // Read group names from Redux
-
-  // Local component state
-  const [selectedTagsData, setSelectedTagsData] = useState([]);
+  const groupNames = useSelector((state) => state.RMS.GroupNames);
+  
+  // Local state variables
   const [groupNameShow, setGroupNameShow] = useState(groupNames);
+  const [selectedTagsData, setSelectedTagsData] = useState([]);
   const [values, setValues] = useState({});
-  const [AddGroupcount, setAddGroupcount] = useState(AddGroup);
+  const [activeGroups, setActiveGroups] = useState([]);
+
   const dispatch = useDispatch();
 
-  // Effect to initialize selectedTagsData and add 'Status' property if missing
+  // Effect to initialize selected tags data based on GroupingRowData
   useEffect(() => {
     const tagsWithoutStatus = GroupingRowData.some(
       (tag) => tag.Status === undefined
@@ -56,7 +54,14 @@ const GroupRowDrag = ({ status }) => {
     }
   }, [GroupingRowData]);
 
-  // Callback function to handle row dragging event
+  // Effect to set active groups based on AddGroup count
+  useEffect(() => {
+    if (AddGroup !== 0) {
+      setActiveGroups(Array.from({ length: AddGroup }, (_, i) => i + 1));
+    }
+  }, [AddGroup]);
+
+  // Callback function for handling drag-and-drop operations
   const onAdd = useCallback(
     (e) => {
       const draggedItem = e.itemData;
@@ -75,7 +80,7 @@ const GroupRowDrag = ({ status }) => {
     [selectedTagsData, dispatch]
   );
 
-  // Function to handle input change for group names
+  // Function to handle input changes in group names
   const handleInputChange = (e, index) => {
     const { name, value } = e.target;
     setValues((prevValues) => ({
@@ -87,9 +92,20 @@ const GroupRowDrag = ({ status }) => {
     }));
   };
 
-  // Function to save group name
+  // Function to handle saving group names
   const handleSave = (index) => {
-    const groupName = values[index]?.TemplateName || `Group ${index}`;
+    const groupName = values[index]?.TemplateName || "";
+    if (!groupName.trim()) {
+      swal({
+        title: "Warning!",
+        text: `Group name cannot be empty.`,
+        icon: "warning",
+        timer: 1000,
+        buttons: false,
+      });
+      return;
+    }
+  
     dispatch(AddGroupName({ index, name: groupName }));
     setGroupNameShow((prevState) => ({
       ...prevState,
@@ -97,7 +113,7 @@ const GroupRowDrag = ({ status }) => {
     }));
   };
 
-  // Function to toggle edit mode for group name
+  // Function to handle toggling group name edit mode
   const handleEdit = (index) => {
     setGroupNameShow((prevState) => ({
       ...prevState,
@@ -105,9 +121,8 @@ const GroupRowDrag = ({ status }) => {
     }));
   };
 
-  // Function to delete a group
+  // Function to handle deleting a group
   const handleDelete = (index) => {
-    // Update the Status property in selectedTagsData
     const updatedData = selectedTagsData.map((tag) => {
       if (tag.Status === index + 1) {
         return { ...tag, Status: 1 };
@@ -115,39 +130,23 @@ const GroupRowDrag = ({ status }) => {
       return tag;
     });
 
-    // Dispatch actions to update the Redux state
     dispatch(AddGroupingRowData(updatedData));
     dispatch(DeleteProperty({ id: index }));
 
-    // Update local state
+    setActiveGroups((prevGroups) => prevGroups.filter((groupIndex) => groupIndex !== index));
+
     setSelectedTagsData(updatedData);
-    setGroupNameShow((prevState) => {
-      const newGroupNameShow = { ...prevState };
-      delete newGroupNameShow[index]; // Properly delete the group name from the state
-      return newGroupNameShow;
-    });
   };
 
-  // Function to delete a table
-  const deletetable = (index) => {
-    dispatch(AddAddGroupCount(AddGroup - 1));
-    setAddGroupcount(AddGroupcount - 1);
-  };
-
-  // Array to hold group components JSX
-  const groupComponents = [];
-
-  // Dynamically generating the group components based on AddGroupcount
-  for (let i = 1; i <= AddGroupcount; i++) {
-    const subtitle = `Group ${i}`;
-    const dynamicStatus = i + 1;
+  // Rendering group components based on active groups
+  const groupComponents = activeGroups.map((index) => {
+    const dynamicStatus = index + 1;
     const filterExpr = ["Status", "=", dynamicStatus];
 
-    groupComponents.push(
-      <React.Fragment key={i}>
+    return (
+      <React.Fragment key={index}>
         <Box marginTop="10%">
-          {groupNameShow[i] ? (
-            // Render group name and controls when not in edit mode
+          {groupNameShow[index] ? (
             <Box
               display="flex"
               alignItems="center"
@@ -155,19 +154,18 @@ const GroupRowDrag = ({ status }) => {
               marginBottom="-3%"
             >
               <Header
-                subtitle={groupNames[i] || values[i]?.TemplateName || subtitle}
+                subtitle={groupNames[index] || values[index]?.TemplateName }
               />
               <ModeEditOutlineIcon
                 style={{ marginTop: "-3%", color: "#0d6efd" }}
-                onClick={() => handleEdit(i)}
+                onClick={() => handleEdit(index)}
               />
               <DeleteForeverIcon
                 style={{ marginTop: "-3%", color: "Red" }}
-                onClick={() => handleDelete(i)}
+                onClick={() => handleDelete(index)}
               />
             </Box>
           ) : (
-            // Render input field for group name in edit mode
             <Form.Group
               className="mb-2"
               style={{ display: "flex", marginTop: "-6%", marginLeft: "22%" }}
@@ -182,23 +180,19 @@ const GroupRowDrag = ({ status }) => {
                   name="TemplateName"
                   placeholder="Group Name"
                   autoComplete="off"
-                  value={values[i]?.TemplateName || ""}
-                  onChange={(e) => handleInputChange(e, i)}
+                  value={values[index]?.TemplateName || ""}
+                  onChange={(e) => handleInputChange(e, index)}
                 />
                 <CloudDoneIcon
                   style={{ color: "green", margin: "2%" }}
-                  onClick={() => handleSave(i)}
-                />
-                <DeleteForeverIcon
-                  style={{ marginTop: "1%", color: "Red" }}
-                  onClick={() => deletetable(i)}
+                  onClick={() => handleSave(index)}
                 />
               </Col>
             </Form.Group>
           )}
         </Box>
-        {/* DataGrid for each group */}
         <DataGrid
+          key={index}
           dataSource={selectedTagsData}
           height={150}
           showBorders={true}
@@ -211,28 +205,34 @@ const GroupRowDrag = ({ status }) => {
             width={70}
             cellRender={({ rowIndex }) => <span>{rowIndex + 1}</span>}
           />
-          <Column dataField="TagName" caption="Tag Name" dataType="string" width={250} />
-          <Column
-            dataField="TagAddress"
-            caption="Tag Address"
-            dataType="string"
-            width={500}
-          />
+          <Column dataField="TagName" caption="Tag Name" dataType="string"  width={350}/>
+          <Column dataField="TagAddress" caption="Tag Address" dataType="string"  width={500}/>
           <Column dataField="DataType" caption="Data Type" dataType="string" />
           <Column dataField="Status" dataType="number" visible={false} />
         </DataGrid>
       </React.Fragment>
     );
-  }
+  });
 
+  // Function to handle next button click
+  const handleNextClick = () => {
+    dispatch(AddAddGroupCount(activeGroups.length));
+    handleNext();
+  };
+
+  // Function to handle back button click
+  const handleBackClick = () => {
+    dispatch(AddAddGroupCount(activeGroups.length));
+    handleBack();
+  };
+
+  // Render the main component
   return (
     <>
-      {/* Button to add a new group */}
       <Button
         variant="success"
         onClick={() => {
-          setAddGroupcount(AddGroupcount + 1);
-          dispatch(AddAddGroupCount(AddGroupcount)); // Dispatch action to update Redux state
+          setActiveGroups((prevGroups) => [...prevGroups, prevGroups.length + 1]);
         }}
         style={{
           width: "100px",
@@ -244,7 +244,6 @@ const GroupRowDrag = ({ status }) => {
       >
         Add group
       </Button>
-      {/* Container for all groups and ungrouped tags */}
       <Box
         className="ScrollContainer3"
         border="1px dotted"
@@ -252,7 +251,6 @@ const GroupRowDrag = ({ status }) => {
         marginTop="0px"
       >
         {groupComponents}
-        {/* DataGrid for ungrouped tags */}
         <Header subtitle="Ungrouped" />
         <DataGrid
           dataSource={selectedTagsData}
@@ -267,17 +265,36 @@ const GroupRowDrag = ({ status }) => {
             width={70}
             cellRender={({ rowIndex }) => <span>{rowIndex + 1}</span>}
           />
-          <Column dataField="TagName" caption="Tag Name" dataType="string" width={250}/>
-          <Column
-            dataField="TagAddress"
-            caption="Tag Address"
-            dataType="string"
-            width={500}
-          />
+          <Column dataField="TagName" caption="Tag Name" dataType="string" width={350} />
+          <Column dataField="TagAddress" caption="Tag Address" dataType="string" width={500}/>
           <Column dataField="DataType" caption="Data Type" dataType="string" />
           <Column dataField="Status" dataType="number" visible={false} />
         </DataGrid>
       </Box>
+      <ButtonToolbar
+        style={{
+          marginLeft: "-8px",
+          justifyContent: "flex-end",
+        }}
+      >
+        <Button
+          color="secondary"
+          variant="contained"
+          style={{
+            backgroundColor: "Red",
+            margin: "10px",
+          }}
+          onClick={handleBackClick}
+        >
+          Back
+        </Button>
+        <Button
+          style={{ margin: "10px" }}
+          onClick={handleNextClick}
+        >
+          Next
+        </Button>
+      </ButtonToolbar>
     </>
   );
 };

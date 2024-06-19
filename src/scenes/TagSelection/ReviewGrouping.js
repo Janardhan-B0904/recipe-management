@@ -1,10 +1,9 @@
-/* 
+/*
 * Author: Janardhan B
 * Date: 19-06-2024
-* Description : combining the dynamic groups and  dispalying the  related  tag data to the particular group
- 
-
+* Description: Combines dynamic groups and displays related tag data for each specific group.
 */
+
 
 import React, { useState } from "react";
 import { Box, Typography } from "@mui/material";

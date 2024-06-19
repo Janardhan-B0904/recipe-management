@@ -1,17 +1,16 @@
-/* 
+/*
 * Author: Janardhan B
-* Date: 19-06-2024,
- * Description : creating the Grid table with craetion and  dupliacte action based action Ui will render
- 
-
+* Date: 19-06-2024
+* Description: Creates a grid table with actions for creation and duplication, dynamically rendering UI based on user actions.
 */
+
 import { Box, Button, Typography, useTheme } from "@mui/material";
 import { DataGrid, GridToolbar } from "@mui/x-data-grid";
 import { tokens } from "../../theme";
 import { mockDataInvoices } from "../../data/mockData";
 import Header from "../../components/Header";
 import axios from "axios";
-import { RecipeAPI } from "../../RecipeApi/RecipeAPI";
+import { RecipeAPI, RecipeBaseUrl } from "../../RecipeApi/RecipeAPI";
 import { useEffect, useState } from "react";
 import TagSelection from "../TagSelection";
 import { useDispatch, useSelector } from "react-redux";
@@ -47,7 +46,7 @@ const RecipeTemplates = () => {
   const StepDependency = useSelector((state) => state.RMS.Dependency);
   const getRecipes = async () => {
     const url =
-      "https://4mb6nsna60.execute-api.ap-south-1.amazonaws.com/dev/api/Templates";
+      `${RecipeBaseUrl}Templates`;
     const response = await axios.get(url);
     setTemplateRowData(response?.data?.ObjectResult); // update the state with the fetched data
   };

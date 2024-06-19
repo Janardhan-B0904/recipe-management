@@ -1,3 +1,10 @@
+/* 
+* Author: Janardhan B
+* Date: 19-06-2024
+* Description : this is the reusable componet based the control type rendering the input fileds
+  
+
+*/
 import React, { useState, useEffect } from "react";
 import { Form, Row, Col } from "react-bootstrap";
 import { useDispatch, useSelector } from "react-redux";
@@ -13,7 +20,7 @@ const DynamicParamValue = ({ data, group, isReadOnly = false }) => {
 
   // Function to get property value based on property name
   // This is a reusable component. We call this component in two cases: one for creation and the other for editing.
-  // For creation, the property values are received as an array of objects. This function helps to find a specific property value.
+  //thie method is calling in the case of Edit the Recipe  For creation, the property values are received as an array of objects. This function helps to find a specific property value.
   const getPropertyValue = (propertyName) => {
     if (Array.isArray(data?.Properties)) {
       const property = data.Properties.find(
@@ -72,7 +79,7 @@ const DynamicParamValue = ({ data, group, isReadOnly = false }) => {
   }, [data.options, data.ParamValue]);
 
   // Handle dropdown value change
-  const handleDropdownChange = (selectedOption) => {
+  const handleIntegerValueChange = (selectedOption) => {
     setIntegerValue(selectedOption);
     updateApiRecipeData(selectedOption ? selectedOption : null);
     const error = !selectedOption ? "Errors in Dynamic values" : "";
@@ -151,7 +158,7 @@ const DynamicParamValue = ({ data, group, isReadOnly = false }) => {
           placeholder="Select an option"
           isDisabled={isReadOnly}
           value={integerValue}
-          onChange={handleDropdownChange}
+          onChange={handleIntegerValueChange}
         />
         {!integerValue ? (
           <div style={{ color: "red", paddingBottom: 10, fontWeight: "500" }}>

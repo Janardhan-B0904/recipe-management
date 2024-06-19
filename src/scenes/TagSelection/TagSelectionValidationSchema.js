@@ -1,9 +1,7 @@
-/* 
+/*
 * Author: Janardhan B
 * Date: 19-06-2024
-* Description : validation schema for the tagselection componets
- 
-
+* Description: Defines the validation schema for the TagSelection components.
 */
 
 import * as Yup from "yup";

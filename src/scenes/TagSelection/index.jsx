@@ -1,16 +1,15 @@
-/* 
+/*
 * Author: Janardhan B
 * Date: 19-06-2024
-* Description : Recipe template Creation 
-  "Source",
-  "Assign Controls",
-  "Validation",
-  "Group",
-  "Review",
-  "Save",
-  
-
+* Description: Handles the creation of a recipe template, including the following steps:
+* - Source
+* - Assign Controls
+* - Validation
+* - Group
+* - Review
+* - Save
 */
+
 
 
 // Import necessary modules and components from Material-UI and other libraries
@@ -62,6 +61,7 @@ import FormatListNumberedIcon from "@mui/icons-material/FormatListNumbered";
 import { Width } from "devextreme-react/cjs/chart";
 import ReviewGrouping from "./ReviewGrouping";
 import axios from "axios";
+import { RecipeBaseUrl } from "../../RecipeApi/RecipeAPI";
 
 // Define custom styles using makeStyles from Material-UI
 const useStyles = makeStyles({
@@ -812,7 +812,7 @@ const renderControlTypeSelect = (params) => {
 // api for template creation
   const SaveTemplate = () => {
     const endpoint =
-      "http://ec2-15-207-209-96.ap-south-1.compute.amazonaws.com:16700/api/Template/Create";
+      `${RecipeBaseUrl}Template/EditTemplate/Create`;
     const body = TemplateBody;
 
     axios
@@ -2291,40 +2291,18 @@ const renderControlTypeSelect = (params) => {
                   </Form.Group>
                 </Box>
 
-                <GroupRowDrag />
+                <GroupRowDrag 
+                handleNext ={() => {
+                  setActiveStep(4);
+                }}
+                handleBack={() => {
+                  setActiveStep(2);
+                }}
+             
+                
+                />
               </Box>
-              <Box>
-                <ButtonToolbar
-                  style={{
-                    marginLeft: "-8px",
-                    justifyContent: "flex-end",
-                  }}
-                >
-                  <Button
-                    color="secondary"
-                    variant="contained"
-                    style={{
-                      backgroundColor: "Red",
-                      margin: "10px",
-                    }}
-                    onClick={() => {
-                      setPropertiesShow(false);
-                      setActiveStep(2);
-                    }}
-                  >
-                    Back
-                  </Button>
-                  <Button
-                    style={{ margin: "10px" }}
-                    onClick={() => {
-                      setActiveStep(4);
-                      setPropertiesShow(false);
-                    }}
-                  >
-                    Next
-                  </Button>
-                </ButtonToolbar>
-              </Box>
+             
             </Box>
           )}
           {/* Review */}

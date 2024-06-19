@@ -1,10 +1,9 @@
-/* 
+/*
 * Author: Janardhan B
 * Date: 19-06-2024
-* Description :Validation Schema for the Detail view component
-  
-
+* Description: Defines the validation schema for the Detail View component. This schema ensures that all necessary fields and data types are correctly validated before being processed or displayed in the Detail View.
 */
+
 
 import * as Yup from "yup";
 

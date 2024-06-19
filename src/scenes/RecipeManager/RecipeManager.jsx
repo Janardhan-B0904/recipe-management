@@ -1,10 +1,9 @@
-/* 
+/*
 * Author: Janardhan B
 * Date: 19-06-2024
-* Description : based on the user action the components will be render
- 
-
+* Description: Components are rendered based on user actions.
 */
+
 
 import React, { useState } from "react";
 import CreateRecipeForm from "./CreateRecipeForm";
@@ -34,6 +33,7 @@ import { AddDependency, AddRecipeID } from "../../Features/RecipeSlice";
 import swal from "sweetalert";
 import axios from "axios";
 import { useEffect } from "react";
+import { RecipeBaseUrl } from "../../RecipeApi/RecipeAPI";
 
 const useStyles = makeStyles({
   completedIcon: {
@@ -75,7 +75,7 @@ const RecipeManager1 = ({ handleStepClickone }) => {
   const StepDependency = useSelector((state) => state.RMS.Dependency);
   const getRecipes = async () => {
     const url =
-      "https://4mb6nsna60.execute-api.ap-south-1.amazonaws.com/dev/api/Recipe/Recipes";
+      `${RecipeBaseUrl}Recipe/Recipes`;
     const response = await axios.get(url);
     setRecipeRowData(response?.data?.ObjectResult); // update the state with the fetched data
   };
@@ -197,7 +197,7 @@ const RecipeManager1 = ({ handleStepClickone }) => {
       denyButtonText: "No",
     }).then((result) => {
       if (result.isConfirmed) {
-        const endpoint = `http://ec2-15-207-209-96.ap-south-1.compute.amazonaws.com:16700/api/Recipe/Archive?recipeId=${RecipeId}&userId=0`;
+        const endpoint = `${RecipeBaseUrl}Recipe/Archive?recipeId=${RecipeId}&userId=0`;
 
         axios
           .put(endpoint)

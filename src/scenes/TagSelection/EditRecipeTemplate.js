@@ -1,17 +1,16 @@
 
-  /* 
+/*
 * Author: Janardhan B
 * Date: 19-06-2024
-* Description : Recipe template Creation Duplicate and Edit 
-  "Source",
-  "Assign Controls",
-  "Validation",
-  "Group",
-  "Review",
-  "Save",
-
-
+* Description: Creates a recipe template with functionalities for duplicating and editing, including the following steps:
+* - Source
+* - Assign Controls
+* - Validation
+* - Group
+* - Review
+* - Save
 */
+
 
 
 import { Box, FormControl, Typography, useTheme } from "@mui/material";
@@ -64,6 +63,7 @@ import { Width } from "devextreme-react/cjs/chart";
 import ReviewGrouping from "./ReviewGrouping";
 import axios from "axios";
 import { object } from "yup";
+import { RecipeBaseUrl } from "../../RecipeApi/RecipeAPI";
 
 // Define styles for MUI components
 const useStyles = makeStyles({
@@ -909,7 +909,7 @@ const selectedTagIds = new Set(selectedTagsCheck?.map(tag => tag.TagId));
 // post method for thr  edit template
   const SaveTemplate = () => {
     const endpoint =
-      "http://ec2-15-207-209-96.ap-south-1.compute.amazonaws.com:16700/api/Template/Edit";
+      `${RecipeBaseUrl}Template/Edit/Template/Edit`;
     const body = TemplateBody;
 
     axios

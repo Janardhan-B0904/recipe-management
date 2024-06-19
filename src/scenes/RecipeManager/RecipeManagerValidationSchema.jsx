@@ -1,10 +1,9 @@
-/* 
- * Author: Janardhan B
- * Date: 19-06-2024
- * Description : validation schema for the Recipe manger component
- 
-
+/*
+* Author: Janardhan B
+* Date: 19-06-2024
+* Description: Defines the validation schema for the Recipe Manager component.
 */
+
 
 import * as Yup from 'yup';
 

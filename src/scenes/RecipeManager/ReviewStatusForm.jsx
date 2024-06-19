@@ -1,10 +1,9 @@
-/* 
+/*
 * Author: Janardhan B
 * Date: 19-06-2024
-* Description : user can review the data and  Approve or Reject  the status  for the particular Recipe 
- 
-
+* Description: Enables users to review data and either approve or reject the status of a particular recipe.
 */
+
 import React, { useEffect, useState } from "react";
 import useApiPut from "../../CustomComponents/UseApiPut";
 import swal from "sweetalert";
@@ -13,6 +12,7 @@ import { useFormik } from "formik";
 import { useSelector } from "react-redux";
 import UseApi from "../../CustomComponents/UseApi";
 import axios from "axios";
+import { RecipeBaseUrl } from "../../RecipeApi/RecipeAPI";
 
 const ReviewStatusForm = ({ selectedRow, setStep }) => {
   const formValues = {
@@ -114,7 +114,7 @@ const ReviewStatusForm = ({ selectedRow, setStep }) => {
     };
 
     const response = await axios.put(
-      `http://ec2-15-207-209-96.ap-south-1.compute.amazonaws.com:16700/api/Recipe/Approve`,
+      `${RecipeBaseUrl}Recipe/Approve`,
       approveStatus
     );
 
@@ -145,7 +145,7 @@ const ReviewStatusForm = ({ selectedRow, setStep }) => {
     };
 
     const response = await axios.put(
-      `http://ec2-15-207-209-96.ap-south-1.compute.amazonaws.com:16700/api/Recipe/Approve`,
+      `${RecipeBaseUrl}Template/EditRecipe/Approve`,
       RejectStatus
     );
 

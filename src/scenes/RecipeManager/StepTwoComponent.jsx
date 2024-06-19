@@ -1,8 +1,9 @@
-/* 
+/*
 * Author: Janardhan B
 * Date: 19-06-2024
-* Description : second step to  revie the all  fields then save the componet
+* Description: The second step involves reviewing all fields and then saving the component.
 */
+
 import React from "react";
 import { Form, Button, Row } from "react-bootstrap";
 import { Box, TextField } from "@mui/material";

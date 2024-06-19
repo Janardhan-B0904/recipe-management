@@ -1,10 +1,9 @@
-/* 
+/*
 * Author: Janardhan B
 * Date: 19-06-2024
-* Description : first step to creating the recipe  user can enert the all values  
- 
-
+* Description: The initial step in creating a recipe where users can enter all necessary values.
 */
+
 import React, { useEffect, useState } from "react";
 import { Form, Button, Row } from "react-bootstrap";
 import { Box } from "@mui/material";

@@ -1,10 +1,10 @@
-/* 
+/*
 * Author: Janardhan B
 * Date: 19-06-2024
-* Description : craeating the  Resuable componets for the craetion of Recipe manager
- 
-
+* Description: Creating reusable components for the Recipe Manager.
+* Time Stamp: 19-06-2024
 */
+
 import React, { useEffect, useState } from "react";
 import { Box } from "@mui/material";
 import StepOneComponent from "./StepOneComponent";
@@ -17,6 +17,7 @@ import useApiPost from "../../CustomComponents/UseApiPost";
 import swal from "sweetalert";
 import { AddDependency, ResetAddRecipeManger } from "../../Features/RecipeSlice";
 import axios from "axios";
+import { RecipeBaseUrl } from "../../RecipeApi/RecipeAPI";
 
 const CreateRecipeForm = ({ setStep }) => {
   // State variables initialization
@@ -175,7 +176,7 @@ const CreateRecipeForm = ({ setStep }) => {
     handleSubmit();
     try {
       const response = await axios.post(
-        "http://ec2-15-207-209-96.ap-south-1.compute.amazonaws.com:16700/api/Recipe/Save",
+        `${RecipeBaseUrl}Recipe/Save`,
         TemplateBody
       );
 

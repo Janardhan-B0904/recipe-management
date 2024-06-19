@@ -1,10 +1,9 @@
-/* 
+/*
 * Author: Janardhan B
 * Date: 19-06-2024
-* Description : craeating the  Resuable componets for the craetion of Edit Recipe manager 
- 
-
+* Description: Creating reusable components for the Edit Recipe Manager.
 */
+
 
 import React, { useEffect, useState } from "react";
 import { Box } from "@mui/material";
@@ -19,6 +18,7 @@ import useApiPost from "../../CustomComponents/UseApiPost";
 import swal from "sweetalert";
 import axios from "axios";
 import { AddDependency, AddRecipeManagerRowData, ResetAddRecipeManger } from "../../Features/RecipeSlice";
+import { RecipeBaseUrl } from "../../RecipeApi/RecipeAPI";
 
 const EditRecipeForm = ({ setStep, recipeId }) => {
   const [stepOne, setStepOne] = useState(true);
@@ -151,7 +151,7 @@ const EditRecipeForm = ({ setStep, recipeId }) => {
     handleSubmit();
     try {
       const response = await axios.post(
-        "http://ec2-15-207-209-96.ap-south-1.compute.amazonaws.com:16700/api/Recipe/Edit",
+        `${RecipeBaseUrl}Recipe/Edit`,
         TemplateBody
       );
   

@@ -1,10 +1,9 @@
-/* 
+/*
 * Author: Janardhan B
 * Date: 19-06-2024
-* Description : user can review the  when the recipe created or modified or Approve  with time stamp
- 
-
+* Description: Allows users to review, create, modify, or approve recipes, with timestamps for each action.
 */
+
 import React, { useState, useEffect } from "react";
 import { Form, Button, Row } from "react-bootstrap";
 import { Box } from "@mui/material";
