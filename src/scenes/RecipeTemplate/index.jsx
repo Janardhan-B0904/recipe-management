@@ -1,3 +1,9 @@
+/* 
+  author :Janardhan B, 
+ description : creating the Grid table with craetion and  dupliacte action based action Ui will render
+ Time Stamp :19/6/2024
+
+*/
 import { Box, Button, Typography, useTheme } from "@mui/material";
 import { DataGrid, GridToolbar } from "@mui/x-data-grid";
 import { tokens } from "../../theme";

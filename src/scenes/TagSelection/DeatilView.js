@@ -1,3 +1,10 @@
+/* 
+  author :Janardhan B, 
+  description :user can view the properties of the each tag
+  Time Stamp:19/6/2024
+
+*/
+
 import { Box } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import { Form, Row } from "react-bootstrap";

@@ -1,3 +1,10 @@
+/* 
+  author :Janardhan B, 
+ description : validation schema for the Recipe manger component
+ Time Stamp :19/6/2024
+
+*/
+
 import * as Yup from 'yup';
 
 export const RecipeManagerValidationSchema = Yup.object().shape({

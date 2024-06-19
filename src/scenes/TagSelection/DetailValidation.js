@@ -1,3 +1,10 @@
+/* 
+  author :Janardhan B, 
+  description :Validation Schema for the Detail view component
+  Time Stamp:19/6/2024
+
+*/
+
 import * as Yup from "yup";
 
 export const DetailValidation = Yup.object().shape({
