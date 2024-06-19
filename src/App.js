@@ -15,8 +15,7 @@ import { ColorModeContext, useMode } from "./theme";
 import Calendar from "./scenes/calendar/calendar";
 import RecipeTemplates from "./scenes/RecipeTemplate";
 import TagSelection from "./scenes/TagSelection";
-import GroupSection from "./scenes/RecipeManager";
-import RecipeManager from "./scenes/RecipeManager";
+
 import RecipeLoad from "./scenes/RecipeLoad";
 import RecipeTest from "./scenes/RecipeTest";
 import RecipeManager1 from "./scenes/RecipeManager/RecipeManager";

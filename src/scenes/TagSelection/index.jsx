@@ -1,6 +1,4 @@
-
-{
-  /* 
+/* 
   author :Janardhan B, 
  description : Recipe template Creation 
   "Source",
@@ -12,8 +10,9 @@
 
 
 */
-}
 
+
+// Import necessary modules and components from Material-UI and other libraries
 import { Box, FormControl, Typography, useTheme } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
 import { tokens } from "../../theme";
@@ -55,23 +54,24 @@ import {
 import UseApi from "../../CustomComponents/UseApi";
 import { TagSelectionValidationSchema } from "./TagSelectionValidationSchema";
 import { useFormik } from "formik";
-import DetailView from "./DeatilView";
-import * as AspNetData from "devextreme-aspnet-data-nojquery";
-import GroupDetailView from "./GroupDetailView";
+
 import useApiPost from "../../CustomComponents/UseApiPost";
 import GroupRowDrag from "./GroupRowDrag";
 import FormatListNumberedIcon from "@mui/icons-material/FormatListNumbered";
 import { Width } from "devextreme-react/cjs/chart";
 import ReviewGrouping from "./ReviewGrouping";
 import axios from "axios";
+
+// Define custom styles using makeStyles from Material-UI
 const useStyles = makeStyles({
   completedIcon: {
     color: "green !important",
   },
 });
+
+// Define custom styles for the Select component
 const colourStyles = {
   option: (styles, { data, isDisabled, isFocused, isSelected }) => {
-    // const color = chroma(data.color);
     return {
       ...styles,
       backgroundColor: isFocused ? "#0096fb" : "white",
@@ -80,6 +80,7 @@ const colourStyles = {
   },
 };
 
+// Define the steps for the Stepper component
 const steps = [
   "Source",
   "Assign Controls",
@@ -88,6 +89,8 @@ const steps = [
   "Review",
   "Save",
 ];
+
+// Define initial values for the form fields
 const initialValues = {
   TemplateName: "",
   Source: [],
@@ -109,71 +112,13 @@ const initialValues = {
   Description: "",
   AgreetoTerms: false,
 };
-const apiResponse = {
-  "Group 1": [
-    {
-      TagName: "Speed",
-      TagAddress: "T001",
-      type: "dropdown",
-      name: "BlenderSpeed",
-      options: ["Low", "Medium", "High"],
-      ParamValue: "High",
-      values: {
-        Description: "Measure speed",
-        UnitofMeasure: "RPM",
-        Minimumvalue: "100",
-        Maximumvalue: "1000",
-      },
-    },
-    {
-      TagName: "Temperature",
-      TagAddress: "T002",
-      type: "text",
-      name: "TemperatureControl",
-      options: "",
-      ParamValue: "451",
-      values: {
-        Description: "Measure temperature",
-        UnitofMeasure: "°C",
-        Minimumvalue: "0",
-        Maximumvalue: "1000",
-      },
-    },
-  ],
-  "Group 2": [
-    {
-      TagName: "Pressure",
-      TagAddress: "T003",
-      type: "checkbox",
-      name: "PressureSensor",
-      options: "",
-      ParamValue: "1",
-      values: {
-        Description: "Measure pressure",
-        UnitofMeasure: "psi",
-        Minimumvalue: "0",
-        Maximumvalue: "50",
-      },
-    },
-    {
-      TagName: "Flow",
-      TagAddress: "T004",
-      type: "dropdown",
-      name: "FlowRate",
-      options: ["Low", "Medium", "High"],
-      ParamValue: "Low",
-      values: {
-        Description: "Measure flow rate",
-        UnitofMeasure: "L/min",
-        Minimumvalue: "0",
-        Maximumvalue: "10",
-      },
-    },
-  ],
-};
+
 const TagSelection = () => {
+  // Use theme and custom tokens for styling
   const theme = useTheme();
   const colors = tokens(theme.palette.mode);
+
+  // Define various state variables
   const [ActiveStep, setActiveStep] = useState(0);
   const [searchTerm, setSearchTerm] = useState("");
   const [GroupsearchTerm, setGroupsearchTerm] = useState("");
@@ -202,6 +147,9 @@ const TagSelection = () => {
   const [GroupfilteredData, setGroupfilteredData] = useState("");
   const [SaveGroupfilteredData, setSaveGroupfilteredData] = useState(null);
   const [fields, setFields] = useState([{ DropText: "", Dropvalue: "" }]);
+  const dispatch = useDispatch();
+
+  // Setup formik for form handling and validation
   const {
     values,
     handleBlur,
@@ -219,557 +167,302 @@ const TagSelection = () => {
     validationSchema: TagSelectionValidationSchema,
     validateOnChange: false,
     onSubmit: (values) => {
-      //console.log(values);
+      // Handle form submission
     },
   });
 
+  // Handle adding a new field to the integer drop-down input
   const handleAddField = () => {
     setFields([...fields, { DropText: "", Dropvalue: "" }]);
   };
 
+  // Handle removing a field from the integer drop-down input
   const handleRemoveField = (index) => {
-    // Check if there is only one field remaining, if so, don't remove it
+    // Ensure at least one field remains
     if (fields.length === 1) {
       return;
     }
 
-    // Update the fields state by removing the field at the specified index
+    // Remove the field at the specified index
     const newFields = fields.filter((_, i) => i !== index);
     setFields(newFields);
 
-    // Assign the updated fields to updatedTagData
+    // Update tag data with the new fields
     const updatedTagData = newFields;
 
-    // Check if all field values are not empty
+    // Check if all field values are non-empty
     const areAllValuesNotEmpty = (data) => {
       return data.every(
         (field) => field.DropText.trim() !== "" && field.Dropvalue.trim() !== ""
       );
     };
 
-    // Determine the color based on whether all field values are non-empty
+    // Determine the color based on field values
     const color = areAllValuesNotEmpty(updatedTagData) ? "#70d8bd" : "#ff0000";
 
     // Update selectedTagsData with the updatedTagData and color
-    const updatedPropertyData = selectedTagsData.map((tag) => {
-      if (tag.TagId === AddPropeties) {
-        return {
-          ...tag,
-          fields: updatedTagData, // Include the updated fields
-          colors: color,
-        };
-      } else {
-        return tag;
-      }
-    });
-
-    // Update the selectedTagsData state and dispatch the updated data
-    setSelectedTagsData(updatedPropertyData);
-    dispatch(AddPropertyRowData(updatedPropertyData));
-    dispatch(AddSelectedRowProperties(updatedPropertyData));
-  };
-
-  const FiledhandleChange = (index, event) => {
-    // Update the fields state with the new value
-    const newFields = fields.map((field, i) => {
-      if (i === index) {
-        return { ...field, [event.target.name]: event.target.value };
-      }
-      return field;
-    });
-    setFields(newFields);
-
-    // Check if all field values are not empty
-    const areAllValuesNotEmpty = (data) => {
-      return data.every(
-        (field) => field.DropText.trim() !== "" && field.Dropvalue.trim() !== ""
-      );
+    // Update the selected tags data based on a condition
+const updatedPropertyData = selectedTagsData.map((tag) => {
+  // If the tag's ID matches the specified property ID, update its fields and color
+  if (tag.TagId === AddPropeties) {
+    return {
+      ...tag,
+      fields: updatedTagData, // Include the updated fields
+      colors: color, // Set the tag's color
     };
+  } else {
+    // Otherwise, return the tag unchanged
+    return tag;
+  }
+});
 
-    // Determine the color based on whether all field values are non-empty
-    const color = areAllValuesNotEmpty(newFields) ? "#70d8bd" : "#ff0000";
+// Update the state with the new tags data and dispatch actions
+setSelectedTagsData(updatedPropertyData);
+dispatch(AddPropertyRowData(updatedPropertyData));
+dispatch(AddSelectedRowProperties(updatedPropertyData));
+};
 
-    // Update selectedTagsData with the updated fields and color
-    const updatedPropertyData = selectedTagsData.map((tag) => {
-      if (tag.TagId === AddPropeties) {
-        return {
-          ...tag,
-          fields: newFields, // Include the updated fields
-          colors: color,
-        };
-      } else {
-        return tag;
-      }
-    });
-
-    // Update the selectedTagsData state and dispatch the updated data
-    setSelectedTagsData(updatedPropertyData);
-    dispatch(AddPropertyRowData(updatedPropertyData));
-    dispatch(AddSelectedRowProperties(updatedPropertyData));
-    console.log(updatedPropertyData, "updatedPropertyData");
-  };
-
-  const dispatch = useDispatch();
-
-  const [errors1, setErrors] = useState({});
-
-  const txthandleChange = (e) => {
-    const { name, value } = e.target;
-    setValues((prevValues) => ({
-      ...prevValues,
-      [name]: value.replace(/  +/g, " "),
-    }));
-  };
-
-  const ValidateTemplateName = () => {
-    let errorMsg = "";
-    const textpattern = /^[a-zA-Z\s]+([-_0-9a-zA-Z\s]+)*[-_0-9a-zA-Z\s]$/;
-    if (!values.TemplateName) {
-      errorMsg = "Please enter Template Name.";
-    } else if (!textpattern.test(values.TemplateName)) {
-      errorMsg = "Allow only alphanumeric.";
+const FiledhandleChange = (index, event) => {
+  // Update the fields state with the new value from the event
+  const newFields = fields.map((field, i) => {
+    if (i === index) {
+      return { ...field, [event.target.name]: event.target.value };
     }
-    return errorMsg;
-  };
+    return field;
+  });
+  setFields(newFields);
 
-  const ValidateCcno = () => {
-    let errorMsg = "";
-    const textpattern = /^[a-zA-Z0-9\s/_-]+$/;
-    if (!values.Ccno) {
-      errorMsg = "Please enter Change Control Number.";
-    } else if (!textpattern.test(values.Ccno)) {
-      errorMsg = "Allow only alphanumeric.";
-    }
-    return errorMsg;
-  };
-
-  const ValidateSource = () => {
-    let errorMsg = "";
-    if (values?.Source?.length === 0) {
-      errorMsg = "Please select Source.";
-    }
-    return errorMsg;
-  };
-
-  const ValidateEquipment = () => {
-    let errorMsg = "";
-    if (values?.equipments?.length === 0) {
-      errorMsg = "Please select Equipment.";
-    }
-    return errorMsg;
-  };
-  const ValidateUnitofMeasure = () => {
-    let errorMsg = "";
-    const textpattern = /^[a-zA-Z\s]+([-_0-9a-zA-Z\s]+)*[-_0-9a-zA-Z\s]$/;
-    if (!values.UnitofMeasure) {
-      errorMsg = "Please enter Unit of Measure.";
-    } else if (!textpattern.test(values.UnitofMeasure)) {
-      errorMsg = "Allow only alphanumeric.";
-    }
-    return errorMsg;
-  };
-
-  const ValidateDecimalPlaces = () => {
-    let errorMsg = "";
-    const textpattern = /^[0-9]([0-9\s-_]*[0-9])?$/;
-
-    if (!values.DecimalPlaces) {
-      errorMsg = "Please enter Decimal places.";
-    } else if (!textpattern.test(values.DecimalPlaces)) {
-      errorMsg = "Allow only alphanumeric.";
-    }
-    return errorMsg;
-  };
-  const ValidateMaximumvalue = () => {
-    let errorMsg = "";
-    const textpattern = /^[0-9]([0-9\s-_]*[0-9])?$/;
-    if (!values.Maximumvalue) {
-      errorMsg = "Please enter Maximum value.";
-    } else if (!textpattern.test(values.Maximumvalue)) {
-      errorMsg = "Allow only numbers.";
-    }
-    return errorMsg;
-  };
-  const ValidateMinimumValue = () => {
-    let errorMsg = "";
-    const textpattern = /^[0-9]([0-9\s-_]*[0-9])?$/;
-    if (!values.MinimumValue) {
-      errorMsg = "Please enter Minimum Valaue.";
-    } else if (!textpattern.test(values.MinimumValue)) {
-      errorMsg = "Allow only numbers.";
-    }
-    return errorMsg;
-  };
-  const ValidateDropText = () => {
-    let errorMsg = "";
-    const textpattern = /^[a-zA-Z\s]+([-_0-9a-zA-Z\s]+)*[-_0-9a-zA-Z\s]$/;
-    if (!values.DropText) {
-      errorMsg = "Please enter Drop text.";
-    } else if (!textpattern.test(values.DropText)) {
-      errorMsg = "Allow only alphanumeric.";
-    }
-    return errorMsg;
-  };
-  const ValidateDropValue = () => {
-    let errorMsg = "";
-    const textpattern = /^[0-9]([0-9\s-_]*[0-9])?$/;
-    if (!values.DropValue) {
-      errorMsg = "Please enter Drop value.";
-    } else if (!textpattern.test(values.DropValue)) {
-      errorMsg = "Allow only numbers.";
-    }
-    return errorMsg;
-  };
-  const ValidateTrueText = () => {
-    let errorMsg = "";
-    const textpattern = /^[a-zA-Z\s]+([-_0-9a-zA-Z\s]+)*[-_0-9a-zA-Z\s]$/;
-    if (!values.TrueText) {
-      errorMsg = "Please enter True Text.";
-    } else if (!textpattern.test(values.TrueText)) {
-      errorMsg = "Allow only alphanumeric.";
-    }
-    return errorMsg;
-  };
-  const ValidateTrueValues = () => {
-    let errorMsg = "";
-    const textpattern = /^[0-9]([0-9\s-_]*[0-9])?$/;
-    if (!values.TrueValues) {
-      errorMsg = "Please enter True value.";
-    } else if (!textpattern.test(values.TrueValues)) {
-      errorMsg = "Allow only numbers.";
-    }
-    return errorMsg;
-  };
-  const ValidateFalseText = () => {
-    let errorMsg = "";
-    const textpattern = /^[a-zA-Z\s]+([-_0-9a-zA-Z\s]+)*[-_0-9a-zA-Z\s]$/;
-    if (!values.FalseText) {
-      errorMsg = "Please enter False text.";
-    } else if (!textpattern.test(values.FalseText)) {
-      errorMsg = "Allow only alphanumeric.";
-    }
-    return errorMsg;
-  };
-  const ValidateFalseValues = () => {
-    let errorMsg = "";
-    const textpattern = /^[0-9]([0-9\s-_]*[0-9])?$/;
-    if (!values.FalseValues) {
-      errorMsg = "Please enter False text.";
-    } else if (!textpattern.test(values.FalseValues)) {
-      errorMsg = "Allow only numbers.";
-    }
-    return errorMsg;
-  };
-
-  const handleSourceValidate = (e) => {
-    const { name } = e.target;
-    let errorMsg = "";
-
-    switch (name) {
-      case "TemplateName":
-        errorMsg = ValidateTemplateName();
-        break;
-      case "Source":
-        errorMsg = ValidateSource();
-        break;
-      case "equipments":
-        errorMsg = ValidateEquipment();
-        break;
-      case "Ccno":
-        errorMsg = ValidateCcno();
-        break;
-      case "UnitofMeasure":
-        errorMsg = ValidateUnitofMeasure();
-        break;
-      case "DecimalPlaces":
-        errorMsg = ValidateDecimalPlaces();
-        break;
-      case "Maximumvalue":
-        errorMsg = ValidateMaximumvalue();
-        break;
-      case "MinimumValue":
-        errorMsg = ValidateMinimumValue();
-        break;
-      case "DropText":
-        errorMsg = ValidateDropText();
-        break;
-      case "DropValue":
-        errorMsg = ValidateDropValue();
-        break;
-      case "TrueText":
-        errorMsg = ValidateTrueText();
-        break;
-      case "TrueValues":
-        errorMsg = ValidateTrueValues();
-        break;
-      case "FalseText":
-        errorMsg = ValidateFalseText();
-        break;
-      case "FalseValues":
-        errorMsg = ValidateFalseValues();
-        break;
-      default:
-        break;
-    }
-
-    setErrors((prevErrors) => ({
-      ...prevErrors,
-      [name]: errorMsg,
-    }));
-  };
-
-  const handleFormSourceValidation = () => {
-    const { TemplateName, equipments, Source, Ccno } = values;
-    let errors = {};
-    errors.TemplateName = ValidateTemplateName();
-    errors.Source = ValidateSource();
-    errors.equipments = ValidateEquipment();
-    errors.Ccno = ValidateCcno();
-    setErrors(errors);
-    return errors;
-  };
-  const handleDecimalValidation = () => {
-    const { UnitofMeasure, DecimalPlaces, Maximumvalue, MinimumValue } = values;
-    let errors = {};
-    errors.UnitofMeasure = ValidateUnitofMeasure();
-    errors.DecimalPlaces = ValidateDecimalPlaces();
-    errors.Maximumvalue = ValidateMaximumvalue();
-    errors.MinimumValue = ValidateMinimumValue();
-    setErrors(errors);
-    return errors;
-  };
-  const handleIntegerValidation = () => {
-    const { DropText, DropValue, DecimalPlaces, Maximumvalue, MinimumValue } =
-      values;
-    let errors = {};
-    errors.DropText = ValidateDropText();
-    errors.DropValue = ValidateDropValue();
-
-    setErrors(errors);
-    return errors;
-  };
-  const handleBooleanValidation = () => {
-    const { TrueText, TrueValues, Maximumvalue, MinimumValue } = values;
-    let errors = {};
-    errors.TrueText = ValidateTrueText();
-    errors.TrueValues = ValidateTrueValues();
-    errors.FalseText = ValidateFalseText();
-    errors.FalseValues = ValidateFalseValues();
-    setErrors(errors);
-    return errors;
-  };
-  const isValid = (errors) => {
-    return Object.values(errors).every((error) => !error);
-  };
-
-  const handleSourceSubmit = (event) => {
-    event.preventDefault();
-    setPropertiesShow(false);
-    handleSubmit();
-    setTouched({
-      TemplateName: true,
-      equipments: true,
-      Source: true,
-      equipments: true,
-      Ccno: true,
-    });
-
-    validateForm().then((errors) => {
-      if (
-        !errors.TemplateName &&
-        !errors.Source &&
-        !errors.equipments &&
-        !errors.Ccno &&
-        selectedTagsData.length !== 0
-      ) {
-        // No errors, proceed with the next step
-        dispatch(AddTemplateNme(values.TemplateName));
-        setActiveStep(1);
-        setTemplateShow(true);
-      } else {
-        // There are errors, don't proceed
-        console.log("Validation errors:", errors);
-      }
-    });
-    dispatch(AddSoureceStepValues(values));
-  };
-  const handleControlSubmit = (event) => {
-    event.preventDefault();
-    let errors = {};
-
-    if (ControlTypeValue === 1) {
-      errors = handleDecimalValidation();
-    } else if (ControlTypeValue === 2) {
-      errors = handleIntegerValidation();
-    } else if (ControlTypeValue === 3) {
-      errors = handleBooleanValidation();
-    }
-    console.log(errors, "controlerrors");
-  };
-  const DecimalValues = {
-    UnitofMeasure: values.UnitofMeasure,
-    DecimalPlaces: values.DecimalPlaces,
-    Maximumvalue: values.Maximumvalue,
-    MinimumValue: values.MinimumValue,
-  };
-
-  const IntegerValues = {
-    DropText: values.DropText,
-    DropValue: values.DropValue,
-  };
-  const areAllValuesNotEmpty = (obj) => {
-    return Object.values(obj).every(
-      (value) => value !== undefined && value !== null && value !== ""
+  // Function to check if all field values are non-empty
+  const areAllValuesNotEmpty = (data) => {
+    return data.every(
+      (field) => field.DropText.trim() !== "" && field.Dropvalue.trim() !== ""
     );
   };
-  const BooleanValues = {
-    TrueText: values.TrueText,
-    TrueValues: values.TrueValues,
-    FalseText: values.FalseText,
-    FalseValues: values.FalseValues,
-  };
 
-  const PropertieshandleChange = (e) => {
-    const { name, value } = e.target;
+  // Determine the color based on whether all field values are non-empty
+  const color = areAllValuesNotEmpty(newFields) ? "#70d8bd" : "#ff0000";
 
-    // Update the form values managed by useFormik
-    handleChange(e);
-
-    // Clean the input value by removing extra spaces
-    const cleanedValue = value.replace(/  +/g, " ");
-
-    let updatedTagData;
-    if (ControlTypeValue === 1) {
-      updatedTagData = { ...DecimalValues, [name]: cleanedValue };
-    } else if (ControlTypeValue === 2) {
-      updatedTagData = { ...IntegerValues, [name]: cleanedValue };
-    } else if (ControlTypeValue === 3) {
-      updatedTagData = { ...BooleanValues, [name]: cleanedValue };
+  // Update selectedTagsData with the updated fields and color
+  const updatedPropertyData = selectedTagsData.map((tag) => {
+    if (tag.TagId === AddPropeties) {
+      return {
+        ...tag,
+        fields: newFields, // Include the updated fields
+        colors: color, // Set the tag's color
+      };
+    } else {
+      // Otherwise, return the tag unchanged
+      return tag;
     }
+  });
 
-    if (updatedTagData) {
-      const color = areAllValuesNotEmpty(updatedTagData)
-        ? "#70d8bd"
-        : "#ff0000";
+  // Update the selectedTagsData state and dispatch the updated data
+  setSelectedTagsData(updatedPropertyData);
+  dispatch(AddPropertyRowData(updatedPropertyData));
+  dispatch(AddSelectedRowProperties(updatedPropertyData));
+  console.log(updatedPropertyData, "updatedPropertyData");
+};
 
-      const PropertyData = selectedTagsData.map((tag) => {
-        if (tag.TagId === AddPropeties) {
-          return {
-            ...tag,
-            ...updatedTagData,
-            colors: color,
-          };
-        } else {
-          return tag;
-        }
-      });
+// Handle form submission with validation
+const handleSourceSubmit = (event) => {
+  event.preventDefault();
+  setPropertiesShow(false); // Hide properties
+  handleSubmit(); // Submit the form
+  setTouched({
+    TemplateName: true,
+    equipments: true,
+    Source: true,
+    Ccno: true,
+  });
 
-      setSelectedTagsData(PropertyData);
-      dispatch(AddPropertyRowData(PropertyData));
-      dispatch(AddSelectedRowProperties(PropertyData));
-      console.log(selectedTagsData, "PropertyDataselectedTagsData");
+  // Validate the form and proceed based on the result
+  validateForm().then((errors) => {
+    if (
+      !errors.TemplateName &&
+      !errors.Source &&
+      !errors.equipments &&
+      !errors.Ccno &&
+      selectedTagsData.length !== 0
+    ) {
+      // No errors, proceed with the next step
+      dispatch(AddTemplateNme(values.TemplateName));
+      setActiveStep(1); // Move to the next step
+      setTemplateShow(true); // Show the template
+    } else {
+      // There are errors, don't proceed
+      console.log("Validation errors:", errors);
     }
-  };
+  });
+  dispatch(AddSoureceStepValues(values));
+};
 
-  const ConstValidateData = areAllValuesNotEmpty(selectedTagsData);
-  console.log(ConstValidateData, "ConstValidateData");
-  const Addproperties = () => {
+// Assign values for numerical dropdown
+const DecimalValues = {
+  UnitofMeasure: values.UnitofMeasure,
+  DecimalPlaces: values.DecimalPlaces,
+  Maximumvalue: values.Maximumvalue,
+  MinimumValue: values.MinimumValue,
+};
+
+// Assign values for integer dropdown
+const IntegerValues = {
+  DropText: values.DropText,
+  DropValue: values.DropValue,
+};
+
+// Function to check if all values in an object are not empty
+const areAllValuesNotEmpty = (obj) => {
+  return Object.values(obj).every(
+    (value) => value !== undefined && value !== null && value !== ""
+  );
+};
+
+// Assign values for boolean dropdown
+const BooleanValues = {
+  TrueText: values.TrueText,
+  TrueValues: values.TrueValues,
+  FalseText: values.FalseText,
+  FalseValues: values.FalseValues,
+};
+
+// Handle property changes dynamically
+const PropertieshandleChange = (e) => {
+  const { name, value } = e.target;
+
+  // Update the form values managed by useFormik
+  handleChange(e);
+
+  // Clean the input value by removing extra spaces
+  const cleanedValue = value.replace(/  +/g, " ");
+
+  let updatedTagData;
+  if (ControlTypeValue === 1) {
+    updatedTagData = { ...DecimalValues, [name]: cleanedValue };
+  } else if (ControlTypeValue === 2) {
+    updatedTagData = { ...IntegerValues, [name]: cleanedValue };
+  } else if (ControlTypeValue === 3) {
+    updatedTagData = { ...BooleanValues, [name]: cleanedValue };
+  }
+
+  // Check if all values are set, then set color property to green else red
+  if (updatedTagData) {
+    const color = areAllValuesNotEmpty(updatedTagData) ? "#70d8bd" : "#ff0000";
+
+    // Update selectedTagsData with the updated fields and color
     const PropertyData = selectedTagsData.map((tag) => {
       if (tag.TagId === AddPropeties) {
         return {
           ...tag,
-          values,
-          colors: "#70d8bd",
+          ...updatedTagData,
+          colors: color, // Set the tag's color
         };
       } else {
-        return tag; // Return the original tag if the condition is not met
+        // Otherwise, return the tag unchanged
+        return tag;
       }
     });
+
+    // Update the state and dispatch actions
     setSelectedTagsData(PropertyData);
     dispatch(AddPropertyRowData(PropertyData));
-    console.log(selectedTagsData, "selectedTagsData");
-  };
+    dispatch(AddSelectedRowProperties(PropertyData));
+    console.log(selectedTagsData, "PropertyDataselectedTagsData");
+  }
+};
 
-  const [ValaidateRow, setValaidateRow] = useState(false);
+// Validate if all values are not empty
+const ConstValidateData = areAllValuesNotEmpty(selectedTagsData);
+console.log(ConstValidateData, "ConstValidateData");
 
-  useEffect(() => {
-    const checkRedColor = selectedTagsData.some(
-      (tag) => tag.colors === "#ff0000"
-    );
-    setValaidateRow(checkRedColor);
-  }, [selectedTagsData]);
-  console.log(ValaidateRow, "ValaidateRow");
+const [ValaidateRow, setValaidateRow] = useState(false);
 
-  const EditGroupingData = useSelector((state) => state.RMS.GroupRowData);
-  console.log(JSON.stringify(EditGroupingData), "EditGroupingData");
+// Check all rows have properties then update row color
+useEffect(() => {
+  const checkRedColor = selectedTagsData.some(
+    (tag) => tag.colors === "#ff0000"
+  );
+  setValaidateRow(checkRedColor);
+}, [selectedTagsData]);
+console.log(ValaidateRow, "ValaidateRow");
 
-  const Tagcolumns = [
-    { field: "TagId", headerName: "S.No", flex: 1, width: 100 },
-    {
-      field: "TagName",
-      headerName: "Tag Name",
-      flex: 1,
-      cellClassName: "name-column--cell",
-      width: 300,
-    },
-    { field: "TagAddress", headerName: "Tag Address", flex: 1, width: 200 },
-    { field: "DataType", headerName: "Data Type", flex: 1, width: 100 },
-    {
-      field: "delete",
-      headerName: "Delete",
-      flex: 0.5,
-      renderCell: (params) => (
-        <DeleteForeverIcon
-          style={{ cursor: "pointer", color: "red" }}
-          onClick={() => handleDeleteRow(params.row.TagId)}
-        />
-      ),
-    },
-  ];
-  const columns = [
-    { field: "TagId", headerName: "S.No", flex: 1, width: 100 },
-    {
-      field: "TagName",
-      headerName: "Tag Name",
-      flex: 1,
-      width: 300,
-      cellClassName: "name-column--cell",
-    },
-    { field: "TagAddress", headerName: "Tag Address", flex: 1, width: 200 },
-    { field: "DataType", headerName: "Data Type", flex: 1, width: 100 },
-  ];
-  const getRowId = (row) => row.TagId;
+const EditGroupingData = useSelector((state) => state.RMS.GroupRowData);
+console.log(JSON.stringify(EditGroupingData), "EditGroupingData");
+
+// Columns for the first table
+const Tagcolumns = [
+  { field: "TagId", headerName: "Tag Id", flex: 1, width: 100 },
+  {
+    field: "TagName",
+    headerName: "Tag Name",
+    flex: 1,
+    cellClassName: "name-column--cell",
+    width: 300,
+  },
+  { field: "TagAddress", headerName: "Tag Address", flex: 1, width: 200 },
+  { field: "DataType", headerName: "Data Type", flex: 1, width: 100 },
+  {
+    field: "delete",
+    headerName: "Delete",
+    flex: 0.5,
+    renderCell: (params) => (
+      <DeleteForeverIcon
+        style={{ cursor: "pointer", color: "red" }}
+        onClick={() => handleDeleteRow(params.row.TagId)}
+      />
+    ),
+  },
+];
+
+// Columns for the other tables with the extension of the control type
+const columns = [
+  { field: "TagId", headerName: "Tag Id", flex: 1, width: 100 },
+  {
+    field: "TagName",
+    headerName: "Tag Name",
+    flex: 1,
+    width: 300,
+    cellClassName: "name-column--cell",
+  },
+  { field: "TagAddress", headerName: "Tag Address", flex: 1, width: 200 },
+  { field: "DataType", headerName: "Data Type", flex: 1, width: 100 },
+];
+
+// Function to get the row ID
+const getRowId = (row) => row.TagId;
 
   // Dragged data
-  const GroupDragRowData = useSelector((state) => state.RMS.GroupRowData);
-  console.log(JSON.stringify(GroupDragRowData), "GroupDragRowData");
-  const selectedControlTypes1 = useSelector(
-    (state) => state.RMS.RecipeTemplate.controlTypes
-  );
-  useEffect(() => {
-    setSelectedControlTypes(selectedControlTypes1);
-    console.log("Found List View control type update");
-  }, [selectedControlTypes1]);
+const GroupDragRowData = useSelector((state) => state.RMS.GroupRowData);
+console.log(JSON.stringify(GroupDragRowData), "GroupDragRowData");
 
-  // Api Calls
-  const selectedTagsCheck = useSelector((state) => state.RMS.RecipeTemplate.selectedTags);
+// Selected control types from state and update on change
+const selectedControlTypes1 = useSelector(
+  (state) => state.RMS.RecipeTemplate.controlTypes
+);
+useEffect(() => {
+  setSelectedControlTypes(selectedControlTypes1);
+  console.log("Found List View control type update");
+}, [selectedControlTypes1]);
+
+// API Calls
+// Selected tags from state
+const selectedTagsCheck = useSelector(
+  (state) => state.RMS.RecipeTemplate.selectedTags
+);
 console.log(JSON.stringify(selectedTagsCheck), "selectedTagsCheck");
 
 // Create a set of TagIds from selectedTagsCheck
-const selectedTagIds = new Set(selectedTagsCheck.map(tag => tag.TagId));
+const selectedTagIds = new Set(selectedTagsCheck.map((tag) => tag.TagId));
 
-  // Tag data
-  const { error: Tagerror, data: TagData } = UseApi(
-    `Tags?sourceId=${values?.Source?.value}&equipmentId=${values?.equipments?.value}`
-  );
-  const TagRowData = TagData?.ObjectResult;
+// Tag data
+const { error: Tagerror, data: TagData } = UseApi(
+  `Tags?sourceId=${values?.Source?.value}&equipmentId=${values?.equipments?.value}`
+);
+const TagRowData = TagData?.ObjectResult;
 
-  let filteredRows = [];
+// Filter TagRowData based on selectedTagIds and searchTerm
+let filteredRows = [];
 if (TagRowData) {
-  // Filter out rows with TagId present in selectedTagIds
-  filteredRows = TagRowData.filter(row => !selectedTagIds.has(row.TagId));
-
-  // Further filter based on searchTerm if needed
+  filteredRows = TagRowData.filter((row) => !selectedTagIds.has(row.TagId));
   if (searchTerm) {
     filteredRows = filteredRows.filter(
       (row) =>
@@ -780,84 +473,90 @@ if (TagRowData) {
   }
 }
 
-  // Source
-  const { error: Sourceerror, data: SourceData } = UseApi("Sources");
-  const SourceOptions = SourceData?.ObjectResult.map((item) => ({
-    value: item.SourceId,
-    label: item.SourceName,
-  }));
-  // Equipment
+// Source data
+const { error: Sourceerror, data: SourceData } = UseApi("Sources");
+const SourceOptions = SourceData?.ObjectResult.map((item) => ({
+  value: item.SourceId,
+  label: item.SourceName,
+}));
 
-  const { error: Equipmenterror, data: EquipmentData } = UseApi(
-    `Equipments?sourceId=${values?.Source?.value}`
-  );
-  const EquipmentOptions = EquipmentData?.ObjectResult.map((item) => ({
-    value: item.EquipmentId,
-    label: item.EquipmentName,
-  }));
-  // Control type
-  const { error: Controlerror, data: ControlData } = UseApi("ControlTypes");
-  const ControlOptions = ControlData?.ObjectResult?.map((item) => ({
-    value: item.ControlTypeId,
-    label: item.ControlTypeName,
-  }));
+// Equipment data
+const { error: Equipmenterror, data: EquipmentData } = UseApi(
+  `Equipments?sourceId=${values?.Source?.value}`
+);
+const EquipmentOptions = EquipmentData?.ObjectResult.map((item) => ({
+  value: item.EquipmentId,
+  label: item.EquipmentName,
+}));
 
-  const renderControlTypeSelect = (params) => {
-    const handleControlTypeChange = (selectedOption) => {
-      setControlTypeValue(selectedOption.value);
-      setPropertiesShow(true);
+// Control type data
+const { error: Controlerror, data: ControlData } = UseApi("ControlTypes");
+const ControlOptions = ControlData?.ObjectResult?.map((item) => ({
+  value: item.ControlTypeId,
+  label: item.ControlTypeName,
+}));
 
-      let updatedTagData = {};
+// Render input fields based on control type and update values
+const renderControlTypeSelect = (params) => {
+  const handleControlTypeChange = (selectedOption) => {
+    setControlTypeValue(selectedOption.value);
+    setPropertiesShow(true);
 
-      if (selectedOption.value === 1) {
-        updatedTagData = DecimalValues;
-      } else if (selectedOption.value === 2) {
-        updatedTagData = IntegerValues;
-      } else if (selectedOption.value === 3) {
-        updatedTagData = BooleanValues;
+    let updatedTagData = {};
+
+    // Determine which set of values to apply based on selected control type
+    if (selectedOption.value === 1) {
+      updatedTagData = DecimalValues;
+    } else if (selectedOption.value === 2) {
+      updatedTagData = IntegerValues;
+    } else if (selectedOption.value === 3) {
+      updatedTagData = BooleanValues;
+    }
+
+    // Update selected tags data with new control type and corresponding values
+    const updatedData = selectedTagsData.map((row) => {
+      if (row.TagId === params.row.TagId) {
+        setAddPropeties(row.TagId);
+        console.log(row.TagName, row.TagAddress, "row.TagAddress");
+        setRowPropetiesTagName(row.TagName);
+        setRowPropetiesTagAddress(row.TagAddress);
+        return {
+          ...row,
+          controlType: selectedOption,
+          ...updatedTagData,
+        };
       }
+      return row;
+    });
 
-      const updatedData = selectedTagsData.map((row) => {
-        if (row.TagId === params.row.TagId) {
-          setAddPropeties(row.TagId);
-          console.log(row.TagName, row.TagAddress, "row.TagAddress");
-          setRowPropetiesTagName(row.TagName);
-          setRowPropetiesTagAddress(row.TagAddress);
-          return {
-            ...row,
-            controlType: selectedOption,
-            ...updatedTagData,
-          };
-        }
-        return row;
-      });
+    // Update state and dispatch actions to update Redux store
+    setSelectedTagsData(updatedData);
+    dispatch(UpdateSelectedTags(updatedData));
+    dispatch(AddSelectedRowProperties(updatedData));
 
-      setSelectedTagsData(updatedData);
+    console.log(updatedData, "selectedTagsDatacontroltype");
+    console.log(selectedOption, "selectedOption");
 
-      dispatch(UpdateSelectedTags(updatedData));
-      dispatch(AddSelectedRowProperties(updatedData));
+    // Reset the values object
+    setValues({
+      Source: SoureceStepValues.Source,
+      equipments: SoureceStepValues.equipments,
+      TemplateName: values.TemplateName,
+      UnitofMeasure: "",
+      DecimalPlaces: "",
+      Maximumvalue: "",
+      MinimumValue: "",
+      TrueText: "",
+      TrueValues: "",
+      FalseText: "",
+      FalseValues: "",
+    });
 
-      console.log(updatedData, "selectedTagsDatacontroltype");
-      console.log(selectedOption, "selectedOption");
+    // Clear fields for dropdown options
+    setFields([{ DropText: "", Dropvalue: "" }]);
+  };
 
-      // Reset the values object
-      setValues({
-        Source: SoureceStepValues.Source,
-        equipments: SoureceStepValues.equipments,
-        TemplateName: values.TemplateName,
-        UnitofMeasure: "",
-        DecimalPlaces: "",
-        Maximumvalue: "",
-        MinimumValue: "",
-        TrueText: "",
-        TrueValues: "",
-        FalseText: "",
-        FalseValues: "",
-      });
 
-      // Clear fields for dropdown options
-      setFields([{ DropText: "", Dropvalue: "" }]);
-    };
 
     return (
       <Form.Group>
@@ -880,6 +579,7 @@ if (TagRowData) {
       </Form.Group>
     );
   };
+  // colums for  contro assigne table with  select drop down
   const controlColumns = [
     ...columns,
     {
@@ -893,14 +593,14 @@ if (TagRowData) {
   const handleBlurForSelect = (field) => () => {
     setFieldTouched(field, true);
   };
-
+// onchange for source
   const handleSourceChange = (selectedOption) => {
     setFieldValue("Source", selectedOption);
     setTouched({ ...touched, Source: true });
     SettagSource(false);
     dispatch(UpdateSource(selectedOption));
   };
-
+// oncahnge for Equipment cahnge
   const handleEquipmentChange = (selectedOption) => {
     setFieldValue("equipments", selectedOption);
     setTouched({ ...touched, equipments: true });
@@ -921,6 +621,7 @@ if (TagRowData) {
     setPropertiesShow(false);
     setSelectedTagsData(SelectedRowProperties);
   };
+  // check handle change for the list view and detail view
   const CheckhandleChange = () => {
     setIsChecked(true);
     setControlTypeValue(1);
@@ -935,11 +636,11 @@ if (TagRowData) {
     setGroupChecked(!GroupChecked);
     setControlTypeValue(1);
   };
-
+// handle the step 
   const handleStepClick = (stepIndex) => {
     setActiveStep(stepIndex);
   };
-
+// sunmitting the slection tags from the popup and removing the duplicates 
   const handleSelectedTagsSubmit = () => {
     // Get the currently selected rows' data
     const selectedRowsData = selectedTags.map((id) =>
@@ -954,7 +655,7 @@ if (TagRowData) {
       new Set(combinedData.map((row) => row.TagId))
     ).map((id) => combinedData.find((row) => row.TagId === id));
 
-    // Update the state
+    // Update the state and dispatch the actions
     setSelectedTagsData(uniqueData);
     SettagSelction(false);
     dispatch(UpdateSelectedTags(uniqueData));
@@ -962,19 +663,19 @@ if (TagRowData) {
     SettagAddButton(true);
   };
 
-  console.log(JSON.stringify(selectedTagsData), "SelectedTagsData");
-  console.log(JSON.stringify(filteredRows), "filteredRows");
-
+  
+// deleting the item from the selected tags
   const handleDeleteRow = (tagId) => {
     const updatedData = selectedTagsData.filter((row) => row.TagId !== tagId);
     setSelectedTagsData(updatedData);
     dispatch(UpdateSelectedTags(updatedData));
   };
-
+// selecting the row from tag selection
   const handleRowSelectionChange = (selectionModel, row) => {
     console.log(row, "selectionrow");
     setSelectedTags(selectionModel);
   };
+  // assign the values to the  input fileds based on the control type for the each row
   const handleRowClick = (params) => {
     const rowData = params.row;
     setValues({
@@ -1004,6 +705,7 @@ if (TagRowData) {
       FalseText: false,
       FalseValues: false,
     });
+    // Upadte the related sates 
     setControlTypeValue(rowData.controlType.value);
     setRowPropetiesTagName(rowData.TagName);
     setRowPropetiesTagAddress(rowData.TagAddress);
@@ -1030,9 +732,8 @@ if (TagRowData) {
   };
 
   // Save Template api
-  console.log(JSON.stringify(SaveGroupfilteredData), "SaveGroupfilteredData");
-  console.log(JSON.stringify(selectedTagsData), "SaveGroupfilteredData");
-
+  
+// creating the  body for the inser peration
   const TemplateBody = {
     userId: 0,
     TemplateName: values?.TemplateName,
@@ -1044,7 +745,7 @@ if (TagRowData) {
       groupName: group.groupName,
       tags: group.rows.map((Tag) => {
         let properties = [];
-  
+
         if (Tag?.controlType?.value === 1) {
           properties = [
             { PropertyId: 8, PropertyValue: Tag?.UnitofMeasure },
@@ -1053,20 +754,21 @@ if (TagRowData) {
             { PropertyId: 12, PropertyValue: Tag?.Maximumvalue },
           ];
         } else if (Tag?.controlType?.value === 2) {
-          properties = Tag?.fields?.map((field, index) => [
-            { PropertyId: 1 + index * 0, PropertyValue: field?.DropText },
-            { PropertyId: 2 + index * 0, PropertyValue: field?.Dropvalue },
-          ]).flat();
+          properties = Tag?.fields
+            ?.map((field, index) => [
+              { PropertyId: 1 + index * 0, PropertyValue: field?.DropText },
+              { PropertyId: 2 + index * 0, PropertyValue: field?.Dropvalue },
+            ])
+            .flat();
         } else if (Tag?.controlType?.value === 3) {
           properties = [
             { PropertyId: 4, PropertyValue: Tag?.TrueText },
             { PropertyId: 6, PropertyValue: Tag?.TrueValues },
             { PropertyId: 5, PropertyValue: Tag?.FalseText },
             { PropertyId: 7, PropertyValue: Tag?.FalseValues },
-           
           ];
         }
-  
+
         return {
           tagId: Tag?.TagId,
           controlTypeId: Tag?.controlType?.value,
@@ -1078,9 +780,9 @@ if (TagRowData) {
       }),
     })),
   };
-  
-  const { postData, error: Saveerror, data: saveData } = useApiPost();
 
+  const { postData, error: Saveerror, data: saveData } = useApiPost();
+// api for  craeting the template creation
   const SaveStep = () => {
     Swal.fire({
       title: "Do you want to save the Template?",
@@ -1097,7 +799,7 @@ if (TagRowData) {
     });
   };
   const SoureceStepValues = useSelector((state) => state.RMS.SoureceStepValues);
-  console.log(SoureceStepValues, "SoureceStepValues");
+//  mainting the state of the field  between steps
   useEffect(() => {
     setValues({
       TemplateName: SoureceStepValues.TemplateName,
@@ -1106,7 +808,7 @@ if (TagRowData) {
       Ccno: SoureceStepValues.Ccno,
     });
   }, [ActiveStep]);
-
+// clear the all sates 
   const CLoseModel = () => {
     setTouched({
       TemplateName: false,
@@ -1115,44 +817,44 @@ if (TagRowData) {
       Ccno: false,
     });
     setValues(initialValues);
-    setErrors(errors);
     setTemplateShow(false);
     setSelectedTagsData([]);
     setAddGroup(0);
   };
-
+// api for template creation
   const SaveTemplate = () => {
-  const endpoint = "http://ec2-15-207-209-96.ap-south-1.compute.amazonaws.com:16700/api/Template/Create";
-  const body = TemplateBody;
+    const endpoint =
+      "http://ec2-15-207-209-96.ap-south-1.compute.amazonaws.com:16700/api/Template/Create";
+    const body = TemplateBody;
 
-  axios.post(endpoint, body)
-    .then(response => {
-      console.log(response.data,"responseData"); 
-      swal({
-        title: "Complete!",
-        text: "Template Created Successfully!",
-        icon: "success",
-        timer: 5000,
-        buttons: false,
+    axios
+      .post(endpoint, body)
+      .then((response) => {
+        console.log(response.data, "responseData");
+        swal({
+          title: "Complete!",
+          text: "Template Created Successfully!",
+          icon: "success",
+          timer: 5000,
+          buttons: false,
+        });
+        setTimeout(() => {
+          CLoseModel();
+          setActiveStep(0);
+          dispatch(ResetAddRecipeTemplate());
+        }, 5001);
+      })
+      .catch((error) => {
+        console.error(error); // Log the error if needed
+        // Handle error actions here
+        swal({
+          title: "Error!",
+          text: "Failed to create template!",
+          icon: "error",
+          timer: 5000,
+          buttons: false,
+        });
       });
-      setTimeout(() => {
-        CLoseModel();
-        setActiveStep(0);
-        dispatch(ResetAddRecipeTemplate());
-      }, 5001);
-    })
-    .catch(error => {
-      console.error(error); // Log the error if needed
-      // Handle error actions here
-      swal({
-        title: "Error!",
-        text: "Failed to create template!",
-        icon: "error",
-        timer: 5000,
-        buttons: false,
-      });
-    });
-
 
     // setTimeout(() => {
     //   CLoseModel();
@@ -1161,7 +863,7 @@ if (TagRowData) {
     // }, [5001]);
   };
   const TableWidth = PropertiesShow ? "70%" : "100%";
-
+//  update the table row color  based on the row color property
   const getRowClassName = (params) => {
     if (params.row.colors === "#ff0000") {
       return "red-row";
@@ -1170,6 +872,7 @@ if (TagRowData) {
     }
     return "";
   };
+  // checking the  all All entries are Validated
   const ValidationChecked = useSelector((state) => state.RMS.ValidationCount);
   const validateRowNotification = (updatedTagsData) => {
     const redColorCount = updatedTagsData.filter(
@@ -1194,9 +897,9 @@ if (TagRowData) {
       });
     }
   };
-
+// checking the each row values are true if all values are true the set row color as green else red
   const validateRows = () => {
-    console.log(selectedTagsData,"colorselectedTagsData");
+    console.log(selectedTagsData, "colorselectedTagsData");
     const updatedTagsData = selectedTagsData.map((tag) => {
       let hasEmptyProperties = false;
 
@@ -1229,7 +932,8 @@ if (TagRowData) {
         colors: hasEmptyProperties ? "#ff0000" : tag.colors,
       };
     });
-    console.log(updatedTagsData,"updatedTagsData");
+    // update the state and dispatch the actions
+    console.log(updatedTagsData, "updatedTagsData");
     validateRowNotification(updatedTagsData);
     setSelectedTagsData(updatedTagsData);
     dispatch(AddGroupingRowData(updatedTagsData));
@@ -1246,7 +950,7 @@ if (TagRowData) {
 
   console.log(JSON.stringify(GroupingRowData), "GroupingRowData");
   console.log(JSON.stringify(groupNames), "GroupingRowData");
-
+// merging the groupname and row data with status
   const groupedArrays = Object.entries(
     GroupingRowData.reduce((acc, row) => {
       if (!acc[row.Status + 1]) {
@@ -1259,7 +963,7 @@ if (TagRowData) {
     groupName: groupNames[index + 1] || "Ungrouped",
     rows,
   }));
-
+// filter the tag selection data based on search term and  selectedtag data
   const filterResults = (searchTerm) => {
     return groupedArrays.filter((group) => {
       if (group.groupName.toLowerCase().includes(searchTerm.toLowerCase())) {
@@ -1274,7 +978,7 @@ if (TagRowData) {
       });
     });
   };
-
+// update the filter data with dependency
   useEffect(() => {
     const filteredData = filterResults(GroupsearchTerm);
     const filteredData1 = filterResults("");
@@ -1667,7 +1371,7 @@ if (TagRowData) {
                             rows={selectedTagsData}
                             columns={controlColumns}
                             pageSize={5}
-                            getRowId={(row) => row.TagId} // Adjust this to your actual row id property
+                            getRowId={(row) => row.TagId} 
                             onRowClick={handleRowClick}
                             // getRowClassName={getRowClassName}
                           />
@@ -2283,7 +1987,7 @@ if (TagRowData) {
                                             value={values.UnitofMeasure}
                                             autoComplete="off"
                                             onChange={PropertieshandleChange}
-                                            onKeyUp={handleSourceValidate}
+                                            
                                             maxLength={30}
                                             readOnly
                                           />
@@ -2300,7 +2004,7 @@ if (TagRowData) {
                                             value={values.DecimalPlaces}
                                             autoComplete="off"
                                             onChange={PropertieshandleChange}
-                                            onKeyUp={handleSourceValidate}
+                                            
                                             min={0}
                                             max={30}
                                             readOnly
@@ -2318,7 +2022,7 @@ if (TagRowData) {
                                             value={values.MinimumValue}
                                             autoComplete="off"
                                             onChange={PropertieshandleChange}
-                                            onKeyUp={handleSourceValidate}
+                                            
                                             maxLength={30}
                                             readOnly
                                           />
@@ -2335,7 +2039,7 @@ if (TagRowData) {
                                             value={values.Maximumvalue}
                                             autoComplete="off"
                                             onChange={PropertieshandleChange}
-                                            onKeyUp={handleSourceValidate}
+                                            
                                             maxLength={30}
                                             readOnly
                                           />
@@ -2436,7 +2140,7 @@ if (TagRowData) {
                                               value={values.TrueText}
                                               autoComplete="off"
                                               onChange={PropertieshandleChange}
-                                              onKeyUp={handleSourceValidate}
+                                              
                                               maxLength={30}
                                               readOnly
                                             />
@@ -2454,7 +2158,7 @@ if (TagRowData) {
                                               value={values.TrueValues}
                                               autoComplete="off"
                                               onChange={PropertieshandleChange}
-                                              onKeyUp={handleSourceValidate}
+                                              
                                               maxLength={30}
                                               readOnly
                                             />
@@ -2479,7 +2183,7 @@ if (TagRowData) {
                                               value={values.FalseText}
                                               autoComplete="off"
                                               onChange={PropertieshandleChange}
-                                              onKeyUp={handleSourceValidate}
+                                              
                                               maxLength={30}
                                               readOnly
                                             />
@@ -2497,7 +2201,7 @@ if (TagRowData) {
                                               value={values.FalseValues}
                                               autoComplete="off"
                                               onChange={PropertieshandleChange}
-                                              onKeyUp={handleSourceValidate}
+                                              
                                               maxLength={30}
                                               readOnly
                                             />
@@ -2530,7 +2234,7 @@ if (TagRowData) {
                           <Button
                             style={{ margin: "10px" }}
                             onClick={(event) => {
-                              handleControlSubmit(event);
+                              
                               // Addproperties();
                               setPropertiesShow(false);
                               setActiveStep(2);

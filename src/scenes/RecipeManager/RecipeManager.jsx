@@ -177,32 +177,7 @@ const RecipeManager1 = ({ handleStepClickone }) => {
   ];
 
   console.log(RowData, "RowData");
-  const rows = [
-    {
-      id: 1,
-      Status: "Draft",
-      RecipeName: "Ibuprofen",
-      Description: "Tablet",
-      ProductName: "PC001",
-      EquipmentName: "RMG",
-    },
-    {
-      id: 2,
-      Status: "In-Approval",
-      RecipeName: "Iphenac-P",
-      Description: "Tablet",
-      ProductName: "PC002",
-      EquipmentName: "BLENDER",
-    },
-    {
-      id: 3,
-      Status: "Approved",
-      RecipeName: "Paracetamol",
-      Description: "Tablet",
-      ProductName: "PC003",
-      EquipmentName: "FBD",
-    },
-  ];
+ 
   const RecipeId = useSelector((state) => state.RMS.RecipeID);
 
   const ConfromArchive = () => {

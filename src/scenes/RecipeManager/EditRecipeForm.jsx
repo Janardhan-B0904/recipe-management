@@ -31,15 +31,7 @@ const EditRecipeForm = ({ setStep, recipeId }) => {
     Template: [],
     CCNumber: "",
   };
-  const formValues = {
-    RecipeName: "Recipe-1",
-    Description: "Some-desc",
-    Equipment: { value: "Equip1", label: "Equip 1" },
-    Product: { value: "Prod1", label: "Prod 1" },
-    AMBR: { value: "AMBR1", label: "AMBR 1" },
-    Template: { value: "Template2", label: "Template 2" },
-    CCNumber: "CC-123",
-  };
+  // formik setup and based save api response  showing the notification
   const {
     values,
     handleBlur,
@@ -48,7 +40,7 @@ const EditRecipeForm = ({ setStep, recipeId }) => {
     errors,
     setFieldValue,
   } = useFormik({
-    initialValues: formValues,
+    initialValues: initialValues,
     validationSchema: RecipeManagerValidationSchema,
     onSubmit: (values) => {
       if (!recipeError) {
@@ -75,7 +67,7 @@ const EditRecipeForm = ({ setStep, recipeId }) => {
   const RecipeId = useSelector((state) => state.RMS.RecipeID);
   const { error: recipeError, data: recipeData } = UseApi(`Recipe/${RecipeId}`);
   const RecipeRowData = recipeData?.ObjectResult;
-
+// dispatch the action to  set data to the redux
   useEffect(()=>{
     dispatch(AddRecipeManagerRowData(RecipeRowData?.Groups));
   },[RecipeRowData])
@@ -96,68 +88,7 @@ const EditRecipeForm = ({ setStep, recipeId }) => {
   const handleExitEdit = () => {
     setStep("main");
   };
-  const apiResponse = {
-    "Group 1": [
-      {
-        TagName: "Speed",
-        TagAddress: "T001",
-        type: "dropdown",
-        name: "BlenderSpeed",
-        options: ["Low", "Medium", "High"],
-        ParamValue: "Medium",
-        values: {
-          Description: "Measure speed",
-          UnitofMeasure: "RPM",
-          Minimumvalue: "100",
-          Maximumvalue: "1000",
-        },
-      },
-      {
-        TagName: "Temperature",
-        TagAddress: "T002",
-        type: "text",
-        name: "TemperatureControl",
-        options: "",
-        ParamValue: "450",
-        values: {
-          Description: "Measure temperature",
-          UnitofMeasure: "°C",
-          Minimumvalue: "0",
-          Maximumvalue: "1000",
-        },
-      },
-    ],
-    "Group 2": [
-      {
-        TagName: "Pressure",
-        TagAddress: "T003",
-        type: "text",
-        name: "PressureSensor",
-        options: "",
-        ParamValue: "25",
-        values: {
-          Description: "Measure pressure",
-          UnitofMeasure: "psi",
-          Minimumvalue: "0",
-          Maximumvalue: "50",
-        },
-      },
-      {
-        TagName: "Flow",
-        TagAddress: "T004",
-        type: "dropdown",
-        name: "FlowRate",
-        options: ["Low", "Medium", "High"],
-        ParamValue: "5",
-        values: {
-          Description: "Measure flow rate",
-          UnitofMeasure: "L/min",
-          Minimumvalue: "0",
-          Maximumvalue: "10",
-        },
-      },
-    ],
-  };
+ 
 
   //Api calls
   // Equipment
@@ -211,7 +142,7 @@ const EditRecipeForm = ({ setStep, recipeId }) => {
     }, [])
 };
 
-  
+  // api for the updating the Recipe manger 
 
   const handleSaveRecipe = async () => {
     handleSubmit();
@@ -265,7 +196,7 @@ const EditRecipeForm = ({ setStep, recipeId }) => {
     <>
       {stepOne ? (
         <StepOneComponent
-        apiResponse={apiResponse}
+        // apiResponse={apiResponse}
           // apiResponse={RecipeRowData}
           handleExitCreate={handleExitEdit}
           // editRecipeData={RecipeRowData}

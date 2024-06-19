@@ -2,25 +2,23 @@ import React, { useEffect, useState } from "react";
 import { Box } from "@mui/material";
 import StepOneComponent from "./StepOneComponent";
 import StepTwoComponent from "./StepTwoComponent";
-import { useFormik, useFormikContext } from "formik";
+import { useFormik } from "formik";
 import { useDispatch, useSelector } from "react-redux";
 import { RecipeManagerValidationSchema } from "./RecipeManagerValidationSchema";
 import UseApi from "../../CustomComponents/UseApi";
-import useApiPut from "../../CustomComponents/UseApiPut";
 import useApiPost from "../../CustomComponents/UseApiPost";
 import swal from "sweetalert";
 import { AddDependency, ResetAddRecipeManger } from "../../Features/RecipeSlice";
 import axios from "axios";
 
 const CreateRecipeForm = ({ setStep }) => {
+  // State variables initialization
   const [stepOne, setStepOne] = useState(true);
   const [stepTwo, setStepTwo] = useState(true);
-  const [archiveRecipe, setArchiveRecipe] = useState(null);
-  const [selectedRow, setSelectedRow] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [productData, setProductData] = useState(null);
-  const [isRecipeVisible, setIsRecipeVisible] = useState(false);
 
+  // Initial values for formik form
   const initialValues = {
     Product: [],
     Equipment: [],
@@ -31,6 +29,7 @@ const CreateRecipeForm = ({ setStep }) => {
     CCNumber: "",
   };
 
+  // Formik setup
   const {
     values,
     handleBlur,
@@ -65,14 +64,15 @@ const CreateRecipeForm = ({ setStep }) => {
       setStep("main");
     },
   });
+
+  // Redux setup
   const dispatch = useDispatch();
-  console.log(JSON.stringify(values), "values");
   const { recipeError, recipeData } = useApiPost("/Recipes/Save", values);
   const Dynamicerrors = useSelector((state) => state.RMS.Dynamicerrors);
-  console.log(Dynamicerrors,"Dynamicerrors");
-  console.log();
+
+  // Function to handle moving to the next step
   const handleNextClick = () => {
-    if(Dynamicerrors){
+    if (Dynamicerrors) {
       setTimeout(() => {
         console.log(errors, "Errors");
         console.log(Object.keys(errors).length > 0, "Errors pending?");
@@ -83,67 +83,64 @@ const CreateRecipeForm = ({ setStep }) => {
       }, 0);
       setStepOne(false);
       setStepTwo(true);
-      // Other logic related to moving to the next step
     }
-    //handleSubmit();
-   
   };
 
+  // Function to handle moving back to the previous step
   const handleBackClick = () => {
     setStepOne(true);
     setStepTwo(false);
-    // Other logic related to moving back to the previous step
   };
 
+  // Function to exit and go back to main screen
   const handleExitCreate = () => {
     setStep("main");
   };
 
-  //Api calls
-  // Equipment
+  // API calls
+  // Equipment API call
   const { error: EquipmentError, data: EquipmentData } = UseApi("Equipments");
   const EquipmentOptions = EquipmentData?.ObjectResult.map((item) => ({
     value: item.EquipmentId,
     label: item.EquipmentName,
   }));
-  // Product
+
+  // Product API call
   const equipmentId = useSelector(
     (state) => state.RMS.RecipeManager.equipment.value
   );
   const { error: ProductError, data: ProductData } = UseApi("Products", {
     equipmentId,
   });
-  console.log(ProductData, "Product data");
-  console.log(equipmentId, "EquipmentId");
-  console.log("Equipment", equipmentId);
+
+  // Update product data based on API response
   useEffect(() => {
     if (ProductData) {
       setProductData(ProductData);
     }
   }, [ProductData]);
+
+  // Redux selectors
   const RecipeId = useSelector((state) => state.RMS.RecipeID);
   const ApiRecipeData = useSelector((state) => state.RMS.RecipeManagerRowData);
-  console.log(JSON.stringify(ApiRecipeData),"ApiRecipeData12345");
-  const { postData, error: Saveerror, data: saveData } = useApiPost();
   const StepOneCreation = useSelector((state) => state.RMS.CreateSetone);
+
+  // Function to transform API response into required format
   const transformApiResponse = (apiResponse) => {
-    if (!apiResponse || typeof apiResponse !== 'object') {
-      console.error('Invalid apiResponse:', apiResponse);
+    if (!apiResponse || typeof apiResponse !== "object") {
+      console.error("Invalid apiResponse:", apiResponse);
       return [];
     }
     
-    return Object.keys(apiResponse).map((groupKey) => {
-      return {
-        GroupName: groupKey,
-        Tags: apiResponse[groupKey]
-      };
-    });
+    return Object.keys(apiResponse).map((groupKey) => ({
+      GroupName: groupKey,
+      Tags: apiResponse[groupKey],
+    }));
   };
-  
-  const transformedResponse = transformApiResponse(ApiRecipeData);
-  console.log(transformedResponse,"transformedResponsejanas");
 
-  
+  const transformedResponse = transformApiResponse(ApiRecipeData);
+
+  // Body for recipe creation
   const TemplateBody = {
     recipeId: RecipeId,
     userId: 0,
@@ -155,132 +152,69 @@ const CreateRecipeForm = ({ setStep }) => {
     ambrId: StepOneCreation?.AMBR?.value,
     ccNumber: StepOneCreation?.CCNumber,
     tags: transformedResponse?.reduce((acc, group) => {
-        group.Tags.forEach((tag, tagIndex) => {
-            let paramValue = tag.ParamValue;
-            if (typeof paramValue === 'object' && paramValue !== null) {
-                paramValue = paramValue.value;
-            }
-            acc.push({
-                tagId:tag.TagId,
-                value: paramValue
-            });
+      group.Tags.forEach((tag) => {
+        let paramValue = tag.ParamValue;
+        if (typeof paramValue === "object" && paramValue !== null) {
+          paramValue = paramValue.value;
+        }
+        acc.push({
+          tagId: tag.TagId,
+          value: paramValue,
         });
-        return acc;
-    }, [])
-};
-
-const handleSaveRecipe = async () => {
-  handleSubmit();
-  try {
-    const response = await axios.post(
-      "http://ec2-15-207-209-96.ap-south-1.compute.amazonaws.com:16700/api/Recipe/Save",
-      TemplateBody
-    );
-
-    const EditData = response.data;
-    console.log(response.data, "approveData");
-
-    if (EditData.StatusCode === 1) {
-      swal({
-        title: "Complete!",
-        text: EditData.Message,
-        icon: "success",
-        timer: 5000,
-        buttons: false,
       });
-      handleExitCreate();
-      
-    } else {
+      return acc;
+    }, []),
+  };
+
+  // Function to handle saving recipe
+  const handleSaveRecipe = async () => {
+    handleSubmit();
+    try {
+      const response = await axios.post(
+        "http://ec2-15-207-209-96.ap-south-1.compute.amazonaws.com:16700/api/Recipe/Save",
+        TemplateBody
+      );
+
+      const EditData = response.data;
+      console.log(response.data, "approveData");
+
+      if (EditData.StatusCode === 1) {
+        swal({
+          title: "Complete!",
+          text: EditData.Message,
+          icon: "success",
+          timer: 5000,
+          buttons: false,
+        });
+        handleExitCreate();
+      } else {
+        swal({
+          title: "Error!",
+          text: EditData.Message,
+          icon: "error",
+          timer: 5000,
+          buttons: false,
+        });
+      }
+    } catch (error) {
+      console.error("Error saving recipe:", error);
+      const errorMessage = error.response?.data?.Message || "An error occurred in Recipe Saved.";
       swal({
         title: "Error!",
-        text: EditData.Message,
+        text: errorMessage,
         icon: "error",
         timer: 5000,
         buttons: false,
       });
     }
-  } catch (error) {
-    console.error("Error saving recipe:", error);
-    const errorMessage = error.response?.data?.Message || "An error occurred in Recipe Saved.";
-    swal({
-      title: "Error!",
-      text: errorMessage,
-      icon: "error",
-      timer: 5000,
-      buttons: false,
-    });
-  }
 
-  setTimeout(() => {
-    handleBackClick();
-    dispatch(ResetAddRecipeManger())
-    dispatch(AddDependency(1))
-  }, 5001);
-};
-
-
-  const apiResponse = {
-    "Group 1": [
-      {
-        TagName: "Speed",
-        TagAddress: "T001",
-        type: "dropdown",
-        name: "BlenderSpeed",
-        options: ["Low", "Medium", "High"],
-        ParamValue: "Medium",
-        values: {
-          Description: "Measure speed",
-          UnitofMeasure: "RPM",
-          Minimumvalue: "100",
-          Maximumvalue: "1000",
-        },
-      },
-      {
-        TagName: "Temperature",
-        TagAddress: "T002",
-        type: "text",
-        name: "TemperatureControl",
-        options: "",
-        ParamValue: "450",
-        values: {
-          Description: "Measure temperature",
-          UnitofMeasure: "°C",
-          Minimumvalue: "0",
-          Maximumvalue: "1000",
-        },
-      },
-    ],
-    "Group 2": [
-      {
-        TagName: "Pressure",
-        TagAddress: "T003",
-        type: "text",
-        name: "PressureSensor",
-        options: "",
-        ParamValue: "25",
-        values: {
-          Description: "Measure pressure",
-          UnitofMeasure: "psi",
-          Minimumvalue: "0",
-          Maximumvalue: "50",
-        },
-      },
-      {
-        TagName: "Flow",
-        TagAddress: "T004",
-        type: "dropdown",
-        name: "FlowRate",
-        options: ["Low", "Medium", "High"],
-        ParamValue: "5",
-        values: {
-          Description: "Measure flow rate",
-          UnitofMeasure: "L/min",
-          Minimumvalue: "0",
-          Maximumvalue: "10",
-        },
-      },
-    ],
+    setTimeout(() => {
+      handleBackClick();
+      dispatch(ResetAddRecipeManger());
+      dispatch(AddDependency(1));
+    }, 5001);
   };
+
   return (
     <>
       {stepOne ? (
@@ -290,7 +224,6 @@ const handleSaveRecipe = async () => {
         />
       ) : stepTwo ? (
         <StepTwoComponent
-          apiResponse={apiResponse}
           StepOneCreation={StepOneCreation}
           handleBackClick={handleBackClick}
           handleSaveRecipe={handleSaveRecipe}

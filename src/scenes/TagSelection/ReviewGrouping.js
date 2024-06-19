@@ -1,10 +1,8 @@
-{
-  /* 
+/* 
   author :Janardhan B, 
  description : combining the dynamic groups and  dispalying the  related  tag data to the particular group
 
 */
-}
 
 import React, { useState } from "react";
 import { Box, Typography } from "@mui/material";
@@ -14,23 +12,17 @@ import Accordion from "@mui/material/Accordion";
 import AccordionSummary from "@mui/material/AccordionSummary";
 import AccordionDetails from "@mui/material/AccordionDetails";
 
-import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
 import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
-import ParamValueInput from "../../CustomComponents/ParamValueInput";
-import { AddRecipeManagerRowData } from "../../Features/RecipeSlice";
+
 import DeatilView from "./DeatilView";
 
 const ReviewGrouping = ({ groupedArrays, isReadOnly, formik }) => {
   const dispatch = useDispatch();
- 
-
-
+// Getting the data from Redux
   const GroupingRowData = useSelector((state) => state.RMS.GroupingRowData);
   const groupNames = useSelector((state) => state.RMS.GroupNames);
-
-  console.log(JSON.stringify(GroupingRowData), "GroupingRowData");
-  console.log(JSON.stringify(groupNames), "GroupingRowData");
-console.log(JSON.stringify(groupedArrays),"groupedArrays");
+// the groupedArrays is props the related to the provided in parent component
+  
   return (
     <Box>
       {groupedArrays.map((data, index) => (
@@ -63,6 +55,3 @@ console.log(JSON.stringify(groupedArrays),"groupedArrays");
 };
 
 export default ReviewGrouping;
-
-
-

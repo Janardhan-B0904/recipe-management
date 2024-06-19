@@ -16,68 +16,7 @@ import { RecipeManagerValidationSchema } from "./RecipeManagerValidationSchema";
 import GeneralParamValueInput from "../../CustomComponents/GeneralParamValueInput";
 import axios from "axios";
 
-const apiResponse = {
-  "Group 1": [
-    {
-      TagName: "Speed",
-      TagAddress: "T001",
-      type: "dropdown",
-      name: "BlenderSpeed",
-      options: ["Low", "Medium", "High"],
-      ParamValue: "Medium",
-      values: {
-        Description: "Measure speed",
-        UnitofMeasure: "RPM",
-        Minimumvalue: "100",
-        Maximumvalue: "1000",
-      },
-    },
-    {
-      TagName: "Temperature",
-      TagAddress: "T002",
-      type: "text",
-      name: "TemperatureControl",
-      options: "",
-      ParamValue: "450",
-      values: {
-        Description: "Measure temperature",
-        UnitofMeasure: "°C",
-        Minimumvalue: "0",
-        Maximumvalue: "1000",
-      },
-    },
-  ],
-  "Group 2": [
-    {
-      TagName: "Pressure",
-      TagAddress: "T003",
-      type: "checkbox",
-      name: "PressureSensor",
-      options: "",
-      ParamValue: "1",
-      values: {
-        Description: "Measure pressure",
-        UnitofMeasure: "psi",
-        Minimumvalue: "0",
-        Maximumvalue: "50",
-      },
-    },
-    {
-      TagName: "Flow",
-      TagAddress: "T004",
-      type: "dropdown",
-      name: "FlowRate",
-      options: ["Low", "Medium", "High"],
-      ParamValue: "Medium",
-      values: {
-        Description: "Measure flow rate",
-        UnitofMeasure: "L/min",
-        Minimumvalue: "0",
-        Maximumvalue: "10",
-      },
-    },
-  ],
-};
+
 
 const StepOneComponent = ({
   handleNextClick,
@@ -159,6 +98,7 @@ const StepOneComponent = ({
     },
   });
   console.log(JSON.stringify(editRecipeManager), "editRecipeManager");
+  // updating the  values with  data getting from the parent component
 
   useEffect(()=>{
     formik.setValues({
@@ -178,6 +118,7 @@ const StepOneComponent = ({
     formik.setFieldValue("isRecipeVisible", true);
 
   },[editRecipeManager,edit])
+   // maintaing the state  between the step components
   useEffect(() => {
    
       formik.setValues({
@@ -195,22 +136,25 @@ const StepOneComponent = ({
 
   const ApiRecipeData = useSelector((state) => state.RMS.RecipeManagerRowData);
   
-
-  console.log(
-    formik?.values?.Template?.value,
-    "formik?.values?.Template?.value"
-  );
+// api for the  GetTemplateForRecipe data based on the template value
+ 
   const { error: Templateerror, data: TemplateRowData } = UseApi(
     `Recipe/GetTemplateForRecipe/${formik?.values?.Template?.value}`
   );
   const ApiResponse = TemplateRowData?.ObjectResult;
 
-  console.log(JSON.stringify(ApiResponse, "ApiResponse1231"));
-  console.log(JSON.stringify(ApiRecipeData, "ApiResponse1231"));
-
- const ApiResponseData = Object.keys(StepOneCreation).length === 0 ? ApiResponse : ApiRecipeData;
+  
+  const TemplateonChange=(selectedOption) => {
+    console.log();
+    formik.setFieldValue("Template", selectedOption);
+    formik.setFieldValue("isRecipeVisible", true);
+    dispatch(AddRecipeManagerRowData(ApiResponse));
+  }
  
- console.log(JSON.stringify(JSON.stringify(ApiResponseData)),"12345ApiResponseData");
+//  useEffect(()=>{
+//   dispatch(AddRecipeManagerRowData(ApiResponse));
+//  },[formik?.values?.Template?.value])
+ 
 
   return (
     <Form onSubmit={formik.handleSubmit}>
@@ -311,11 +255,7 @@ const StepOneComponent = ({
             <Select
               options={TemplateOptions}
               value={formik.values.Template}
-              onChange={(selectedOption) => {
-                formik.setFieldValue("Template", selectedOption);
-                formik.setFieldValue("isRecipeVisible", true);
-                dispatch(AddRecipeManagerRowData(ApiResponse));
-              }}
+              onChange={(selectedOption) => TemplateonChange(selectedOption)}
               onBlur={() => formik.setFieldTouched("Template", true)}
               placeholder="Select Template"
             />

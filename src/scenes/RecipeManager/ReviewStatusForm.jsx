@@ -144,12 +144,11 @@ const ReviewStatusForm = ({ selectedRow, setStep }) => {
     );
 
     const RejectData = response.data;
-    console.log(RejectData, "approveData");
 
     if (RejectData.StatusCode === 1) {
       swal({
         title: "Complete!",
-        text: "Approved Recipe Successfully!",
+        text: "Rejected Recipe Successfully!",
         icon: "success",
         timer: 5000,
         buttons: false,
