@@ -1,7 +1,7 @@
 /*
 * Author: Janardhan B
 * Date: 19-06-2024
-* Description: Combines dynamic groups and displays related tag data for each specific group.
+* Description: React component that renders dynamic groups and displays related tag data for each specific group. Utilizes Redux for state management to fetch grouping row data and group names.
 */
 
 

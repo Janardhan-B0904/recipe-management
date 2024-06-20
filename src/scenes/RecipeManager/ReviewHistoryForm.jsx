@@ -1,8 +1,9 @@
 /*
 * Author: Janardhan B
 * Date: 19-06-2024
-* Description: Allows users to review, create, modify, or approve recipes, with timestamps for each action.
+* Description: This React component allows users to view the history of actions performed on a recipe. It fetches and displays detailed information such as actions, timestamps, user IDs, user full names, and remarks. The component also retrieves recipe details including name, description, equipment, and product information for reference. Users can navigate through the history and return to the main view using the provided controls.
 */
+
 
 import React, { useState, useEffect } from "react";
 import { Form, Button, Row } from "react-bootstrap";

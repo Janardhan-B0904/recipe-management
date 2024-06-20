@@ -1,7 +1,7 @@
 /*
 * Author: Janardhan B
 * Date: 19-06-2024
-* Description: Creates a grid table with actions for creation and duplication, dynamically rendering UI based on user actions.
+* Description: This React component renders a grid table displaying recipe templates with columns like Template ID, Template Name, Source Name, Base, and Version. Users can perform actions such as creation, duplication, and editing based on the selected template. It dynamically updates UI components like TagSelection and EditRecipeTemplate based on user interactions and Redux state changes. Data is fetched from an API endpoint using Axios and managed through Redux for state management.
 */
 
 import { Box, Button, Typography, useTheme } from "@mui/material";
@@ -27,6 +27,7 @@ const RecipeTemplates = () => {
   const [Create, setCreate] = useState(false);
   const [TemplateRowData, setTemplateRowData] = useState(null);
   
+  // Define columns for the DataGrid
   const columns = [
     { field: "TemplateId", headerName: "Template ID" },
     {
@@ -39,33 +40,32 @@ const RecipeTemplates = () => {
     { field: "Base", headerName: "Base", flex: 1 },
     { field: "Version", headerName: "Version", flex: 1 },
   ];
+
+  // Function to extract row ID
   const getRowId = (row) => row.TemplateId;
 
-  // const { error: error, data: Templatedata } = UseApi("Templates");
-  // const TemplateRowData = Templatedata?.ObjectResult;
-  const StepDependency = useSelector((state) => state.RMS.Dependency);
+  // Fetch recipe templates from API
   const getRecipes = async () => {
-    const url =
-      `${RecipeBaseUrl}Templates`;
+    const url = `${RecipeBaseUrl}Templates`;
     const response = await axios.get(url);
-    setTemplateRowData(response?.data?.ObjectResult); // update the state with the fetched data
+    setTemplateRowData(response?.data?.ObjectResult); // Update state with fetched data
   };
+
   useEffect(() => {
     getRecipes();
-  }, [StepDependency]);
+  }, []); // Fetch data on component mount
 
-
+  // Handle row selection change in DataGrid
   const handleRowSelectionChange = (selectionModel) => {
     const selectedRowId = selectionModel[0];
-    setTemplateId(selectedRowId)
-  dispatch(AddTemplateId(selectedRowId))
+    setTemplateId(selectedRowId);
+    dispatch(AddTemplateId(selectedRowId));
   };
-  
 
+  // Update Redux state with fetched data
   useEffect(() => {
     if (TemplateRowData) {
       dispatch(AddEditRowData(TemplateRowData));
-
     }
     dispatch(AddTemplates(TemplateRowData));
   }, [TemplateRowData, dispatch]);
@@ -91,9 +91,14 @@ const RecipeTemplates = () => {
                     subtitle="List of Recipe Templates"
                   />
                   <Box display="flex" gap="10px" marginRight="20px">
-                    <Button color="secondary" variant="contained" disabled={TemplateId ? false :true}  onClick={() => {
+                    <Button
+                      color="secondary"
+                      variant="contained"
+                      disabled={!TemplateId}
+                      onClick={() => {
                         setEditTemplate(true);
-                      }}>
+                      }}
+                    >
                       Duplicate
                     </Button>
                     <Button

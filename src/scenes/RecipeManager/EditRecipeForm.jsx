@@ -1,7 +1,7 @@
 /*
 * Author: Janardhan B
 * Date: 19-06-2024
-* Description: Creating reusable components for the Edit Recipe Manager.
+* Description: This component manages the editing of recipes within the Recipe Manager, utilizing reusable components for Step One and Step Two of the editing process. It integrates form validation using Formik, Redux state management, and API interactions for fetching and saving recipe data.
 */
 
 

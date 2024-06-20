@@ -1,7 +1,7 @@
 /*
 * Author: Janardhan B
 * Date: 19-06-2024
-* Description: Components are rendered based on user actions.
+* Description: This React component manages recipes, allowing users to create, edit, review status, view review history, and archive recipes. It includes functionalities like rendering different forms based on user actions, interacting with a server API for data retrieval and updates, and using various UI components such as data grids, tooltips, icons, and pop-up menus for a smooth user experience.
 */
 
 

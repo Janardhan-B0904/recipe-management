@@ -1,7 +1,7 @@
 /*
 * Author: Janardhan B
 * Date: 19-06-2024
-* Description: Enables users to review data and either approve or reject the status of a particular recipe.
+* Description: This React component enables users to review and manage the status of a specific recipe. Users can either approve or reject the recipe, triggering corresponding actions that update its status. The component integrates with external APIs to fetch recipe details and manage approval processes seamlessly. It includes functionality for displaying recipe data, handling approval/rejection actions, and navigating back to the main interface.
 */
 
 import React, { useEffect, useState } from "react";

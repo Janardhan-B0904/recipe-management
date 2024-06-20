@@ -1,7 +1,7 @@
 /*
 * Author: Janardhan B
 * Date: 19-06-2024
-* Description: Creating reusable components for the Recipe Manager.
+* Description: This component manages the creation of recipes through a multi-step form, utilizing reusable components for each step. It handles validation, API calls for data retrieval, and submission of recipe details to a backend server.
 * Time Stamp: 19-06-2024
 */
 

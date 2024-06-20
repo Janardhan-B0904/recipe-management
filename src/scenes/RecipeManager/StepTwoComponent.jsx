@@ -1,8 +1,9 @@
 /*
 * Author: Janardhan B
 * Date: 19-06-2024
-* Description: The second step involves reviewing all fields and then saving the component.
+* Description: This React component represents the second step of the recipe creation process. Users can review all entered fields, including recipe name, description, equipment, product details, and parameters. Depending on the context (review mode or regular editing), users can either approve the recipe, reject it with remarks, or simply save their changes. The component provides functionality for navigation between steps and includes validation for input fields where applicable.
 */
+
 
 import React from "react";
 import { Form, Button, Row } from "react-bootstrap";

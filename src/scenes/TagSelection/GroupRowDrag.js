@@ -1,8 +1,10 @@
 /*
-* Author: Janardhan B
-* Date: 19-06-2024
-* Description: Enables drag-and-drop functionality for moving row data between multiple tables.
-*/
+ * Author: Janardhan B
+ * Date: 19-06-2024
+ * Description: Component for managing grouped rows with drag-and-drop functionality. 
+ *              Enables users to organize and categorize data rows into multiple groups,
+ *              with the ability to add, edit, and delete group names dynamically.
+ */
 
 import React, { useCallback, useEffect, useState } from "react";
 import DataGrid, { Column, RowDragging, Scrolling } from "devextreme-react/data-grid";

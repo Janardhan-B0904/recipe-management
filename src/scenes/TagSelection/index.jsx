@@ -173,56 +173,56 @@ const TagSelection = () => {
   });
 
   // Handle adding a new field to the integer drop-down input
-  const handleAddField = () => {
-    setFields([...fields, { DropText: "", Dropvalue: "" }]);
-  };
-
-  // Handle removing a field from the integer drop-down input
-  const handleRemoveField = (index) => {
-    // Ensure at least one field remains
-    if (fields.length === 1) {
-      return;
-    }
-
-    // Remove the field at the specified index
-    const newFields = fields.filter((_, i) => i !== index);
-    setFields(newFields);
-
-    // Update tag data with the new fields
-    const updatedTagData = newFields;
-
-    // Check if all field values are non-empty
-    const areAllValuesNotEmpty = (data) => {
-      return data.every(
-        (field) => field.DropText.trim() !== "" && field.Dropvalue.trim() !== ""
-      );
-    };
-
-    // Determine the color based on field values
-    const color = areAllValuesNotEmpty(updatedTagData) ? "#70d8bd" : "#ff0000";
-
-    // Update selectedTagsData with the updatedTagData and color
-    // Update the selected tags data based on a condition
-const updatedPropertyData = selectedTagsData.map((tag) => {
-  // If the tag's ID matches the specified property ID, update its fields and color
-  if (tag.TagId === AddPropeties) {
-    return {
-      ...tag,
-      fields: updatedTagData, // Include the updated fields
-      colors: color, // Set the tag's color
-    };
-  } else {
-    // Otherwise, return the tag unchanged
-    return tag;
-  }
-});
-
-// Update the state with the new tags data and dispatch actions
-setSelectedTagsData(updatedPropertyData);
-dispatch(AddPropertyRowData(updatedPropertyData));
-dispatch(AddSelectedRowProperties(updatedPropertyData));
+  // Function to handle adding a new field to the integer drop-down input
+const handleAddField = () => {
+  // Add a new field with default values to the fields array
+  setFields([...fields, { DropText: "", Dropvalue: "" }]);
 };
 
+// Function to handle removing a field from the integer drop-down input
+const handleRemoveField = (index) => {
+  // Ensure at least one field remains
+  if (fields.length === 1) {
+    return;
+  }
+
+  // Remove the field at the specified index
+  const newFields = fields.filter((_, i) => i !== index);
+  setFields(newFields);
+
+  // Update tag data with the new fields
+  const updatedTagData = newFields;
+
+  // Check if all field values are non-empty
+  const areAllValuesNotEmpty = (data) => {
+    return data.every(
+      (field) => field.DropText.trim() !== "" && field.Dropvalue.trim() !== ""
+    );
+  };
+
+  // Determine the color based on field values
+  const color = areAllValuesNotEmpty(updatedTagData) ? "#70d8bd" : "#ff0000";
+
+  // Update selectedTagsData with the updatedTagData and color
+  const updatedPropertyData = selectedTagsData.map((tag) => {
+    if (tag.TagId === AddPropeties) {
+      return {
+        ...tag,
+        fields: updatedTagData, // Include the updated fields
+        colors: color, // Set the tag's color
+      };
+    } else {
+      return tag; // Otherwise, return the tag unchanged
+    }
+  });
+
+  // Update the state with the new tags data and dispatch actions
+  setSelectedTagsData(updatedPropertyData);
+  dispatch(AddPropertyRowData(updatedPropertyData));
+  dispatch(AddSelectedRowProperties(updatedPropertyData));
+};
+
+// Function to handle changes in the field values
 const FiledhandleChange = (index, event) => {
   // Update the fields state with the new value from the event
   const newFields = fields.map((field, i) => {
@@ -252,8 +252,7 @@ const FiledhandleChange = (index, event) => {
         colors: color, // Set the tag's color
       };
     } else {
-      // Otherwise, return the tag unchanged
-      return tag;
+      return tag; // Otherwise, return the tag unchanged
     }
   });
 
@@ -263,10 +262,10 @@ const FiledhandleChange = (index, event) => {
   dispatch(AddSelectedRowProperties(updatedPropertyData));
 };
 
-// Handle form submission with validation
+// Function to handle form submission with validation
 const handleSourceSubmit = (event) => {
   event.preventDefault();
-  setPropertiesShow(false); // Hide properties
+  setPropertiesShow(false); // Hide properties section
   handleSubmit(); // Submit the form
   setTouched({
     TemplateName: true,
@@ -287,15 +286,13 @@ const handleSourceSubmit = (event) => {
       // No errors, proceed with the next step
       dispatch(AddTemplateNme(values.TemplateName));
       setActiveStep(1); // Move to the next step
-      setTemplateShow(true); // Show the template
-    } else {
-      // There are errors, don't proceed
+      setTemplateShow(true); // Show the template section
     }
   });
   dispatch(AddSoureceStepValues(values));
 };
 
-// Assign values for numerical dropdown
+// Assign values for numerical dropdown fields
 const DecimalValues = {
   UnitofMeasure: values.UnitofMeasure,
   DecimalPlaces: values.DecimalPlaces,
@@ -303,7 +300,7 @@ const DecimalValues = {
   MinimumValue: values.MinimumValue,
 };
 
-// Assign values for integer dropdown
+// Assign values for integer dropdown fields
 const IntegerValues = {
   DropText: values.DropText,
   DropValue: values.DropValue,
@@ -316,7 +313,7 @@ const areAllValuesNotEmpty = (obj) => {
   );
 };
 
-// Assign values for boolean dropdown
+// Assign values for boolean dropdown fields
 const BooleanValues = {
   TrueText: values.TrueText,
   TrueValues: values.TrueValues,
@@ -324,7 +321,7 @@ const BooleanValues = {
   FalseValues: values.FalseValues,
 };
 
-// Handle property changes dynamically
+// Function to handle property changes dynamically
 const PropertieshandleChange = (e) => {
   const { name, value } = e.target;
 
@@ -356,8 +353,7 @@ const PropertieshandleChange = (e) => {
           colors: color, // Set the tag's color
         };
       } else {
-        // Otherwise, return the tag unchanged
-        return tag;
+        return tag; // Otherwise, return the tag unchanged
       }
     });
 
@@ -373,7 +369,7 @@ const ConstValidateData = areAllValuesNotEmpty(selectedTagsData);
 
 const [ValaidateRow, setValaidateRow] = useState(false);
 
-// Check all rows have properties then update row color
+// Check if any row has properties that are not set (red color) and update row validation state
 useEffect(() => {
   const checkRedColor = selectedTagsData.some(
     (tag) => tag.colors === "#ff0000"
@@ -381,6 +377,7 @@ useEffect(() => {
   setValaidateRow(checkRedColor);
 }, [selectedTagsData]);
 
+// Selector to get the group row data from the store
 const EditGroupingData = useSelector((state) => state.RMS.GroupRowData);
 
 // Columns for the first table
@@ -422,13 +419,16 @@ const columns = [
   { field: "DataType", headerName: "Data Type", flex: 1, width: 100 },
 ];
 
-// Function to get the row ID
+// Function to get the row ID based on TagId
 const getRowId = (row) => row.TagId;
 
+
   // Dragged data
+// This retrieves the GroupRowData from the Redux state.
 const GroupDragRowData = useSelector((state) => state.RMS.GroupRowData);
 
 // Selected control types from state and update on change
+// This selects the controlTypes from the Redux state and updates the local state whenever it changes.
 const selectedControlTypes1 = useSelector(
   (state) => state.RMS.RecipeTemplate.controlTypes
 );
@@ -438,20 +438,24 @@ useEffect(() => {
 
 // API Calls
 // Selected tags from state
+// This retrieves the selectedTags from the Redux state.
 const selectedTagsCheck = useSelector(
   (state) => state.RMS.RecipeTemplate.selectedTags
 );
 
 // Create a set of TagIds from selectedTagsCheck
+// This creates a Set of TagIds from the selectedTagsCheck array for efficient lookup.
 const selectedTagIds = new Set(selectedTagsCheck.map((tag) => tag.TagId));
 
 // Tag data
+// This fetches the tag data from the API based on the sourceId and equipmentId values.
 const { error: Tagerror, data: TagData } = UseApi(
   `Tags?sourceId=${values?.Source?.value}&equipmentId=${values?.equipments?.value}`
 );
 const TagRowData = TagData?.ObjectResult;
 
 // Filter TagRowData based on selectedTagIds and searchTerm
+// This filters the TagRowData to exclude selected tags and apply search criteria.
 let filteredRows = [];
 if (TagRowData) {
   filteredRows = TagRowData.filter((row) => !selectedTagIds.has(row.TagId));
@@ -466,6 +470,7 @@ if (TagRowData) {
 }
 
 // Source data
+// This fetches the source data from the API.
 const { error: Sourceerror, data: SourceData } = UseApi("Sources");
 const SourceOptions = SourceData?.ObjectResult.map((item) => ({
   value: item.SourceId,
@@ -473,6 +478,7 @@ const SourceOptions = SourceData?.ObjectResult.map((item) => ({
 }));
 
 // Equipment data
+// This fetches the equipment data from the API based on the sourceId.
 const { error: Equipmenterror, data: EquipmentData } = UseApi(
   `Equipments?sourceId=${values?.Source?.value}`
 );
@@ -482,6 +488,7 @@ const EquipmentOptions = EquipmentData?.ObjectResult.map((item) => ({
 }));
 
 // Control type data
+// This fetches the control type data from the API.
 const { error: Controlerror, data: ControlData } = UseApi("ControlTypes");
 const ControlOptions = ControlData?.ObjectResult?.map((item) => ({
   value: item.ControlTypeId,
@@ -489,6 +496,7 @@ const ControlOptions = ControlData?.ObjectResult?.map((item) => ({
 }));
 
 // Render input fields based on control type and update values
+// This renders the control type select dropdown and handles its change events.
 const renderControlTypeSelect = (params) => {
   const handleControlTypeChange = (selectedOption) => {
     setControlTypeValue(selectedOption.value);
@@ -497,6 +505,7 @@ const renderControlTypeSelect = (params) => {
     let updatedTagData = {};
 
     // Determine which set of values to apply based on selected control type
+    // This updates the tag data based on the selected control type.
     if (selectedOption.value === 1) {
       updatedTagData = DecimalValues;
     } else if (selectedOption.value === 2) {
@@ -506,6 +515,7 @@ const renderControlTypeSelect = (params) => {
     }
 
     // Update selected tags data with new control type and corresponding values
+    // This updates the selected tags data and Redux store with the new control type and values.
     const updatedData = selectedTagsData.map((row) => {
       if (row.TagId === params.row.TagId) {
         setAddPropeties(row.TagId);
@@ -525,9 +535,8 @@ const renderControlTypeSelect = (params) => {
     dispatch(UpdateSelectedTags(updatedData));
     dispatch(AddSelectedRowProperties(updatedData));
 
-    
-
     // Reset the values object
+    // This resets the form values to their default state.
     setValues({
       Source: SoureceStepValues.Source,
       equipments: SoureceStepValues.equipments,
@@ -543,433 +552,425 @@ const renderControlTypeSelect = (params) => {
     });
 
     // Clear fields for dropdown options
+    // This resets the dropdown fields to their default state.
     setFields([{ DropText: "", Dropvalue: "" }]);
   };
 
+  return (
+    <Form.Group>
+      <Select
+        options={ControlOptions}
+        onChange={handleControlTypeChange}
+        value={params.row.controlType}
+        isDisabled={ActiveStep === 3 || ActiveStep === 2}
+        menuPortalTarget={document.body}
+        styles={{
+          menuPortal: (base) => ({ ...base, zIndex: 9999 }),
+          control: (base, state) => ({
+            ...base,
+            backgroundColor: state.selectProps.menuIsOpen
+              ? params.row.colors // Use row color when menu is open
+              : null, // Use default background color when menu is closed
+          }),
+        }}
+      />
+    </Form.Group>
+  );
+};
 
+// Columns for control assign table with select dropdown
+// This defines the columns for the control assignment table, including the control type dropdown.
+const controlColumns = [
+  ...columns,
+  {
+    field: "controlType",
+    headerName: "Control Type",
+    flex: 1,
+    renderCell: renderControlTypeSelect, // Renders control type select component
+  },
+];
 
-    return (
-      <Form.Group>
-        <Select
-          options={ControlOptions}
-          onChange={handleControlTypeChange}
-          value={params.row.controlType}
-          isDisabled={ActiveStep === 3 || ActiveStep === 2}
-          menuPortalTarget={document.body}
-          styles={{
-            menuPortal: (base) => ({ ...base, zIndex: 9999 }),
-            control: (base, state) => ({
-              ...base,
-              backgroundColor: state.selectProps.menuIsOpen
-                ? params.row.colors // Use row color when menu is open
-                : null, // Use default background color when menu is closed
-            }),
-          }}
-        />
-      </Form.Group>
-    );
-  };
-  // colums for  contro assigne table with  select drop down
-  const controlColumns = [
-    ...columns,
-    {
-      field: "controlType",
-      headerName: "Control Type",
-      flex: 1,
-      renderCell: renderControlTypeSelect,
-    },
-  ];
+// Handles onBlur event for a specific field
+const handleBlurForSelect = (field) => () => {
+  setFieldTouched(field, true); // Sets field as touched
+};
 
-  const handleBlurForSelect = (field) => () => {
-    setFieldTouched(field, true);
-  };
-// onchange for source
-  const handleSourceChange = (selectedOption) => {
-    setFieldValue("Source", selectedOption);
-    setTouched({ ...touched, Source: true });
-    SettagSource(false);
-    dispatch(UpdateSource(selectedOption));
-  };
-// oncahnge for Equipment cahnge
-  const handleEquipmentChange = (selectedOption) => {
-    setFieldValue("equipments", selectedOption);
-    setTouched({ ...touched, equipments: true });
-    dispatch({
-      type: "RMS/UpdateEquipment",
-      payload: selectedOption,
-      target: "RecipeTemplate",
-    });
+// Handles onChange event for selecting a source
+const handleSourceChange = (selectedOption) => {
+  // Update source in form values
+  setFieldValue("Source", selectedOption);
+  setTouched({ ...touched, Source: true }); // Mark source field as touched
+  SettagSource(false); // Resets tag source flag
+  dispatch(UpdateSource(selectedOption)); // Dispatches action to update source
+};
 
-    if (values.Source && values.Source.value) {
-      SettagSelction(true);
-    }
-  };
+// Handles onChange event for selecting equipment
+const handleEquipmentChange = (selectedOption) => {
+  // Update equipment in form values
+  setFieldValue("equipments", selectedOption);
+  setTouched({ ...touched, equipments: true }); // Mark equipment field as touched
+  dispatch({ type: "RMS/UpdateEquipment", payload: selectedOption, target: "RecipeTemplate" }); // Dispatches action to update equipment
+  if (values.Source && values.Source.value) {
+    SettagSelction(true); // Sets tag selection flag if source value exists
+  }
+};
 
-  const ListCheckhandleChange = () => {
-    setIsChecked(false);
+// Handles checkbox change in list view
+const ListCheckhandleChange = () => {
+  setIsChecked(false); // Unchecks list checkbox
+  setPropertiesShow(false); // Hides properties panel
+  setSelectedTagsData(SelectedRowProperties); // Sets selected tags data
+};
 
-    setPropertiesShow(false);
-    setSelectedTagsData(SelectedRowProperties);
-  };
-  // check handle change for the list view and detail view
-  const CheckhandleChange = () => {
-    setIsChecked(true);
-    setControlTypeValue(1);
-    setPropertiesShow(false);
-    dispatch(AddSelectedRowProperties(selectedTagsData));
-  };
-  const ChangeBackGroungColor = () => {
-    setSelectedTagsData(SelectedRowProperties);
-  };
-  const GroupCheckhandleChange = () => {
-    setGroupChecked(!GroupChecked);
-    setControlTypeValue(1);
-  };
-// handle the step 
-  const handleStepClick = (stepIndex) => {
-    setActiveStep(stepIndex);
-  };
-// sunmitting the slection tags from the popup and removing the duplicates 
-  const handleSelectedTagsSubmit = () => {
-    // Get the currently selected rows' data
-    const selectedRowsData = selectedTags.map((id) =>
-      TagRowData.find((row) => row.TagId === id)
-    );
+// Handles checkbox change in detail view
+const CheckhandleChange = () => {
+  setIsChecked(true); // Checks detail checkbox
+  setControlTypeValue(1); // Sets control type value
+  setPropertiesShow(false); // Hides properties panel
+  dispatch(AddSelectedRowProperties(selectedTagsData)); // Dispatches action to add selected row properties
+};
 
-    // Combine the previous and new selected data
-    const combinedData = [...selectedTagsData, ...selectedRowsData];
+// Handles background color change
+const ChangeBackGroungColor = () => {
+  setSelectedTagsData(SelectedRowProperties); // Sets selected tags data
+};
 
-    // Remove duplicates based on TagId
-    const uniqueData = Array.from(
-      new Set(combinedData.map((row) => row.TagId))
-    ).map((id) => combinedData.find((row) => row.TagId === id));
+// Handles group checkbox change
+const GroupCheckhandleChange = () => {
+  setGroupChecked(!GroupChecked); // Toggles group checkbox
+  setControlTypeValue(1); // Sets control type value
+};
 
-    // Update the state and dispatch the actions
-    setSelectedTagsData(uniqueData);
-    SettagSelction(false);
-    dispatch(UpdateSelectedTags(uniqueData));
-    dispatch(AddGroupingRowData(uniqueData));
-    SettagAddButton(true);
-  };
+// Handles click on step navigation
+const handleStepClick = (stepIndex) => {
+  setActiveStep(stepIndex); // Sets active step
+};
 
-  
-// deleting the item from the selected tags
-  const handleDeleteRow = (tagId) => {
-    const updatedData = selectedTagsData.filter((row) => row.TagId !== tagId);
-    setSelectedTagsData(updatedData);
-    dispatch(UpdateSelectedTags(updatedData));
-  };
-// selecting the row from tag selection
-  const handleRowSelectionChange = (selectionModel, row) => {
-    setSelectedTags(selectionModel);
-  };
-  // assign the values to the  input fileds based on the control type for the each row
-  const handleRowClick = (params) => {
-    const rowData = params.row;
-    setValues({
-      TemplateName: values.TemplateName,
-      DecimalPlaces: rowData.DecimalPlaces,
-      UnitofMeasure: rowData.UnitofMeasure,
-      Maximumvalue: rowData.Maximumvalue,
-      MinimumValue: rowData.MinimumValue,
-      DropText: rowData.DropText,
-      DropValue: rowData.DropValue,
-      TrueText: rowData.TrueText,
-      TrueValues: rowData.TrueValues,
-      FalseText: rowData.FalseText,
-      FalseValues: rowData.FalseValues,
-      Source: SoureceStepValues.Source,
-      equipments: SoureceStepValues.equipments,
-    });
-    setTouched({
-      DecimalPlaces: false,
-      UnitofMeasure: false,
-      Maximumvalue: false,
-      MinimumValue: false,
-      DropText: false,
-      DropValue: false,
-      TrueText: false,
-      TrueValues: false,
-      FalseText: false,
-      FalseValues: false,
-    });
-    // Upadte the related sates 
-    setControlTypeValue(rowData.controlType.value);
-    setRowPropetiesTagName(rowData.TagName);
-    setRowPropetiesTagAddress(rowData.TagAddress);
-    setPropertiesShow(true);
-    setFields(rowData.fields);
-    // if (rowData.controlType && rowData.controlType.value) {
+// Handles submission of selected tags from popup, removing duplicates
+const handleSelectedTagsSubmit = () => {
+  // Retrieves selected rows' data
+  const selectedRowsData = selectedTags.map((id) =>
+    TagRowData.find((row) => row.TagId === id)
+  );
 
-    // } else {
-    //   swal({
-    //     title: "Warning!",
-    //     text: "Please select Control Type!",
-    //     icon: "warning",
-    //     timer: 1000, // Automatically close after 1 second
-    //     buttons: false, // Hide any buttons
-    //   });
-    // }
-  };
+  // Combines and removes duplicate data based on TagId
+  const combinedData = [...selectedTagsData, ...selectedRowsData];
+  const uniqueData = Array.from(new Set(combinedData.map((row) => row.TagId)))
+    .map((id) => combinedData.find((row) => row.TagId === id));
 
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
-    // Do whatever you want with the selected file, for example, set it to state
-    // For example, if you want to store the file object in the state:
-    values.UploadPicture = file;
-  };
+  // Updates state and dispatches actions
+  setSelectedTagsData(uniqueData); // Updates selected tags data
+  SettagSelction(false); // Resets tag selection flag
+  dispatch(UpdateSelectedTags(uniqueData)); // Dispatches action to update selected tags
+  dispatch(AddGroupingRowData(uniqueData)); // Dispatches action to add grouping row data
+  SettagAddButton(true); // Sets tag add button flag
+};
 
-  // Save Template api
-  
-// creating the  body for the inser peration
-  const TemplateBody = {
-    userId: 0,
-    TemplateName: values?.TemplateName,
-    sourceId: values?.Source?.value,
-    equipmentId: values?.equipments?.value,
-    ccNumber: values?.Ccno,
-    templateDetails: SaveGroupfilteredData?.map((group, idx) => ({
-      groupId: idx + 1,
-      groupName: group.groupName,
-      tags: group.rows.map((Tag) => {
-        let properties = [];
+// Handles deletion of a row from selected tags
+const handleDeleteRow = (tagId) => {
+  const updatedData = selectedTagsData.filter((row) => row.TagId !== tagId); // Filters out deleted row
+  setSelectedTagsData(updatedData); // Updates selected tags data
+  dispatch(UpdateSelectedTags(updatedData)); // Dispatches action to update selected tags
+};
 
-        if (Tag?.controlType?.value === 1) {
-          properties = [
-            { PropertyId: 8, PropertyValue: Tag?.UnitofMeasure },
-            { PropertyId: 9, PropertyValue: Tag?.DecimalPlaces },
-            { PropertyId: 11, PropertyValue: Tag?.MinimumValue },
-            { PropertyId: 12, PropertyValue: Tag?.Maximumvalue },
-          ];
-        } else if (Tag?.controlType?.value === 2) {
-          properties = Tag?.fields
-            ?.map((field, index) => [
-              { PropertyId: 1 + index * 0, PropertyValue: field?.DropText },
-              { PropertyId: 2 + index * 0, PropertyValue: field?.Dropvalue },
-            ])
-            .flat();
-        } else if (Tag?.controlType?.value === 3) {
-          properties = [
-            { PropertyId: 4, PropertyValue: Tag?.TrueText },
-            { PropertyId: 6, PropertyValue: Tag?.TrueValues },
-            { PropertyId: 5, PropertyValue: Tag?.FalseText },
-            { PropertyId: 7, PropertyValue: Tag?.FalseValues },
-          ];
-        }
+// Handles row selection change in tag selection
+const handleRowSelectionChange = (selectionModel, row) => {
+  setSelectedTags(selectionModel); // Sets selected tags
+};
 
-        return {
-          tagId: Tag?.TagId,
-          controlTypeId: Tag?.controlType?.value,
-          tagName: Tag?.TagName,
-          tagAddress: Tag?.TagAddress,
-          dataType: Tag?.DataType,
-          properties,
-        };
-      }),
-    })),
-  };
+// Handles click on a row in tag selection
+const handleRowClick = (params) => {
+  const rowData = params.row; // Retrieves row data
+  // Sets values for input fields based on control type
+  setValues({
+    TemplateName: values.TemplateName,
+    DecimalPlaces: rowData.DecimalPlaces,
+    UnitofMeasure: rowData.UnitofMeasure,
+    Maximumvalue: rowData.Maximumvalue,
+    MinimumValue: rowData.MinimumValue,
+    DropText: rowData.DropText,
+    DropValue: rowData.DropValue,
+    TrueText: rowData.TrueText,
+    TrueValues: rowData.TrueValues,
+    FalseText: rowData.FalseText,
+    FalseValues: rowData.FalseValues,
+    Source: SoureceStepValues.Source,
+    equipments: SoureceStepValues.equipments,
+  });
+  // Resets touched state for input fields
+  setTouched({
+    DecimalPlaces: false,
+    UnitofMeasure: false,
+    Maximumvalue: false,
+    MinimumValue: false,
+    DropText: false,
+    DropValue: false,
+    TrueText: false,
+    TrueValues: false,
+    FalseText: false,
+    FalseValues: false,
+  });
+  // Updates related states
+  setControlTypeValue(rowData.controlType.value); // Sets control type value
+  setRowPropetiesTagName(rowData.TagName); // Sets row properties tag name
+  setRowPropetiesTagAddress(rowData.TagAddress); // Sets row properties tag address
+  setPropertiesShow(true); // Shows properties panel
+  setFields(rowData.fields); // Sets fields
+};
 
-  const { postData, error: Saveerror, data: saveData } = useApiPost();
-// api for  craeting the template creation
-  const SaveStep = () => {
-    Swal.fire({
-      title: "Do you want to save the Template?",
-      showDenyButton: true,
-      confirmButtonText: "Save",
-      denyButtonText: "Back",
-    }).then((result) => {
-      if (result.isConfirmed) {
-        setActiveStep(0);
-        SaveTemplate();
-      } else if (result.isDenied) {
-        setActiveStep(4);
-      }
-    });
-  };
-  const SoureceStepValues = useSelector((state) => state.RMS.SoureceStepValues);
-//  mainting the state of the field  between steps
-  useEffect(() => {
-    setValues({
-      TemplateName: SoureceStepValues.TemplateName,
-      Source: SoureceStepValues.Source,
-      equipments: SoureceStepValues.equipments,
-      Ccno: SoureceStepValues.Ccno,
-    });
-  }, [ActiveStep]);
-// clear the all sates 
-  const CLoseModel = () => {
-    setTouched({
-      TemplateName: false,
-      Source: false,
-      equipments: false,
-      Ccno: false,
-    });
-    setValues(initialValues);
-    setTemplateShow(false);
-    setSelectedTagsData([]);
-    setAddGroup(0);
-  };
-// api for template creation
-  const SaveTemplate = () => {
-    const endpoint =
-      `${RecipeBaseUrl}Template/EditTemplate/Create`;
-    const body = TemplateBody;
+// Handles change of selected file
+const handleFileChange = (e) => {
+  const file = e.target.files[0]; // Retrieves selected file
+  // Sets selected file to state (values.UploadPicture)
+};
 
-    axios
-      .post(endpoint, body)
-      .then((response) => {
-        swal({
-          title: "Complete!",
-          text: "Template Created Successfully!",
-          icon: "success",
-          timer: 5000,
-          buttons: false,
-        });
-        setTimeout(() => {
-          CLoseModel();
-          setActiveStep(0);
-          dispatch(ResetAddRecipeTemplate());
-        }, 5001);
-      })
-      .catch((error) => {
-        console.error(error); // Log the error if needed
-        // Handle error actions here
-        swal({
-          title: "Error!",
-          text: "Failed to create template!",
-          icon: "error",
-          timer: 5000,
-          buttons: false,
-        });
-      });
-
-    // setTimeout(() => {
-    //   CLoseModel();
-    //   setActiveStep(0);
-    //   dispatch(ResetAddRecipeTemplate());
-    // }, [5001]);
-  };
-  const TableWidth = PropertiesShow ? "70%" : "100%";
-//  update the table row color  based on the row color property
-  const getRowClassName = (params) => {
-    if (params.row.colors === "#ff0000") {
-      return "red-row";
-    } else if (params.row.colors === "#70d8bd") {
-      return "green-row";
-    }
-    return "";
-  };
-  // checking the  all All entries are Validated
-  const ValidationChecked = useSelector((state) => state.RMS.ValidationCount);
-  const validateRowNotification = (updatedTagsData) => {
-    const redColorCount = updatedTagsData.filter(
-      (tag) => tag.colors === "#ff0000"
-    ).length;
-    dispatch(UpdateValidationCount(redColorCount));
-    if (redColorCount !== 0) {
-      swal({
-        title: "Warning!",
-        text: `You have ${redColorCount} pending entries`,
-        icon: "warning",
-        timer: 5000,
-        buttons: false,
-      });
-    } else {
-      swal({
-        title: "Complete!",
-        text: "All entries are Validated",
-        icon: "success",
-        timer: 1000,
-        buttons: false,
-      });
-    }
-  };
-// checking the each row values are true if all values are true the set row color as green else red
-  const validateRows = () => {
-    const updatedTagsData = selectedTagsData.map((tag) => {
-      let hasEmptyProperties = false;
-
-      if (!tag.controlType || typeof tag.controlType.value === "undefined") {
-        hasEmptyProperties = true;
-      } else {
-        if (tag.controlType.value === 1) {
-          hasEmptyProperties =
-            !tag.UnitofMeasure ||
-            !tag.DecimalPlaces ||
-            !tag.Maximumvalue ||
-            !tag.MinimumValue;
-        } else if (tag.controlType.value === 2) {
-          // Check if fields array is present and has at least one item with DropText and DropValue
-          hasEmptyProperties =
-            !tag.fields ||
-            tag.fields.length === 0 ||
-            !tag.fields.every((field) => field.DropText && field.Dropvalue);
-        } else if (tag.controlType.value === 3) {
-          hasEmptyProperties =
-            !tag.TrueText ||
-            !tag.TrueValues ||
-            !tag.FalseText ||
-            !tag.FalseValues;
-        }
+// Body for template creation
+const TemplateBody = {
+  userId: 0,
+  TemplateName: values?.TemplateName,
+  sourceId: values?.Source?.value,
+  equipmentId: values?.equipments?.value,
+  ccNumber: values?.Ccno,
+  templateDetails: SaveGroupfilteredData?.map((group, idx) => ({
+    groupId: idx + 1,
+    groupName: group.groupName,
+    tags: group.rows.map((Tag) => {
+      let properties = [];
+      // Sets properties based on control type
+      if (Tag?.controlType?.value === 1) {
+        properties = [
+          { PropertyId: 8, PropertyValue: Tag?.UnitofMeasure },
+          { PropertyId: 9, PropertyValue: Tag?.DecimalPlaces },
+          { PropertyId: 11, PropertyValue: Tag?.MinimumValue },
+          { PropertyId: 12, PropertyValue: Tag?.Maximumvalue },
+        ];
+      } else if (Tag?.controlType?.value === 2) {
+        properties = Tag?.fields
+          ?.map((field, index) => [
+            { PropertyId: 1 + index * 0, PropertyValue: field?.DropText },
+            { PropertyId: 2 + index * 0, PropertyValue: field?.Dropvalue },
+          ])
+          .flat();
+      } else if (Tag?.controlType?.value === 3) {
+        properties = [
+          { PropertyId: 4, PropertyValue: Tag?.TrueText },
+          { PropertyId: 6, PropertyValue: Tag?.TrueValues },
+          { PropertyId: 5, PropertyValue: Tag?.FalseText },
+          { PropertyId: 7, PropertyValue: Tag?.FalseValues },
+        ];
       }
 
       return {
-        ...tag,
-        colors: hasEmptyProperties ? "#ff0000" : tag.colors,
+        tagId: Tag?.TagId,
+        controlTypeId: Tag?.controlType?.value,
+        tagName: Tag?.TagName,
+        tagAddress: Tag?.TagAddress,
+        dataType: Tag?.DataType,
+        properties,
       };
-    });
-    // update the state and dispatch the actions
-   
-    validateRowNotification(updatedTagsData);
-    setSelectedTagsData(updatedTagsData);
-    dispatch(AddGroupingRowData(updatedTagsData));
-  };
+    }),
+  })),
+};
 
-  const SourceTemplateName = useSelector((state) => state.RMS.TemplateNme);
-  const SelectedRowProperties = useSelector(
-    (state) => state.RMS.SelectedRowProperties
-  );
+// Saves template using API
+const SaveStep = () => {
+  // Displays confirmation dialog
+  Swal.fire({
+    title: "Do you want to save the Template?",
+    showDenyButton: true,
+    confirmButtonText: "Save",
+    denyButtonText: "Back",
+  }).then((result) => {
+    if (result.isConfirmed) {
+      setActiveStep(0); // Sets active step to 0
+      SaveTemplate(); // Calls function to save template
+    } else if (result.isDenied) {
+      setActiveStep(4); // Sets active step to 4 on denial
+    }
+  });
+};
 
-  // Review page Funtionalities
-  const GroupingRowData = useSelector((state) => state.RMS.GroupingRowData);
-  const groupNames = useSelector((state) => state.RMS.GroupNames);
+// Retrieves source step values from state
+const SoureceStepValues = useSelector((state) => state.RMS.SoureceStepValues);
 
+//  mainting the state of the field  between steps
+useEffect(() => {
+  // Effect to set form values based on active step change
+  setValues({
+    TemplateName: SoureceStepValues.TemplateName,
+    Source: SoureceStepValues.Source,
+    equipments: SoureceStepValues.equipments,
+    Ccno: SoureceStepValues.Ccno,
+  });
+}, [ActiveStep]);
 
-// merging the groupname and row data with status
-  const groupedArrays = Object.entries(
-    GroupingRowData.reduce((acc, row) => {
-      if (!acc[row.Status + 1]) {
-        acc[row.Status + 1] = [];
-      }
-      acc[row.Status + 1].push(row);
-      return acc;
-    }, {})
-  ).map(([status, rows], index) => ({
-    groupName: groupNames[index + 1] || "Ungrouped",
-    rows,
-  }));
-// filter the tag selection data based on search term and  selectedtag data
-  const filterResults = (searchTerm) => {
-    return groupedArrays.filter((group) => {
-      if (group.groupName.toLowerCase().includes(searchTerm.toLowerCase())) {
-        return true;
-      }
-      return group.rows.some((row) => {
-        return (
-          row.TagId.toString().includes(searchTerm) ||
-          row.TagName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          row.TagAddress.toLowerCase().includes(searchTerm.toLowerCase())
-        );
+// Function to clear all states and reset modal state
+const CLoseModel = () => {
+  setTouched({
+    TemplateName: false,
+    Source: false,
+    equipments: false,
+    Ccno: false,
+  });
+  setValues(initialValues);
+  setTemplateShow(false);
+  setSelectedTagsData([]);
+  setAddGroup(0);
+};
+
+// Function to handle API call for saving a template
+const SaveTemplate = () => {
+  const endpoint = `${RecipeBaseUrl}Template/Create`;
+  const body = TemplateBody;
+
+  axios.post(endpoint, body)
+    .then((response) => {
+      // Success notification and state reset after template creation
+      swal({
+        title: "Complete!",
+        text: "Template Created Successfully!",
+        icon: "success",
+        timer: 5000,
+        buttons: false,
+      });
+      setTimeout(() => {
+        CLoseModel();
+        setActiveStep(0);
+        dispatch(ResetAddRecipeTemplate());
+      }, 5001);
+    })
+    .catch((error) => {
+      // Error handling for failed template creation
+      console.error(error);
+      swal({
+        title: "Error!",
+        text: "Failed to create template!",
+        icon: "error",
+        timer: 5000,
+        buttons: false,
       });
     });
-  };
-// update the filter data with dependency
-  useEffect(() => {
-    const filteredData = filterResults(GroupsearchTerm);
-    const filteredData1 = filterResults("");
-    setSaveGroupfilteredData(filteredData1);
-    setGroupfilteredData(filteredData);
-  }, [GroupsearchTerm, GroupingRowData, groupNames]);
+};
+
+// Determines the width of a table based on PropertiesShow state
+const TableWidth = PropertiesShow ? "70%" : "100%";
+
+// Function to set row class name based on row color property
+const getRowClassName = (params) => {
+  if (params.row.colors === "#ff0000") {
+    return "red-row";
+  } else if (params.row.colors === "#70d8bd") {
+    return "green-row";
+  }
+  return "";
+};
+
+// Retrieves validation count from Redux store and notifies user
+const ValidationChecked = useSelector((state) => state.RMS.ValidationCount);
+const validateRowNotification = (updatedTagsData) => {
+  const redColorCount = updatedTagsData.filter((tag) => tag.colors === "#ff0000").length;
+  dispatch(UpdateValidationCount(redColorCount));
+  if (redColorCount !== 0) {
+    swal({
+      title: "Warning!",
+      text: `You have ${redColorCount} pending entries`,
+      icon: "warning",
+      timer: 5000,
+      buttons: false,
+    });
+  } else {
+    swal({
+      title: "Complete!",
+      text: "All entries are Validated",
+      icon: "success",
+      timer: 1000,
+      buttons: false,
+    });
+  }
+};
+
+// Validates each row and updates its color based on completeness
+const validateRows = () => {
+  const updatedTagsData = selectedTagsData.map((tag) => {
+    let hasEmptyProperties = false;
+    if (!tag.controlType || typeof tag.controlType.value === "undefined") {
+      hasEmptyProperties = true;
+    } else {
+      if (tag.controlType.value === 1) {
+        hasEmptyProperties =
+          !tag.UnitofMeasure ||
+          !tag.DecimalPlaces ||
+          !tag.Maximumvalue ||
+          !tag.MinimumValue;
+      } else if (tag.controlType.value === 2) {
+        hasEmptyProperties =
+          !tag.fields ||
+          tag.fields.length === 0 ||
+          !tag.fields.every((field) => field.DropText && field.Dropvalue);
+      } else if (tag.controlType.value === 3) {
+        hasEmptyProperties =
+          !tag.TrueText ||
+          !tag.TrueValues ||
+          !tag.FalseText ||
+          !tag.FalseValues;
+      }
+    }
+    return {
+      ...tag,
+      colors: hasEmptyProperties ? "#ff0000" : tag.colors,
+    };
+  });
+  validateRowNotification(updatedTagsData);
+  setSelectedTagsData(updatedTagsData);
+  dispatch(AddGroupingRowData(updatedTagsData));
+};
+
+// Retrieves Redux state for various functionalities
+const SourceTemplateName = useSelector((state) => state.RMS.TemplateNme);
+const SelectedRowProperties = useSelector((state) => state.RMS.SelectedRowProperties);
+
+// Review page functionalities
+const GroupingRowData = useSelector((state) => state.RMS.GroupingRowData);
+const groupNames = useSelector((state) => state.RMS.GroupNames);
+
+// Groups rows based on status and merges with group names
+const groupedArrays = Object.entries(
+  GroupingRowData.reduce((acc, row) => {
+    if (!acc[row.Status + 1]) {
+      acc[row.Status + 1] = [];
+    }
+    acc[row.Status + 1].push(row);
+    return acc;
+  }, {})
+).map(([status, rows], index) => ({
+  groupName: groupNames[index + 1] || "Ungrouped",
+  rows,
+}));
+
+// Filters grouped data based on search term
+const filterResults = (searchTerm) => {
+  return groupedArrays.filter((group) => {
+    if (group.groupName.toLowerCase().includes(searchTerm.toLowerCase())) {
+      return true;
+    }
+    return group.rows.some((row) => {
+      return (
+        row.TagId.toString().includes(searchTerm) ||
+        row.TagName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        row.TagAddress.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    });
+  });
+};
+
+// Updates filtered data based on search term and dependencies
+useEffect(() => {
+  const filteredData = filterResults(GroupsearchTerm);
+  const filteredData1 = filterResults("");
+  setSaveGroupfilteredData(filteredData1);
+  setGroupfilteredData(filteredData);
+}, [GroupsearchTerm, GroupingRowData, groupNames]);
+
   
   return (
     <Box marginLeft="20px">
@@ -2302,7 +2303,9 @@ const renderControlTypeSelect = (params) => {
                 
                 />
               </Box>
-             
+             {/* The ButtonToolbar is included in the GroupRowDrag component. 
+    It handles navigation between steps, using the next step and back step functions
+    passed as props to the GroupRowDrag component. */}
             </Box>
           )}
           {/* Review */}

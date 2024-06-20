@@ -1,8 +1,9 @@
 /*
 * Author: Janardhan B
 * Date: 19-06-2024
-* Description: The initial step in creating a recipe where users can enter all necessary values.
+* Description: This React component serves as the initial step for creating a recipe. Users can enter essential details such as recipe name, description, equipment, product information, template selection, associated master batch record (AMBR), and change control number (CC Number). It provides validation for input fields and allows seamless navigation to the next step or cancellation of the creation process.
 */
+
 
 import React, { useEffect, useState } from "react";
 import { Form, Button, Row } from "react-bootstrap";
