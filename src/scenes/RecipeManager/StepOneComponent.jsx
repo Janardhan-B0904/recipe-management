@@ -35,24 +35,44 @@ const StepOneComponent = ({
   const dispatch = useDispatch();
   const [ApiEditData, setApiEditData] = useState(null);
   // API calls
-  const { error: EquipmentError, data: EquipmentData } = UseApi("Equipments?sourceId=1");
-  const EquipmentOptions =
-    EquipmentData?.ObjectResult.map((item) => ({
-      value: item.EquipmentId,
-      label: item.EquipmentName,
-    })) || [];
+const EquipmentData = {
+  ObjectResult: [
+    { EquipmentId: 1, EquipmentName: 'Mixer' },
+    { EquipmentId: 2, EquipmentName: 'Oven' },
+    { EquipmentId: 3, EquipmentName: 'Blender' },
+    { EquipmentId: 4, EquipmentName: 'Grill' },
+    { EquipmentId: 5, EquipmentName: 'Stove' },
+  ]
+};
 
-  const equipmentId = useSelector(
-    (state) => state.RMS.RecipeManager.equipment.value
-  );
-  const { error: ProductError, data: ProductData } = UseApi("Products", {
-    equipmentId,
-  });
-  const ProductOptions =
-    ProductData?.ObjectResult.map((item) => ({
-      value: item.ProductId,
-      label: item.ProductName,
-    })) || [];
+const EquipmentOptions =
+  EquipmentData?.ObjectResult.map((item) => ({
+    value: item.EquipmentId,
+    label: item.EquipmentName,
+  })) || [];
+
+const equipmentId = useSelector(
+  (state) => state.RMS.RecipeManager.equipment.value
+);
+
+
+
+const ProductData = {
+  ObjectResult: [
+    { ProductId: 101, ProductName: 'Spaghetti' },
+    { ProductId: 102, ProductName: 'Chicken' },
+    { ProductId: 103, ProductName: 'Vegetables' },
+    { ProductId: 104, ProductName: 'Beef' },
+    { ProductId: 105, ProductName: 'Fish' },
+  ]
+};
+
+const ProductOptions =
+  ProductData?.ObjectResult.map((item) => ({
+    value: item.ProductId,
+    label: item.ProductName,
+  })) || [];
+
 
   // const { error: AMBRError, data: AMBRData } = UseApi("AMBR");
   // const AMBROptions = AMBRData?.ObjectResult.map((item) => ({
@@ -72,10 +92,16 @@ const StepOneComponent = ({
 
   const { error: TemplateError, data: TemplateData } = UseApi("Templates");
   const TemplateOptions =
-    TemplateData?.ObjectResult.map((item) => ({
-      value: item.TemplateId,
-      label: item.TemplateName,
-    })) || [];
+  [
+    {
+      value: "1",
+      label: "Templat1",
+    },
+    {
+      value: "2",
+      label: "Tempalte 2",
+    },
+  ];
 
   const { archiveRecipeError, archiveRecipeData } = useApiPut("ArchiveRecipe");
 

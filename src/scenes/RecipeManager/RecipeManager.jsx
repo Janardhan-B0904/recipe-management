@@ -49,7 +49,19 @@ const RecipeManager1 = ({ handleStepClickone }) => {
   const [archiveRecipe, setArchiveRecipe] = useState(null);
   const [editRecipe, setEditRecipe] = useState(false);
   const [RowData, setRowData] = useState(null);
-  const [RecipeRowData, setRecipeRowData] = useState(null);
+  const rows = [
+    { id: 1, Status: 'Pending', RecipeName: 'Spaghetti Bolognese', Description: 'Classic Italian pasta dish', ProductName: 'Spaghetti/123', EquipmentName: 'Stove/1' },
+    { id: 2, Status: 'Approved', RecipeName: 'Chicken Curry', Description: 'Spicy and creamy chicken curry', ProductName: 'Chicken/234', EquipmentName: 'Stove/2' },
+    { id: 3, Status: 'Draft', RecipeName: 'Vegetable Stir Fry', Description: 'Quick and healthy stir fry', ProductName: 'Vegetables/345', EquipmentName: 'Wok/3' },
+    { id: 4, Status: 'Rejected', RecipeName: 'Beef Stew', Description: 'Hearty beef stew with vegetables', ProductName: 'Beef/456', EquipmentName: 'Pot/4' },
+    { id: 5, Status: 'Pending', RecipeName: 'Fish Tacos', Description: 'Tacos with grilled fish', ProductName: 'Fish/567', EquipmentName: 'Grill/5' },
+    { id: 6, Status: 'Approved', RecipeName: 'Pancakes', Description: 'Fluffy pancakes with syrup', ProductName: 'Pancake Mix/678', EquipmentName: 'Griddle/6' },
+    { id: 7, Status: 'Draft', RecipeName: 'Caesar Salad', Description: 'Salad with Caesar dressing', ProductName: 'Lettuce/789', EquipmentName: 'Bowl/7' },
+    { id: 8, Status: 'Rejected', RecipeName: 'Tomato Soup', Description: 'Creamy tomato soup', ProductName: 'Tomatoes/890', EquipmentName: 'Pot/8' },
+    { id: 9, Status: 'Pending', RecipeName: 'Grilled Cheese', Description: 'Grilled cheese sandwich', ProductName: 'Cheese/901', EquipmentName: 'Grill/9' },
+    { id: 10, Status: 'Approved', RecipeName: 'BBQ Ribs', Description: 'Ribs with BBQ sauce', ProductName: 'Ribs/012', EquipmentName: 'Grill/10' },
+  ];
+  const [RecipeRowData, setRecipeRowData] = useState(rows);
   const dispatch = useDispatch();
 
   const handleActions = (selection) => {
@@ -269,7 +281,7 @@ const RecipeManager1 = ({ handleStepClickone }) => {
                 columns={columns}
                 slots={{ toolbar: GridToolbar }}
                 onRowSelectionModelChange={handleActions}
-                getRowId={(row) => row.RecipeId}
+                getRowId={(row) => row.id}
                 //  getRowId={(row) => row.id}
               />
             </Box>

@@ -449,8 +449,22 @@ const [backgroundColor,SetbackgroundColor]=useState(BgColor)
   // const ControlTypeValue = data?.controlType?.value;
   console.log(JSON.stringify(selectedTagsData), "Updated selectedTagsData");
 
-  const { error: Controlerror, data: ControlData } = UseApi("ControlTypes");
-  const ControlOptions = ControlData?.ObjectResult?.map((item) => ({
+  // const { error: Controlerror, data: ControlData } = UseApi("ControlTypes");
+  // const ControlOptions = ControlData?.ObjectResult?.map((item) => ({
+  //   value: item.ControlTypeId,
+  //   label: item.ControlTypeName,
+  // }));
+  const ControlData = {
+    ObjectResult: [
+      { ControlTypeId: 1, ControlTypeName: "Control Type Alpha" },
+      { ControlTypeId:2, ControlTypeName: "Control Type Beta" },
+      { ControlTypeId: 3, ControlTypeName: "Control Type Gamma" },
+     
+    ],
+  };
+  
+  // Create control options
+  const ControlOptions = ControlData.ObjectResult.map((item) => ({
     value: item.ControlTypeId,
     label: item.ControlTypeName,
   }));

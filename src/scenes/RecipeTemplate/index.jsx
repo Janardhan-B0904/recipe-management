@@ -25,7 +25,58 @@ const RecipeTemplates = () => {
   const [TemplateId, setTemplateId] = useState(0);
   const [EditTemplate, setEditTemplate] = useState(false);
   const [Create, setCreate] = useState(false);
-  const [TemplateRowData, setTemplateRowData] = useState(null);
+  const rows = [
+    {
+      id: 1,
+      TemplateId: "T-001",
+      TemplateName: "Template Alpha",
+      SourceName: "Source One",
+      Base: "Base 1",
+      Version: "1.0",
+    },
+    {
+      id: 2,
+      TemplateId: "T-002",
+      TemplateName: "Template Beta",
+      SourceName: "Source Two",
+      Base: "Base 2",
+      Version: "1.1",
+    },
+    {
+      id: 3,
+      TemplateId: "T-003",
+      TemplateName: "Template Gamma",
+      SourceName: "Source Three",
+      Base: "Base 1",
+      Version: "1.2",
+    },
+    {
+      id: 4,
+      TemplateId: "T-004",
+      TemplateName: "Template Delta",
+      SourceName: "Source Four",
+      Base: "Base 3",
+      Version: "2.0",
+    },
+    {
+      id: 5,
+      TemplateId: "T-005",
+      TemplateName: "Template Epsilon",
+      SourceName: "Source Five",
+      Base: "Base 2",
+      Version: "2.1",
+    },
+    {
+      id: 6,
+      TemplateId: "T-006",
+      TemplateName: "Template Zeta",
+      SourceName: "Source Six",
+      Base: "Base 3",
+      Version: "2.2",
+    },
+  ];
+  
+  const [TemplateRowData, setTemplateRowData] = useState(rows);
   
   // Define columns for the DataGrid
   const columns = [

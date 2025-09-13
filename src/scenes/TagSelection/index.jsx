@@ -141,6 +141,7 @@ const TagSelection = () => {
   const [selectedTags, setSelectedTags] = useState([]);
   const [selectedTagsData, setSelectedTagsData] = useState([]);
   const [ControlTypeValue, setControlTypeValue] = useState(0);
+  const [ControlProperties, setControlProperties] = useState(0);
   const [selectedControlTypes, setSelectedControlTypes] = useState({});
   const [AddPropeties, setAddPropeties] = useState("");
   const [RowPropetiesTagName, setRowPropetiesTagName] = useState("");
@@ -149,7 +150,6 @@ const TagSelection = () => {
   const [SaveGroupfilteredData, setSaveGroupfilteredData] = useState(null);
   const [fields, setFields] = useState([{ DropText: "", Dropvalue: "" }]);
   const dispatch = useDispatch();
-
   // Setup formik for form handling and validation
   const {
     values,
@@ -419,6 +419,7 @@ const columns = [
   { field: "DataType", headerName: "Data Type", flex: 1, width: 100 },
 ];
 
+
 // Function to get the row ID based on TagId
 const getRowId = (row) => row.TagId;
 
@@ -452,7 +453,18 @@ const selectedTagIds = new Set(selectedTagsCheck.map((tag) => tag.TagId));
 const { error: Tagerror, data: TagData } = UseApi(
   `Tags?sourceId=${values?.Source?.value}&equipmentId=${values?.equipments?.value}`
 );
-const TagRowData = TagData?.ObjectResult;
+const TagRowData =  [
+  { id: 1, TagId: '1', TagName: 'Temperature', TagAddress: '0x001', DataType: 'float' },
+  { id: 2, TagId: '2', TagName: 'Pressure', TagAddress: '0x002', DataType: 'int' },
+  { id: 3, TagId: '3', TagName: 'Humidity', TagAddress: '0x003', DataType: 'float' },
+  { id: 4, TagId: '4', TagName: 'Flow Rate', TagAddress: '0x004', DataType: 'float' },
+  { id: 5, TagId: '5', TagName: 'Level', TagAddress: '0x005', DataType: 'int' },
+  { id: 6, TagId: '6', TagName: 'Voltage', TagAddress: '0x006', DataType: 'float' },
+  { id: 7, TagId: '7', TagName: 'Current', TagAddress: '0x007', DataType: 'float' },
+  { id: 8, TagId: '8', TagName: 'Power', TagAddress: '0x008', DataType: 'float' },
+  { id: 9, TagId: '9', TagName: 'Frequency', TagAddress: '0x009', DataType: 'int' },
+  { id: 10, TagId: '10', TagName: 'Resistance', TagAddress: '0x00A', DataType: 'float' },
+];
 
 // Filter TagRowData based on selectedTagIds and searchTerm
 // This filters the TagRowData to exclude selected tags and apply search criteria.
@@ -469,38 +481,98 @@ if (TagRowData) {
   }
 }
 
-// Source data
-// This fetches the source data from the API.
-const { error: Sourceerror, data: SourceData } = UseApi("Sources");
-const SourceOptions = SourceData?.ObjectResult.map((item) => ({
-  value: item.SourceId,
-  label: item.SourceName,
-}));
+// // Source data
+// // This fetches the source data from the API.
+// const { error: Sourceerror, data: SourceData } = UseApi("Sources");
+// const SourceOptions = SourceData?.ObjectResult.map((item) => ({
+//   value: item.SourceId,
+//   label: item.SourceName,
+// }));
 
-// Equipment data
-// This fetches the equipment data from the API based on the sourceId.
-const { error: Equipmenterror, data: EquipmentData } = UseApi(
-  `Equipments?sourceId=${values?.Source?.value}`
-);
-const EquipmentOptions = EquipmentData?.ObjectResult.map((item) => ({
-  value: item.EquipmentId,
-  label: item.EquipmentName,
-}));
+// // Equipment data
+// // This fetches the equipment data from the API based on the sourceId.
+// const { error: Equipmenterror, data: EquipmentData } = UseApi(
+//   `Equipments?sourceId=${values?.Source?.value}`
+// );
+// const EquipmentOptions = EquipmentData?.ObjectResult.map((item) => ({
+//   value: item.EquipmentId,
+//   label: item.EquipmentName,
+// }));
 
 // Control type data
 // This fetches the control type data from the API.
-const { error: Controlerror, data: ControlData } = UseApi("ControlTypes");
-const ControlOptions = ControlData?.ObjectResult?.map((item) => ({
+// const { error: Controlerror, data: ControlData } = UseApi("ControlTypes");
+// const ControlOptions = ControlData?.ObjectResult?.map((item) => ({
+//   value: item.ControlTypeId,
+//   label: item.ControlTypeName,
+// }));
+// Mock source data response from the API
+const SourceData = {
+  ObjectResult: [
+    { SourceId: "S-001", SourceName: "Source One" },
+    { SourceId: "S-002", SourceName: "Source Two" },
+    { SourceId: "S-003", SourceName: "Source Three" },
+    { SourceId: "S-004", SourceName: "Source Four" },
+    { SourceId: "S-005", SourceName: "Source Five" },
+  ],
+};
+
+// Create source options
+const SourceOptions = SourceData.ObjectResult.map((item) => ({
+  value: item.SourceId,
+  label: item.SourceName,
+}));
+// Mock equipment data response from the API
+const EquipmentData = {
+  ObjectResult: [
+    { EquipmentId: "E-001", EquipmentName: "Equipment Alpha", SourceId: "S-001" },
+    { EquipmentId: "E-002", EquipmentName: "Equipment Beta", SourceId: "S-001" },
+    { EquipmentId: "E-003", EquipmentName: "Equipment Gamma", SourceId: "S-002" },
+    { EquipmentId: "E-004", EquipmentName: "Equipment Delta", SourceId: "S-003" },
+    { EquipmentId: "E-005", EquipmentName: "Equipment Epsilon", SourceId: "S-004" },
+    { EquipmentId: "E-006", EquipmentName: "Equipment Zeta", SourceId: "S-005" },
+  ],
+};
+
+// Create equipment options based on selected source
+const selectedSourceId = "S-001"; // Example selected source ID
+const EquipmentOptions = EquipmentData.ObjectResult
+  .map((item) => ({
+    value: item.EquipmentId,
+    label: item.EquipmentName,
+  }));
+// Mock control data response from the API
+const ControlData = {
+  ObjectResult: [
+    { ControlTypeId: 1, ControlTypeName: "Control Type Alpha" },
+    { ControlTypeId:2, ControlTypeName: "Control Type Beta" },
+    { ControlTypeId: 3, ControlTypeName: "Control Type Gamma" },
+   
+  ],
+};
+
+// Create control options
+const ControlOptions = ControlData.ObjectResult.map((item) => ({
   value: item.ControlTypeId,
   label: item.ControlTypeName,
 }));
 
+const { error: ControlPropertieserror, data: ControlPropertiesApi } = UseApi(`Template/GetControlTypePropertiesList?controlTypeId=${ControlProperties}`);
+const ControlPropertiesData = ControlPropertiesApi?.ObjectResult;
+useEffect(() => {
+  if (Array.isArray(ControlPropertiesData) && ControlPropertiesData.length > 0) {
+    let controltype = ControlPropertiesData[0]?.ControlTypeId;
+    console.log(controltype,"controltype");
+    setControlTypeValue(controltype);
+  }
+}, [ControlPropertiesData]);
 // Render input fields based on control type and update values
 // This renders the control type select dropdown and handles its change events.
 const renderControlTypeSelect = (params) => {
   const handleControlTypeChange = (selectedOption) => {
+    setControlProperties(selectedOption.value)
     setControlTypeValue(selectedOption.value);
-    setPropertiesShow(true);
+    // setPropertiesShow(true);
 
     let updatedTagData = {};
 
